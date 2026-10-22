@@ -5,11 +5,9 @@ namespace _00_Scripts.Combat.PoolingSystem
 {
     public interface IPoolable
     {
-        GameObject GameObject { get; }
-        PoolItemSO PoolItem { get; }
+        public PoolItemSO Item { get; }
+        public GameObject GameObject { get; }
 
-        void SetPoolItem(PoolItemSO item);
-        void PopInit();
-        void PushInit();
+        public void ResetItem();
     }
 }

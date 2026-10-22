@@ -5,10 +5,23 @@ namespace _00_Scripts.Combat.PoolingSystem.Data
     [CreateAssetMenu(fileName = "PoolItemSO", menuName = "SO/Pool/Item", order = 0)]
     public class PoolItemSO : ScriptableObject
     {
-        [SerializeField] private GameObject prefab;
-        [SerializeField, Min(0)] private int initialCount = 10;
+        public string ItemName;
+        public GameObject Prefab;
+        public int Count;
 
-        public GameObject Prefab => prefab;
-        public int InitialCount => initialCount;
+        private void OnValidate()
+        {
+            if (Prefab != null)
+            {
+                IPoolable item = Prefab.GetComponent<IPoolable>();
+                if (item == null)
+                {
+                    Prefab = null;
+                    Debug.LogWarning("Can not find IPoolable component");
+                }
+            }
+
+            ItemName = name;
+        }
     }
 }

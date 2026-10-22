@@ -6,70 +6,54 @@ namespace _00_Scripts.Combat.PoolingSystem
 {
     public class Pool
     {
-        private readonly PoolItemSO poolItem;
-        private readonly Transform parent;
+        private Stack<IPoolable> _pool;
+        private Transform _parentTrm;
+        private IPoolable _poolable;
+        private GameObject _prefab;
 
-        private readonly Stack<IPoolable> available = new();
-        private readonly HashSet<IPoolable> inUse = new();
-
-        public Pool(PoolItemSO poolItem, Transform parent)
+        //생성자
+        public Pool(IPoolable poolable, Transform parentTrm, int count)
         {
-            this.poolItem = poolItem;
-            this.parent = parent;
-            
-            for (int i = 0; i < poolItem.InitialCount; i++)
-                available.Push(CreateItem());
-        }
-        
-        private IPoolable CreateItem()
-        {
-            GameObject obj = Object.Instantiate(poolItem.Prefab, parent);
-            obj.SetActive(false);
+            _pool = new Stack<IPoolable>(count);
+            _parentTrm = parentTrm;
+            _poolable = poolable;
+            _prefab = poolable.GameObject;
 
-            IPoolable item = obj.GetComponent<IPoolable>();
-
-            if (item == null)
+            for (int i = 0; i < count; i++)
             {
-                Object.Destroy(obj);
-                throw new System.InvalidOperationException($"{poolItem.name}: 프리팹에 IPoolable 구현이 필요합니다.");
+                IPoolable item = CreatePoolItem();
+                _pool.Push(item);
             }
-
-            item.SetPoolItem(poolItem);
-
-            return item;
         }
-        
+
+        private IPoolable CreatePoolItem()
+        {
+            GameObject gameObject = Object.Instantiate(_prefab, _parentTrm);
+            gameObject.SetActive(false);
+            gameObject.name = _poolable.Item.ItemName;
+            return gameObject.GetComponent<IPoolable>();
+        }
+
         public IPoolable Pop()
         {
-            IPoolable item = available.Count > 0 ? available.Pop() : CreateItem();
+            IPoolable item = null;
+            if (_pool.Count <= 0)
+            {
+                item = CreatePoolItem();
+            }
+            else
+            {
+                item = _pool.Pop();
+            }
 
-            inUse.Add(item);
-            item.PopInit();
-
+            item.GameObject.SetActive(true);
             return item;
         }
 
         public void Push(IPoolable item)
         {
-            if (item == null || !inUse.Remove(item))
-                return;
-
             item.GameObject.SetActive(false);
-            item.PushInit();
-            item.GameObject.transform.SetParent(parent, false);
-
-            available.Push(item);
-        }
-        
-        public void ReturnAll<T>() where T : class, IPoolable
-        {
-            var snapshot = new List<IPoolable>(inUse);
-
-            foreach (var item in snapshot)
-            {
-                if (item is T)
-                    Push(item);
-            }
+            _pool.Push(item);
         }
     }
 }

@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 1459379434730091649}
   - component: {fileID: -5027306894176306810}
   - component: {fileID: 9030586234586725193}
+  - component: {fileID: -9012183047272101003}
   m_Layer: 7
   m_Name: Enemy01
   m_TagString: Untagged
@@ -137,7 +138,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 082de6046acb4688ad9b7e3cb7bbd0f7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_00_Scripts.Enemy
-  duration: 1
+  data: {fileID: 11400000, guid: 964dbae992bfb6046a1e14cfb78c5376, type: 2}
 --- !u!61 &9030586234586725193
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -184,3 +185,17 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &-9012183047272101003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7150143644029660507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 480817250f3e483093746d28783fb32f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_00_Scripts.Modules.HealthModule
+  maxHealth: 100
+  damageTextPool: {fileID: 11400000, guid: 1429fd95e49b25b4982bfcdf9c9a0a7b, type: 2}

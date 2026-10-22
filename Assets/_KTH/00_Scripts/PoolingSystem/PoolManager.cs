@@ -1,80 +1,55 @@
 using System.Collections.Generic;
 using _00_Scripts.Combat.PoolingSystem.Data;
 using _00_Scripts.Modules;
+using CoreLib;
 using UnityEngine;
 
 namespace _00_Scripts.Combat.PoolingSystem
 {
-    public class PoolManager : MonoBehaviour
+    public class PoolManager : MonoSingleton<PoolManager>
     {
-        public static PoolManager Instance { get;  private set; }
-        
         [SerializeField] private PoolingListSO poolingList;
-        private readonly Dictionary<PoolItemSO, Pool> pools = new();
+        private Dictionary<string, Pool> _poolDict;
 
-        private void Awake()
+        protected override void Awake()
         {
-            if (Instance == null)
-            {
-                Instance = this;
-                DontDestroyOnLoad(gameObject);
-            }
+            base.Awake();
+            
+            _poolDict = new Dictionary<string, Pool>();
 
-            else
+            foreach (PoolItemSO pair in poolingList.list)
             {
-                Destroy(gameObject);
-                return;
-            }
-            
-            if (poolingList == null)
-            {
-                Debug.LogError("PoolingList가 연결되지 않았습니다.", this);
-                return;
-            }
-            
-            foreach (PoolItemSO item in poolingList.Items)
-            {
-                CreatePool(item);
+                CreatePool(pair.ItemName, pair.Prefab, pair.Count);
             }
         }
 
-        private void CreatePool(PoolItemSO item)
+        private void CreatePool(string itemName, GameObject prefab, int count)
         {
-            GameObject root = new GameObject($"{item.name}_Pool");
-            root.transform.SetParent(transform, false);
-
-            pools.Add(item, new Pool(item, root.transform));
+            IPoolable poolable = prefab.GetComponent<IPoolable>();
+            Debug.Assert(poolable != null, $"GameObject must have IPoolable component : {prefab.gameObject}");
+            
+            Pool pool = new Pool(poolable, transform, count);
+            _poolDict.Add(itemName, pool);
         }
 
-        public IPoolable Pop(PoolItemSO poolItem)
+        public IPoolable Pop(string itemName)
         {
-            if (poolItem == null || !pools.TryGetValue(poolItem, out Pool pool))
+            if (_poolDict.TryGetValue(itemName, out Pool pool))
             {
-                Debug.LogError("등록되지 않은 풀입니다.", this);
-                return null;
+                IPoolable item = pool.Pop();
+                item.ResetItem();
+                return item;
             }
-            
-            return pool.Pop();
+
+            return null;
         }
 
         public void Push(IPoolable item)
         {
-            if (item == null)
-                return;
-
-            if (item.PoolItem == null || !pools.TryGetValue(item.PoolItem, out Pool pool))
+            if (_poolDict.TryGetValue(item.Item.ItemName, out Pool pool))
             {
-                Debug.LogError("객체가 소속된 풀을 찾을 수 없습니다.", this);
-                return;
+                pool.Push(item);
             }
-            
-            pool.Push(item);
         }
-        
-        //public void ClearBullets()
-        //{
-        //    foreach (var pool in pools.Values)
-        //        pool.ReturnAll<Bullet>();
-        //}
     }
 }
