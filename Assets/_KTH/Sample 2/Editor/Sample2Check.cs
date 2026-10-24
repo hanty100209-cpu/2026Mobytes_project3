@@ -22,6 +22,18 @@ internal static class Sample2Check
     static Health health;
     static int initialHealth;
     static Transform fill;
+    public static void BatchRun()
+    {
+        SessionState.SetBool("Sample2Check.CheckExit", false);
+        SessionState.SetBool("Sample2Check.Batch", true);
+        EditorSceneManager.OpenScene(Root + "/Scenes/SampleScene.unity");
+        Repair();
+        Time.timeScale = 1;
+        File.WriteAllText("Temp/Sample2RuntimeErrors.txt", "");
+        SessionState.SetBool("Sample2Check.Active", true);
+        SessionState.SetBool("Sample2Check.Pending", true);
+        EditorApplication.isPlaying = true;
+    }
     static Sample2Check()
     {
         EditorApplication.update += Update;
@@ -69,6 +81,11 @@ internal static class Sample2Check
             SessionState.SetBool("Sample2Check.CheckExit", false);
             SessionState.SetBool("Sample2Check.Active", false);
             File.AppendAllText("Temp/Sample2PlayResults.txt", "Exited play mode; errors=" + File.ReadAllText("Temp/Sample2RuntimeErrors.txt").Length + " bytes\n");
+            if (SessionState.GetBool("Sample2Check.Batch", false))
+            {
+                SessionState.SetBool("Sample2Check.Batch", false);
+                EditorApplication.Exit(File.ReadAllText("Temp/Sample2RuntimeErrors.txt").Length == 0 ? 0 : 1);
+            }
         }
         if (SessionState.GetBool("Sample2Check.Pending", false) && EditorApplication.isPlaying && !running)
         {
@@ -90,7 +107,7 @@ internal static class Sample2Check
                 fill = bar == null ? null : new SerializedObject(bar).FindProperty("_bar").objectReferenceValue as Transform;
                 health.Damaged(1);
                 File.AppendAllText("Temp/Sample2PlayResults.txt", $"Damage: HP={health.HP}/{health.MaxHP}; bar={fill?.localScale.x}; expected={(float)health.HP / health.MaxHP}\n");
-                ScreenCapture.CaptureScreenshot("Temp/Sample2Damage.png");
+                if (!Application.isBatchMode) ScreenCapture.CaptureScreenshot("Temp/Sample2Damage.png");
             }
             else File.AppendAllText("Temp/Sample2PlayResults.txt", "FAIL: player health not found\n");
             stage = 1;
@@ -113,7 +130,7 @@ internal static class Sample2Check
         {
             var enemies = UnityEngine.Object.FindObjectsByType<_KTH.Sample_2._01_Scripts.Enemy>(FindObjectsSortMode.None);
             File.AppendAllText("Temp/Sample2PlayResults.txt", $"Wave={_KTH.Sample_2._01_Scripts.EnemyManager.Instance?.Wave}; enemies={enemies.Length}\n");
-            ScreenCapture.CaptureScreenshot("Temp/Sample2Play.png");
+            if (!Application.isBatchMode) ScreenCapture.CaptureScreenshot("Temp/Sample2Play.png");
             stage = 3;
         }
         if (stage == 3 && elapsed > 17)
