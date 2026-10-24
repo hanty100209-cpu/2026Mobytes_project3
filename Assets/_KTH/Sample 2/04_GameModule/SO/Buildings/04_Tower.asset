@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca151095ab38420b8d0f42d5300b25b1, type: 3}
+  m_Name: 04_Tower
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingTypeSO
+  buildingName: Tower
+  prefab: {fileID: 2514740601127150685, guid: 2b83ebb468ed4208804d8f821a9418ba, type: 3}
+  sprite: {fileID: 21300000, guid: fdc3f40d377940f69342efc4404a8b47, type: 3}
+  canGenerate: 0
+  coolTime: 3
+  resourceType: {fileID: 11400000, guid: 40eb7123f7764f9e919189957e153258, type: 2}
+  detectRadius: 7
+  maxAmount: 3
+  sameTypeDetectRange: {x: 8, y: 8}
+  buildingCost:
+  - resourceType: {fileID: 11400000, guid: e09da0ff45214353a3e65f495c542302, type: 2}
+    cost: 5
+  - resourceType: {fileID: 11400000, guid: ee92164d033e4cc0bb4fb8fb57c578d9, type: 2}
+    cost: 5
+  repairCost:
+    resourceType: {fileID: 11400000, guid: e3229daaecea4e0da225c45f4303b2ea, type: 2}
+    cost: 1
