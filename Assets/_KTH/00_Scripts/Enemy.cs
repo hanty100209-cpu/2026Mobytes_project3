@@ -4,6 +4,7 @@ using _00_Scripts.Combat.PoolingSystem;
 using _00_Scripts.Combat.PoolingSystem.Data;
 using _00_Scripts.Modules;
 using _00_Scripts.SO;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace _00_Scripts
@@ -71,12 +72,28 @@ namespace _00_Scripts
             percent = 0;
             float moveTime = Vector3.Distance(start, end) * duration;
 
-            while (percent < 1)
+            while (percent < 1f)
             {
-                percent += Time.deltaTime / moveTime;
+                if (Time.time >= slowEndTime)
+                    speedMultiplier = 1f;
+
+                percent += Time.deltaTime * speedMultiplier / moveTime;
                 transform.position = Vector3.Lerp(start, end, percent);
+
                 yield return null;
             }
+        }
+
+        private float speedMultiplier = 1f;
+        private float slowEndTime;
+
+        public void Slow(float multiplier, float time)
+        {
+            multiplier = Mathf.Clamp01(multiplier);
+
+            // 중첩 시 더 강한 감속을 유지하고 시간을 갱신
+            speedMultiplier = Mathf.Min(speedMultiplier, multiplier);
+            slowEndTime = Mathf.Max(slowEndTime, Time.time + time);
         }
 
         private void HandleOnDead()

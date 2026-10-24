@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1253208235874572324}
   - component: {fileID: 2432371600951125398}
   - component: {fileID: 5185287021950604080}
+  - component: {fileID: 6207885892296622859}
   m_Layer: 0
   m_Name: Tower03
   m_TagString: Untagged
@@ -104,3 +105,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: feea0ef849a94676a7a9abe43b1c4636, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_00_Scripts.Tower
+  level: 0
+  towerData: {fileID: 11400000, guid: 8da6deecff983f04a95022bd83807aa9, type: 2}
+  weapon: {fileID: 6207885892296622859}
+  range: 1.35
+  whatIsEnemy:
+    serializedVersion: 2
+    m_Bits: 128
+--- !u!114 &6207885892296622859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3064548103415076987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d9449d5d09048b6afda726b100bfec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_00_Scripts.WeaponSlow
+  type: 0
+  state: 0
+  aimDir: {x: 0, y: 0, z: 0}
+  firePoint: {fileID: 0}
+  slowAmount: 5
+  slowDuration: 3

@@ -28,12 +28,12 @@ namespace _00_Scripts
         {
             Enemy target = FindFirstEnemy();
 
+            weapon.TryAttack(target);
             if (!target) return;
             Vector2 direction = target.transform.position - transform.position;
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
             transform.rotation = Quaternion.Euler(0, 0, angle);
             weapon.RotateToTarget(transform);
-            weapon.TryAttack(target);
         }
 
         private Enemy FindFirstEnemy()

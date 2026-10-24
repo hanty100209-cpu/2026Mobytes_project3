@@ -13,9 +13,9 @@ namespace _00_Scripts
         public Vector3 aimDir;
         [SerializeField] protected Transform firePoint;
         
-        private float attackInterval = 0.5f;
-        private int damage = 10;
-        private float nextAttackTime;
+        protected float attackInterval = 0.5f;
+        protected int damage = 10;
+        protected float nextAttackTime;
         
         public void SetWeapon(TowerLevelData data)
         {
@@ -23,7 +23,7 @@ namespace _00_Scripts
             damage = data.damage;
         }
         
-        public void TryAttack(Enemy target)
+        public virtual void TryAttack(Enemy target)
         {
             if (target == null) return;
             if (Time.time < nextAttackTime) return;
