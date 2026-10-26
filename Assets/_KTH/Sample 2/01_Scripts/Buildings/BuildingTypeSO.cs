@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace _KTH.Sample_2._01_Scripts.Buildings
 {
-    [CreateAssetMenu(fileName = "BuildingTypeSO", menuName = "SO/BuildingTypeSO")]
+    [CreateAssetMenu(fileName = "BuildingTypeSO", menuName = "SO/Sample2/BuildingTypeSO")]
     public class BuildingTypeSO : ScriptableObject
     {
         public string buildingName;

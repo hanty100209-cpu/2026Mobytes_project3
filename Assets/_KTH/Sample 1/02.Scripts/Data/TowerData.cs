@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace _KTH.Sample_1._02.Scripts.Data
 {
-    [CreateAssetMenu(fileName = "Tower_", menuName = "SO/Tower/TowerData", order = 0)]
+    [CreateAssetMenu(fileName = "Tower_", menuName = "SO/Sample1/Tower/TowerData", order = 0)]
     public class TowerData : ScriptableObject
     {
         public string towerId;
