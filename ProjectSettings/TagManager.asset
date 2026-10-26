@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -11,12 +11,12 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Tile
+  - Enemy
+  - Building
+  - Harvester
+  - MiniMap
+  - Bullet
   - 
   - 
   - 
@@ -38,6 +38,23 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 1791121829
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Harvester
+    uniqueID: 806494063
+    locked: 0
+  - name: Agent
+    uniqueID: 3234631169
+    locked: 0
+  - name: Effects
+    uniqueID: 382055491
+    locked: 0
+  - name: WorldUI
+    uniqueID: 1178143210
+    locked: 0
+  m_RenderingLayers:
+  - Default
