@@ -12,6 +12,12 @@ namespace _KTH.Sample_1._02.Scripts.Data
         public int towerPrice;
         public Tower towerPrefab;
         public TowerLevelData[] levelDataList;
+
+        private void OnValidate()
+        {
+            for (int i = 0; i < levelDataList.Length; i++)
+                levelDataList[i].level = i + 1;
+        }
     }
 
     [Serializable]
@@ -21,6 +27,7 @@ namespace _KTH.Sample_1._02.Scripts.Data
         public float detectRange;
         public int damage;
         public float rate;
+        public int level;
         public int upgradeCost;
         public int sellPrice;
     }

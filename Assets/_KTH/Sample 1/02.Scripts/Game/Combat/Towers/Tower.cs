@@ -41,8 +41,19 @@ namespace _KTH.Sample_1._02.Scripts.Game.Combat.Towers
         public void RotateToTarget()
         {
             var target = FindFirstEnemy();
-
-            weapon.TryAttack(target);
+            var targets = FindAllEnemies();
+            switch (weapon.type)
+            {
+                case WeaponType.Cannon:
+                    weapon.TryAttack(target);
+                    break;
+                case WeaponType.Laser:
+                    weapon.TryAttack(target);
+                    break;
+                case WeaponType.Slow:
+                    weapon.TryAttack(targets);
+                    break;
+            }
             if (!target) return;
             Vector2 direction = target.transform.position - transform.position;
             var angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -69,6 +80,11 @@ namespace _KTH.Sample_1._02.Scripts.Game.Combat.Towers
                 }
 
             return target;
+        }
+
+        private Collider2D[] FindAllEnemies()
+        {
+            return Physics2D.OverlapCircleAll(transform.position, range, whatIsEnemy);;
         }
 
         public void LevelUp()

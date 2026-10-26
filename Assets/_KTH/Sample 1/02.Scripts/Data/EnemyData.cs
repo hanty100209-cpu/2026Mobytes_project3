@@ -8,6 +8,7 @@ namespace _KTH.Sample_1._02.Scripts.Data
     {
         public int health;
         public float duration;
+        public int gold;
         public PoolItemSO poolItem;
     }
 }

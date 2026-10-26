@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using _KTH.Sample_1._02.Scripts.Data;
 using _KTH.Sample_1._02.Scripts.Game.Combat.Enemies;
@@ -8,60 +9,90 @@ namespace _KTH.Sample_1._02.Scripts.Game.Combat
 {
     public class EnemySpawner : MonoBehaviour
     {
+        public event Action<Enemy> OnEnemySpawned;
+        public event Action OnSpawnCompleted;
+        public event Action<string> OnSpawnFailed;
+
         [SerializeField] private Transform[] _wayPoints;
-        [SerializeField] private float _spawnTimer = 1;
+        public int SpawnedCount { get; private set; }
+        public int TotalCount { get; private set; }
+        public bool IsSpawning { get; private set; }
 
-        private int count;
-        private WaveData data;
-        private string enemyPoolName;
-
-        private int index;
-
-        private void Start()
+        public bool StartWave(WaveData data)
         {
-            StartWave();
-        }
-
-        public void StartWave()
-        {
-            if (WaveManager.Instance.isWaveStarted) return;
-
-            data = WaveManager.Instance.GetWaveData();
-            StartCoroutine(WaveCoroutine());
-        }
-
-        private IEnumerator WaveCoroutine()
-        {
-            WaveManager.Instance.isWaveStarted = true;
-
-            while (index <= data.spawnGroups.Length - 1)
+            if (IsSpawning || !isActiveAndEnabled) return false;
+            if (!Validate(data))
             {
-                var group = WaveManager.Instance.GetSpawnData();
-                SetSpawner(group[index]);
-                yield return StartCoroutine(SpawnTask());
-                yield return new WaitForSeconds(group[index].delayBeforeGroup);
-                index++;
+                OnSpawnFailed?.Invoke("웨이브 데이터 또는 적 이동 경로 설정이 잘못되었습니다.");
+                return false;
             }
-
-            WaveManager.Instance.isWaveStarted = false;
+            SpawnedCount = 0;
+            TotalCount = 0;
+            foreach (var group in data.spawnGroups) TotalCount += group.count;
+            IsSpawning = true;
+            StartCoroutine(SpawnWave(data));
+            return true;
         }
 
-        public void SetSpawner(SpawnGroup data)
+        private bool Validate(WaveData data)
         {
-            enemyPoolName = data.enemyData.poolItem.ItemName;
-            count = data.count;
-            _spawnTimer = data.spawnInterval;
-        }
-
-        private IEnumerator SpawnTask()
-        {
-            while (count > 0)
+            if (data == null || data.spawnGroups == null) return false;
+            if (_wayPoints == null || _wayPoints.Length < 2) return false;
+            foreach (var point in _wayPoints)
+                if (point == null) return false;
+            long total = 0;
+            foreach (var group in data.spawnGroups)
             {
-                yield return new WaitForSeconds(_spawnTimer);
-                var enemy = PoolManager.Instance.Pop(enemyPoolName) as Enemy;
-                enemy?.SetUp(_wayPoints);
-                count--;
+                if (group == null || group.enemyData == null ||
+                    group.enemyData.poolItem == null || group.count < 0 ||
+                    group.spawnInterval < 0f || group.delayBeforeGroup < 0f) return false;
+                total += group.count;
             }
+            return total <= int.MaxValue;
         }
+
+        private IEnumerator SpawnWave(WaveData data)
+        {
+            foreach (var group in data.spawnGroups)
+            {
+                if (group.delayBeforeGroup > 0f)
+                    yield return new WaitForSeconds(group.delayBeforeGroup);
+
+                for (int i = 0; i < group.count; i++)
+                {
+                    if (i > 0 && group.spawnInterval > 0f)
+                        yield return new WaitForSeconds(group.spawnInterval);
+                    if (!IsSpawning) yield break;
+
+                    var enemy = PoolManager.Instance.Pop(group.enemyData.poolItem.ItemName) as Enemy;
+                    if (enemy == null)
+                    {
+                        IsSpawning = false;
+                        OnSpawnFailed?.Invoke("적 풀을 찾지 못했거나 풀 객체가 Enemy가 아닙니다.");
+                        yield break;
+                    }
+
+                    OnEnemySpawned?.Invoke(enemy);
+                    if (!IsSpawning)
+                    {
+                        enemy.Cancel();
+                        yield break;
+                    }
+                    enemy.SetUp(_wayPoints);
+                    SpawnedCount++;
+                }
+            }
+            IsSpawning = false;
+            OnSpawnCompleted?.Invoke();
+        }
+
+        public void StopSpawning()
+        {
+            IsSpawning = false;
+            StopAllCoroutines();
+        }
+
+        private void OnDisable() => StopSpawning();
     }
 }
+

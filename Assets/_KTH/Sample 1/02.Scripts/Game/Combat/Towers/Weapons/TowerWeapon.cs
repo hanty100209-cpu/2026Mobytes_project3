@@ -7,7 +7,8 @@ namespace _KTH.Sample_1._02.Scripts.Game.Combat.Towers.Weapons
     public enum WeaponType
     {
         Cannon,
-        Laser
+        Laser,
+        Slow
     }
 
     public enum WeaponState
@@ -40,6 +41,21 @@ namespace _KTH.Sample_1._02.Scripts.Game.Combat.Towers.Weapons
             if (Time.time < nextAttackTime) return;
 
             Attack(target, damage);
+            nextAttackTime = Time.time + attackInterval;
+        }
+        
+        public virtual void TryAttack(Collider2D[] targets)
+        {
+            if (targets == null) return;
+            if (Time.time < nextAttackTime) return;
+
+            foreach (var target in targets)
+            {
+                if (target.TryGetComponent(out Enemy enemy))
+                {
+                    Attack(enemy, damage);
+                }
+            }
             nextAttackTime = Time.time + attackInterval;
         }
 

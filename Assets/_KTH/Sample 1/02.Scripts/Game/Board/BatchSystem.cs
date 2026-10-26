@@ -1,13 +1,13 @@
+using _KTH.Sample_1._02.Scripts.CoreLib;
 using _KTH.Sample_1._02.Scripts.Game.Combat.Towers;
 using UnityEngine;
 
 namespace _KTH.Sample_1._02.Scripts.Game.Board
 {
-    public class BatchSystem : MonoBehaviour
+    public class BatchSystem : MonoSingleton<BatchSystem>
     {
         public Tower tower;
         public LayerMask whatIsTile;
-        public static BatchSystem Instance { get; private set; }
 
         public PlayerInputR InputCompo { get; private set; }
         public TileDetector Detector { get; private set; }
@@ -15,10 +15,6 @@ namespace _KTH.Sample_1._02.Scripts.Game.Board
 
         private void Awake()
         {
-            if (Instance == null)
-                Instance = this;
-            else
-                Destroy(gameObject);
             InputCompo = GetComponent<PlayerInputR>();
             Detector = GetComponentInChildren<TileDetector>();
             TowerSpawner = GetComponentInChildren<TowerSpawner>();

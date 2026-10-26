@@ -139,6 +139,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_00_Scripts.Enemy
   data: {fileID: 11400000, guid: 3035f64f07cfdb64b8fa3c6a99b76023, type: 2}
+  goldType: {fileID: 11400000, guid: 01ee1fb2507dcfa44ba69bc3285235a3, type: 2}
+  gold: 0
+  speedMultiplier: 1
 --- !u!61 &9030586234586725193
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -198,4 +201,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_00_Scripts.Modules.HealthModule
   maxHealth: 100
-  damageTextPool: {fileID: 0}

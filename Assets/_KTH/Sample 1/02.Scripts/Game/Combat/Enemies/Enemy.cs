@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using _KTH.Sample_1._02.Scripts.Data;
 using _KTH.Sample_1._02.Scripts.Modules.Pool;
@@ -5,36 +6,39 @@ using UnityEngine;
 
 namespace _KTH.Sample_1._02.Scripts.Game.Combat.Enemies
 {
+    public enum EnemyExitReason { Died, ReachedGoal, Cancelled }
+
     public class Enemy : MonoBehaviour, IPoolable
     {
         public EnemyData data;
-        private int _wayPointCount;
-
-        private Coroutine coroutine;
-
-        private float duration;
-        private PoolItemSO poolItem;
-        private float slowEndTime;
-
-        private float speedMultiplier = 1f;
-        private Transform[] wayPoints;
-
+        public ResourceTypeSO goldType;
+        public int gold;
+        public float speedMultiplier = 1f;
 
         public int CurrentIndex { get; private set; }
-
         public float Percent { get; private set; }
-
         public HealthModule HealthCompo { get; private set; }
+        public event Action<Enemy, EnemyExitReason> OnExited;
+
+        private Transform[] wayPoints;
+        private float duration;
+        private float slowEndTime;
+        private bool exited;
+        private bool ready;
+        private PoolManager ownerPool;
 
         private void Awake()
         {
             HealthCompo = GetComponent<HealthModule>();
-
-            poolItem = data.poolItem;
-            duration = data.duration;
-            HealthCompo.SetHealth(data.health);
-
             HealthCompo.OnDead += HandleOnDead;
+            ApplyData();
+        }
+
+        private void ApplyData()
+        {
+            duration = data.duration;
+            gold = data.gold;
+            HealthCompo.SetHealth(data.health);
         }
 
         public PoolItemSO Item => data.poolItem;
@@ -43,74 +47,88 @@ namespace _KTH.Sample_1._02.Scripts.Game.Combat.Enemies
         public void ResetItem()
         {
             StopAllCoroutines();
-            coroutine = null;
-
             CurrentIndex = 0;
             Percent = 0f;
-
-            HealthCompo.SetHealth(data.health);
+            speedMultiplier = 1f;
+            slowEndTime = 0f;
+            ownerPool = PoolManager.Instance;
+            exited = false;
+            ready = false;
+            ApplyData();
         }
 
-        public void SetUp(Transform[] _wayPoints)
+        public void SetUp(Transform[] points)
         {
-            _wayPointCount = _wayPoints.Length;
-            wayPoints = new Transform[_wayPointCount];
-            wayPoints = _wayPoints;
-
-            transform.position = wayPoints[CurrentIndex].position;
-            CurrentIndex++;
-
-            coroutine = StartCoroutine(ProcessTask());
+            wayPoints = points;
+            transform.position = wayPoints[0].position;
+            CurrentIndex = 1;
+            ready = true;
+            StartCoroutine(ProcessTask());
         }
 
         private IEnumerator ProcessTask()
         {
-            while (true)
+            while (!exited)
             {
-                yield return StartCoroutine(MoveToB(transform.position, wayPoints[CurrentIndex].position));
-
-                if (CurrentIndex < wayPoints.Length - 1)
-                {
-                    CurrentIndex++;
-                }
+                yield return MoveToB(transform.position, wayPoints[CurrentIndex].position);
+                if (exited) yield break;
+                if (CurrentIndex < wayPoints.Length - 1) CurrentIndex++;
                 else
                 {
-                    PoolManager.Instance.Push(this);
-                    break;
+                    Exit(EnemyExitReason.ReachedGoal);
+                    yield break;
                 }
             }
         }
 
         private IEnumerator MoveToB(Vector3 start, Vector3 end)
         {
-            Percent = 0;
-            var moveTime = Vector3.Distance(start, end) * duration;
-
+            Percent = 0f;
+            float moveTime = Vector3.Distance(start, end) * duration;
+            if (moveTime <= 0f)
+            {
+                Percent = 1f;
+                transform.position = end;
+                yield break;
+            }
             while (Percent < 1f)
             {
-                if (Time.time >= slowEndTime)
-                    speedMultiplier = 1f;
-
+                if (Time.time >= slowEndTime) speedMultiplier = 1f;
                 Percent += Time.deltaTime * speedMultiplier / moveTime;
                 transform.position = Vector3.Lerp(start, end, Percent);
-
                 yield return null;
             }
         }
 
         public void Slow(float multiplier, float time)
         {
-            multiplier = Mathf.Clamp01(multiplier);
-
-            // 중첩 시 더 강한 감속을 유지하고 시간을 갱신
-            speedMultiplier = Mathf.Min(speedMultiplier, multiplier);
+            if (!ready || exited || time <= 0f) return;
+            speedMultiplier = Mathf.Min(speedMultiplier, Mathf.Clamp01(multiplier));
             slowEndTime = Mathf.Max(slowEndTime, Time.time + time);
         }
 
         private void HandleOnDead()
         {
-            coroutine = null;
-            PoolManager.Instance.Push(this);
+            if (ready) Exit(EnemyExitReason.Died);
+        }
+
+        public void Cancel() => Exit(EnemyExitReason.Cancelled);
+
+        private void Exit(EnemyExitReason reason)
+        {
+            if (exited) return;
+            exited = true;
+            ready = false;
+            StopAllCoroutines();
+            OnExited?.Invoke(this, reason);
+            if (ownerPool != null) ownerPool.Push(this);
+            else gameObject.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (HealthCompo != null) HealthCompo.OnDead -= HandleOnDead;
         }
     }
 }
+
