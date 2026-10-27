@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca151095ab38420b8d0f42d5300b25b1, type: 3}
+  m_Name: 01_WoodHarv
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingTypeSO
+  buildingName: WoodHarvester
+  prefab: {fileID: 2514740601127150685, guid: e4509c560e704ead9e88b37b020c22e3, type: 3}
+  sprite: {fileID: 21300000, guid: 55571414c2e04a6b8552eeebefee05b3, type: 3}
+  canGenerate: 1
+  coolTime: 1
+  resourceType: {fileID: 11400000, guid: e09da0ff45214353a3e65f495c542302, type: 2}
+  detectRadius: 7
+  maxAmount: 5
+  sameTypeDetectRange: {x: 8, y: 8}
+  buildingCost:
+  - resourceType: {fileID: 11400000, guid: e09da0ff45214353a3e65f495c542302, type: 2}
+    cost: 1
+  repairCost:
+    resourceType: {fileID: 11400000, guid: e3229daaecea4e0da225c45f4303b2ea, type: 2}
+    cost: 1
