@@ -15,7 +15,8 @@ public class JHY_EnemySpawner : MonoBehaviour
     }
     private void OnDisable()
     {
-        JHY_WaveManager.Instance.StartWave -= EnemySpawn;
+        if (JHY_WaveManager.Instance != null)
+            JHY_WaveManager.Instance.StartWave -= EnemySpawn;
     }
     private void EnemySpawn()
     {

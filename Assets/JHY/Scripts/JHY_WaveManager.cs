@@ -1,6 +1,6 @@
 using CSILib.SoundManager.RunTime;
 using System;
-using TMPro;
+using TMPro;    
 using UnityEngine;
 
 public class JHY_WaveManager : MonoSingleton<JHY_WaveManager>
