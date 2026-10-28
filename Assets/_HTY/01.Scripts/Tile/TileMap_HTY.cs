@@ -19,6 +19,9 @@ public class TileMap_HTY : MonoBehaviour
     [SerializeField] private TileBase _notSpawnTile;
     [SerializeField] private int _width, _height;
 
+    [SerializeField] private Tilemap _wantTileMap;
+    [SerializeField] private TileBase[] _tiles;
+
 
     private Tilemap _tilemap;
     private Grid _grid;
@@ -50,7 +53,17 @@ public class TileMap_HTY : MonoBehaviour
             {
                 _boardData[x, y] = new CellData();
 
-                if (y == 0 || y == _height - 1 || x == 0 || x == _width - 1)
+
+                foreach (var tile in _tiles)
+                {
+                    if (_wantTileMap.GetTile(new Vector3Int(x, y, 0))==tile)
+                    {
+                        _tilemap.SetTile(new Vector3Int(x, y, 0), tile);
+                        _boardData[x, y].CanSpawn = false;
+                        _boardData[x, y].tileBase = tile;
+                    }
+                }
+                /*if (y == 0 || y == _height - 1 || x == 0 || x == _width - 1)
                 {
                     _tilemap.SetTile(new Vector3Int(x, y, 0), _outLineTile);
                     _boardData[x, y].CanSpawn = false;
@@ -62,9 +75,7 @@ public class TileMap_HTY : MonoBehaviour
                     _tilemap.SetTile(new Vector3Int(x, y, 0), _tile);
                     _boardData[x, y].CanSpawn = true;
                     _boardData[x, y].tileBase = _tile;
-
-                    //_emptyCellList.Add(new Vector2Int(x, y));
-                }
+                }*/
             }
         }
     }//기본 타일 맵 만들기
@@ -153,4 +164,3 @@ public class TileMap_HTY : MonoBehaviour
         }
     }//타워가 설치될 때 설치 상태변환
 }
-

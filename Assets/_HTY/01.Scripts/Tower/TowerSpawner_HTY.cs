@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class TowerSpawner_HTY : MonoBehaviour
 {
@@ -25,7 +26,6 @@ public class TowerSpawner_HTY : MonoBehaviour
     public void TrySpawnTower(Vector2Int _towerPos, Vector2Int _towerSize)
     {
         TileMap_HTY tile = GetComponent<TileMap_HTY>();
-
         tile.ShowSelectCell(_towerPos,_towerSize);
     }
 
@@ -39,7 +39,7 @@ public class TowerSpawner_HTY : MonoBehaviour
         {
             if (_tileMap.CheckRange())
             {
-                Instantiate(_towerSO._towerPrefab, _towerGhost._ghostTrm.position, Quaternion.identity);
+                Instantiate(_towerSO._towerPrefab, _towerGhost.transform.position, Quaternion.identity);
             }
             _tileMap.SelectEnd();
             _towerGhost.HideGhost();
