@@ -9,18 +9,21 @@ public class JHY_EnemySpawner : MonoBehaviour
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField]private Transform target;
     [SerializeField] private int enemyCount = 10;
-
-    private void Awake()
+    private void OnEnable()
     {
-        for(int i = 0;i<enemyCount;i++)
-        {
-            EnemySpawn();
-        }
+        JHY_WaveManager.Instance.StartWave += EnemySpawn;
+    }
+    private void OnDisable()
+    {
+        JHY_WaveManager.Instance.StartWave -= EnemySpawn;
     }
     private void EnemySpawn()
     {
-        GameObject clone = Instantiate(enemyPrefab, transform.position,Quaternion.identity);
-        clone.GetComponent<EnemyFSM>().Setup(target);
+        for (int i = 0; i < enemyCount; i++)
+        {
+            GameObject clone = Instantiate(enemyPrefab, transform.position, Quaternion.identity);
+            clone.GetComponent<EnemyFSM>().Setup(target);
+        }
     }
 
 }
