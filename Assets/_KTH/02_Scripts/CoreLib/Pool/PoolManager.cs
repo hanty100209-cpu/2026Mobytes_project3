@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace _KTH._02_Scripts.CoreLib.Pool
 {
-    public class PoolManager : Sample_1._02.Scripts.CoreLib.MonoSingleton<PoolManager>
+    public class PoolManager : MonoSingleton<PoolManager>
     {
         [SerializeField] private PoolingListSO poolingList;
         private Dictionary<string, Pool> _poolDict;
