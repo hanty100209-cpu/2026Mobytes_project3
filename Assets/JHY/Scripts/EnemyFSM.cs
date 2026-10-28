@@ -1,6 +1,4 @@
 using _KTH._02_Scripts.Data;
-using _KTH.Sample_1._02.Scripts.Data;
-using _KTH.Sample_1._02.Scripts.Game.Combat.Enemies;
 using UnityEngine;
 using UnityEngine.AI;
 public class EnemyFSM : MonoBehaviour
@@ -8,22 +6,37 @@ public class EnemyFSM : MonoBehaviour
     private Transform target;
     [SerializeField] private AbstractEnemyData data;
     private NavMeshAgent navMeshAgent;
-    public JHY_EnemyAttackModule AttackCompo { get; private set; }
-    public HealthModule HealthCompo { get; private set; }
+    public JHY_AttackModule AttackCompo { get; private set; }
+    public JHY_HealthModule HealthCompo { get; private set; }
     public void Setup(Transform target)
     {
         this.target = target;
 
         navMeshAgent = GetComponent<NavMeshAgent>();
-        HealthCompo = GetComponent<HealthModule>();
+        HealthCompo = GetComponent<JHY_HealthModule>();
+        AttackCompo = GetComponent<JHY_AttackModule>();
         navMeshAgent.updateRotation = false;
         navMeshAgent.updateUpAxis = false;
         HealthCompo.SetHealth(data.HP);
         navMeshAgent.speed = data.Speed;
-        //AttackCompo.SetDamage(data.Damage,data.AttackCool);
+        AttackCompo.SetDefault(data.Damage,data.AttackCool,data.AttackRange);
     }
     private void Update()
     {
-        navMeshAgent.SetDestination(target.position);
+
+        if (navMeshAgent == null || target == null) return;
+
+        JHY_TowerHealth baseHealth = AttackCompo.FindTarget();
+
+        if (baseHealth != null)
+        {
+            navMeshAgent.isStopped = true;
+            AttackCompo.Attack(baseHealth);
+        }
+        else
+        {
+            navMeshAgent.isStopped = false;
+            navMeshAgent.SetDestination(target.position);
+        }
     }
-}
+    }
