@@ -1,6 +1,5 @@
+using _KTH;
 using _KTH._02_Scripts.Data;
-using _KTH.Sample_1._02.Scripts.Data;
-using _KTH.Sample_1._02.Scripts.Game.Combat.Enemies;
 using UnityEngine;
 using UnityEngine.AI;
 public class EnemyFSM : MonoBehaviour
