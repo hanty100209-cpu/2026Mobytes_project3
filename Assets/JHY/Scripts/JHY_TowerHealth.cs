@@ -19,9 +19,9 @@ public class JHY_TowerHealth : MonoBehaviour
 
     private void Start()
     {
+        OnDead += () => Debug.Log("Å¸¿ö ÆÄ±«!");
         _health = maxHealth;
     }
-
     public void GetDamage(GameObject dealer, int amount)
     {
         if (IsDead) return;
