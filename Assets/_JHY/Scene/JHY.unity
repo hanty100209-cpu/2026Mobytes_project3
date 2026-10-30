@@ -621,10 +621,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 6106295402641073087, guid: 5e836033a6cc7e64f90f59f27e9f1e6a, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1592525074}
+      addedObject: {fileID: 1592525075}
     - targetCorrespondingSourceObject: {fileID: 6106295402641073087, guid: 5e836033a6cc7e64f90f59f27e9f1e6a, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1592525075}
+      addedObject: {fileID: 1592525079}
   m_SourcePrefab: {fileID: 100100000, guid: 5e836033a6cc7e64f90f59f27e9f1e6a, type: 3}
 --- !u!1 &1110805146
 GameObject:
@@ -1029,20 +1029,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 6106295402641073087, guid: 5e836033a6cc7e64f90f59f27e9f1e6a, type: 3}
   m_PrefabInstance: {fileID: 820336137}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1592525074
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1592525070}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3a97de1838066404694e7440ebc43623, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::JHY_TowerHealth
-  _health: 0
-  maxHealth: 20
 --- !u!61 &1592525075
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -1089,6 +1075,20 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1.5}
   m_EdgeRadius: 0
+--- !u!114 &1592525079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592525070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da81b2c5f37b42969fbdbbee0c60b3ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_JHY.Scripts.JHY_TowerHealth
+  _health: 0
+  maxHealth: 20
 --- !u!1 &1651889976
 GameObject:
   m_ObjectHideFlags: 0

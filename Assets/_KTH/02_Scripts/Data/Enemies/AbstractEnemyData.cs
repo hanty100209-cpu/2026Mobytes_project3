@@ -11,7 +11,7 @@ namespace _KTH._02_Scripts.Data
     public class AbstractEnemyData : ScriptableObject
     {
         public string ID;
-        public int Speed;
+        public float Speed;
         public int HP;
         public Reward reward;
         public int Stage;
