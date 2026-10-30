@@ -56,10 +56,11 @@ public class TileMap_HTY : MonoBehaviour
 
                 foreach (var tile in _tiles)
                 {
-                    if (_wantTileMap.GetTile(new Vector3Int(x, y, 0))==tile)
+                    if (_wantTileMap.GetTile(new Vector3Int(x, y, 0)) == tile)
                     {
                         _tilemap.SetTile(new Vector3Int(x, y, 0), tile);
-                        _boardData[x, y].CanSpawn = false;
+
+                        _boardData[x, y].CanSpawn = tile == _tile;
                         _boardData[x, y].tileBase = tile;
                     }
                 }
@@ -117,10 +118,18 @@ public class TileMap_HTY : MonoBehaviour
                 int tileX = (int)Utility_HTY.Instance._pointerPos.x + i - 1;
                 int tileY = (int)Utility_HTY.Instance._pointerPos.y + j - 1;
                 Vector2Int tilePos = new Vector2Int(tileX,tileY);
-                if (tileX < 0 || tileY < 0)
-                    return;
+                
+                var cellData = GetCellData(tilePos);
 
-                ChangeTile(tilePos, GetCellData(tilePos).CanSpawn ? _canSpawnTile : _notSpawnTile);
+                if (cellData == null)
+                {
+                    ShowTileReset();
+                    _currentCellList.Clear();
+                    return;
+                }
+
+                ChangeTile(tilePos, cellData.CanSpawn ? _canSpawnTile : _notSpawnTile);
+
                 _currentCellList.Add(tilePos);
             }
         }
@@ -136,13 +145,15 @@ public class TileMap_HTY : MonoBehaviour
 
     public bool CheckRange()
     {
+        if (_currentCellList.Count == 0)
+            return false;
+
         foreach (var cell in _currentCellList)
         {
-            if (!_boardData[cell.x, cell.y].CanSpawn)
-            {
+            if (!GetCellData(cell).CanSpawn)
                 return false;
-            }
         }
+
         return true;
     }//현재 범위에서 설치 가능여부 확인
 
