@@ -4,12 +4,12 @@ using UnityEngine;
 
 namespace _JJB.Script
 {
-    public class WaveManager : MonoBehaviour
+    public class JJBWaveManager : MonoBehaviour
     {
-        [SerializeField] private WaveData[] waves = new WaveData[5];
+        [SerializeField] private JJBWaveData[] waves = new JJBWaveData[5];
         [SerializeField, Min(0f)] private float restDuration = 5f;
 
-        public event Action<SpawnGroup> SpawnRequested;
+        public event Action<JJBSpawnGroup> SpawnRequested;
         public event Action<int> WaveStarted;
         public event Action<int> WaveEnded;
         public event Action RestStarted;
@@ -58,9 +58,9 @@ namespace _JJB.Script
             waveRoutine = null;
         }
 
-        private IEnumerator RunWave(WaveData wave)
+        private IEnumerator RunWave(JJBWaveData jjbWave)
         {
-            foreach (SpawnGroup group in wave.SpawnGroups)
+            foreach (JJBSpawnGroup group in jjbWave.SpawnGroups)
             {
                 yield return new WaitForSeconds(group.GroupDelay);
 

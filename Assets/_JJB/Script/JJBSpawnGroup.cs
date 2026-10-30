@@ -4,7 +4,7 @@ using UnityEngine;
 namespace _JJB.Script
 {
     [Serializable]
-    public class SpawnGroup
+    public class JJBSpawnGroup
     {
         [SerializeField] private GameObject enemyPrefab;
         [SerializeField, Min(1)] private int spawnCount = 10;
