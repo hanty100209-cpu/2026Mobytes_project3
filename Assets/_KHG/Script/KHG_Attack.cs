@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using _JHY.Scripts;
 using UnityEngine;
 
 public class KHG_Attack : MonoBehaviour
@@ -24,7 +25,7 @@ public class KHG_Attack : MonoBehaviour
         {
             if (target.TryGetComponent(out JHY_HealthModule damageable))
             {
-                Debug.Log("¿¹");
+                Debug.Log("ï¿½ï¿½");
                 damageable.GetDamage(gameObject, damage);
                 attackTimer = 0f;
             }
