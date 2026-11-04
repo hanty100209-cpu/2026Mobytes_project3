@@ -119,6 +119,96 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &34048183
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 34048184}
+  - component: {fileID: 34048187}
+  - component: {fileID: 34048186}
+  - component: {fileID: 34048185}
+  m_Layer: 5
+  m_Name: UnitImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &34048184
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 34048183}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1594133162}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 241, y: 15}
+  m_SizeDelta: {x: 367.4768, y: 381.0254}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &34048185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 34048183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ca75931565e7944ea5d450e3f0069cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSpanw__HTY
+  _currentTower: {fileID: 11400000, guid: 547ba5651f48bee4088f9c06c9933067, type: 2}
+  ghost_HTY: {fileID: 1337846670}
+--- !u!114 &34048186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 34048183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.85660374, g: 0.08889274, b: 0.08889274, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &34048187
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 34048183}
+  m_CullTransparentMesh: 1
 --- !u!1 &80980509
 GameObject:
   m_ObjectHideFlags: 0
@@ -148,10 +238,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7688862b95998a141a8f30bdbc3f317b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerSpawner_HTY
-  _tileMap: {fileID: 1387218336}
   _towerDrager:
   - {fileID: 273511073}
+  - {fileID: 34048185}
   _towerGhost: {fileID: 1337846670}
+  _highlight: {fileID: 1387218339}
+  _checkTile: {fileID: 1387218340}
+  _canSpawn: 0
 --- !u!4 &80980511
 Transform:
   m_ObjectHideFlags: 0
@@ -358,7 +451,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerSpanw__HTY
   _currentTower: {fileID: 11400000, guid: f3bfbe25fcbf5c6408644d6004377b3d, type: 2}
-  _towerSpawner: {fileID: 80980510}
   ghost_HTY: {fileID: 1337846670}
 --- !u!1 &519420028
 GameObject:
@@ -607,8 +699,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1337846669}
-  - component: {fileID: 1337846670}
   - component: {fileID: 1337846671}
+  - component: {fileID: 1337846670}
   m_Layer: 0
   m_Name: Ghost
   m_TagString: Untagged
@@ -713,6 +805,8 @@ GameObject:
   - component: {fileID: 1387218338}
   - component: {fileID: 1387218337}
   - component: {fileID: 1387218336}
+  - component: {fileID: 1387218339}
+  - component: {fileID: 1387218340}
   m_Layer: 0
   m_Name: Grid
   m_TagString: Untagged
@@ -734,14 +828,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TileTest_HTY
   _tile: {fileID: 11400000, guid: 45ae167a68f4d084c96a70250202539c, type: 2}
   _outLineTile: {fileID: 11400000, guid: 3fecfc42b61126a4992171061e19ff50, type: 2}
-  _canSpawnTile: {fileID: 11400000, guid: cd9b1e1f3f7b17f438e6266467f6d1ff, type: 2}
-  _notSpawnTile: {fileID: 11400000, guid: 8fdd1ad67ac0d6a45abb4e3d75395c00, type: 2}
   _width: 100
   _height: 100
-  _wantTileMap: {fileID: 1670533975}
-  _tiles:
-  - {fileID: 11400000, guid: 45ae167a68f4d084c96a70250202539c, type: 2}
-  _towerSpawner: {fileID: 80980510}
+  _wantTileMap: {fileID: 0}
+  _useTiles: []
 --- !u!156049354 &1387218337
 Grid:
   m_ObjectHideFlags: 0
@@ -770,6 +860,32 @@ Transform:
   - {fileID: 1670533973}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1387218339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1387218335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f0783c4ed4e9354e9d21ba6a608445b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TileHighlights_HTY
+  _canSpawnTile: {fileID: 11400000, guid: d478b1c3b6d79224caa376ad5cba8519, type: 2}
+  _notSpawnTile: {fileID: 11400000, guid: 48c00287e3c6a404e80158c402f972ef, type: 2}
+--- !u!114 &1387218340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1387218335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9072f194d2e12243adf9ec97c14a292, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TileCheckSpawn_HTY
 --- !u!1 &1594133161
 GameObject:
   m_ObjectHideFlags: 0
@@ -801,6 +917,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 273511070}
+  - {fileID: 34048184}
   m_Father: {fileID: 243653045}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -5094,7 +5211,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b528d8dc628f14049a38dfe3b4c90598, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Utilti_HTY
-  isDrag: 0
 --- !u!4 &1739628372
 Transform:
   m_ObjectHideFlags: 0
