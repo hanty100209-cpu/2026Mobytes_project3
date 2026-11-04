@@ -19,7 +19,7 @@ public class EnemyFSM : MonoBehaviour
         navMeshAgent.updateRotation = false;
         navMeshAgent.updateUpAxis = false;
         HealthCompo.SetHealth(data.HP);
-        navMeshAgent.speed = data.Speed;
+        SetSpeed(data.Speed);
         AttackCompo.SetDefault(data.Damage,data.AttackCool,data.AttackRange);
     }
     private void Update()
@@ -40,4 +40,9 @@ public class EnemyFSM : MonoBehaviour
             navMeshAgent.SetDestination(target.position);
         }
     }
+
+    public void SetSpeed(float speed)
+    {
+        navMeshAgent.speed = speed;
     }
+}
