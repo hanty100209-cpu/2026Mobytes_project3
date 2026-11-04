@@ -1,5 +1,4 @@
 using _JHY.Scripts;
-using _KTH;
 using _KTH._02_Scripts.Data;
 using UnityEngine;
 using UnityEngine.AI;
@@ -20,7 +19,7 @@ public class EnemyFSM : MonoBehaviour
         navMeshAgent.updateRotation = false;
         navMeshAgent.updateUpAxis = false;
         HealthCompo.SetHealth(data.HP);
-        navMeshAgent.speed = data.Speed;
+        SetSpeed(data.Speed);
         AttackCompo.SetDefault(data.Damage,data.AttackCool,data.AttackRange);
     }
     private void Update()
@@ -41,4 +40,9 @@ public class EnemyFSM : MonoBehaviour
             navMeshAgent.SetDestination(target.position);
         }
     }
+
+    public void SetSpeed(float speed)
+    {
+        navMeshAgent.speed = speed;
     }
+}
