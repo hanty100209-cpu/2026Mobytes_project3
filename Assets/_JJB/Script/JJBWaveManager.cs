@@ -7,29 +7,26 @@ namespace _JJB.Script
     public class JJBWaveManager : MonoBehaviour
     {
         [SerializeField] private JJBWaveData[] waves = new JJBWaveData[5];
-        [SerializeField, Min(0f)] private float restDuration = 5f;
 
         public event Action<JJBSpawnGroup> SpawnRequested;
-        public event Action<int> WaveStarted;
-        public event Action<int> WaveEnded;
-        public event Action RestStarted;
-        public event Action AllWavesCompleted;
+        public event Action<bool> WaveCompleted;
 
-        private Coroutine waveRoutine;
+        private int waveIndex;
         private int aliveEnemyCount;
+        private bool isRunning;
 
-        public int CurrentWaveNumber { get; private set; }
-        public bool IsResting { get; private set; }
+        public int CurrentWaveNumber => waveIndex + 1;
 
-        public void StartWaves()
+        public void StartWave()
         {
-            if (waveRoutine != null || waves.Length == 0)
+            if (isRunning || waveIndex >= waves.Length)
                 return;
 
-            if (SpawnRequested == null)
+            if (waves[waveIndex] == null || SpawnRequested == null)
                 return;
 
-            waveRoutine = StartCoroutine(RunWaves());
+            isRunning = true;
+            StartCoroutine(RunCurrentWave());
         }
 
         public void NotifyEnemyRemoved()
@@ -38,29 +35,22 @@ namespace _JJB.Script
                 aliveEnemyCount--;
         }
 
-        private IEnumerator RunWaves()
+        private IEnumerator RunCurrentWave()
         {
-            for (int i = 0; i < waves.Length; i++)
-            {
-                CurrentWaveNumber = i + 1;
-                WaveStarted?.Invoke(CurrentWaveNumber);
+            yield return SpawnWave(waves[waveIndex]);
+            yield return new WaitUntil(() => aliveEnemyCount == 0);
 
-                yield return RunWave(waves[i]);
-                yield return new WaitUntil(() => aliveEnemyCount == 0);
+            bool isLastWave = waveIndex == waves.Length - 1;
 
-                WaveEnded?.Invoke(CurrentWaveNumber);
+            waveIndex++;
+            isRunning = false;
 
-                if (i < waves.Length - 1)
-                    yield return RunRest();
-            }
-
-            AllWavesCompleted?.Invoke();
-            waveRoutine = null;
+            WaveCompleted?.Invoke(isLastWave);
         }
 
-        private IEnumerator RunWave(JJBWaveData jjbWave)
+        private IEnumerator SpawnWave(JJBWaveData wave)
         {
-            foreach (JJBSpawnGroup group in jjbWave.SpawnGroups)
+            foreach (JJBSpawnGroup group in wave.SpawnGroups)
             {
                 yield return new WaitForSeconds(group.GroupDelay);
 
@@ -73,16 +63,6 @@ namespace _JJB.Script
                         yield return new WaitForSeconds(group.SpawnInterval);
                 }
             }
-        }
-
-        private IEnumerator RunRest()
-        {
-            IsResting = true;
-            RestStarted?.Invoke();
-
-            yield return new WaitForSeconds(restDuration);
-
-            IsResting = false;
         }
     }
 }
