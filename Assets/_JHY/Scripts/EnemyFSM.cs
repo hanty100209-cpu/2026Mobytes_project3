@@ -1,5 +1,4 @@
 using _JHY.Scripts;
-using _KTH;
 using _KTH._02_Scripts.Data;
 using UnityEngine;
 using UnityEngine.AI;
@@ -13,32 +12,45 @@ public class EnemyFSM : MonoBehaviour
     public void Setup(Transform target)
     {
         this.target = target;
+        AfterInitialize();
 
+        navMeshAgent.updateRotation = false;
+        navMeshAgent.updateUpAxis = false;
+
+        HealthCompo.SetHealth(data.HP);
+        AttackCompo.SetDefault(data.Damage, data.AttackCool, data.AttackRange);
+
+        SetSpeed(data.Speed);
+    }
+
+    private void AfterInitialize()
+    {
         navMeshAgent = GetComponent<NavMeshAgent>();
         HealthCompo = GetComponent<JHY_HealthModule>();
         AttackCompo = GetComponent<JHY_AttackModule>();
-        navMeshAgent.updateRotation = false;
-        navMeshAgent.updateUpAxis = false;
-        HealthCompo.SetHealth(data.HP);
-        navMeshAgent.speed = data.Speed;
-        AttackCompo.SetDefault(data.Damage,data.AttackCool,data.AttackRange);
     }
+
     private void Update()
     {
+        if (navMeshAgent == null) return;
 
-        if (navMeshAgent == null || target == null) return;
+        Collider2D targetCollider = AttackCompo.FindTarget();
 
-        JHY_TowerHealth baseHealth = AttackCompo.FindTarget();
-
-        if (baseHealth != null)
+        if (targetCollider != null && targetCollider.TryGetComponent(out JHY_TowerHealth target))
         {
+            Debug.Log(target);
             navMeshAgent.isStopped = true;
-            AttackCompo.Attack(baseHealth);
+            AttackCompo.Attack(target);
         }
         else
         {
             navMeshAgent.isStopped = false;
-            navMeshAgent.SetDestination(target.position);
+            navMeshAgent.SetDestination(this.target.position);
         }
     }
+
+    public void SetSpeed(float speed)
+    {
+        navMeshAgent.speed = speed;
     }
+}
