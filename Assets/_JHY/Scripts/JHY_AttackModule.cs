@@ -10,7 +10,7 @@ namespace _JHY.Scripts
         private float _attackRange;
         private float _attackCool;
         private float _lastAttackTime;
-        [SerializeField]private LayerMask whatIsBase;
+        [SerializeField] private LayerMask whatIsBase;
         public bool isAttack { get; private set; }
         public void SetDefault(int damage,float attackcool,float attackRange)
         {
@@ -18,12 +18,10 @@ namespace _JHY.Scripts
             _attackCool = attackcool;
             _attackRange = attackRange;
         }
-        public JHY_TowerHealth FindTarget()
+        public Collider2D FindTarget()
         {
             Collider2D col = Physics2D.OverlapCircle(transform.position, _attackRange, whatIsBase);
-            if (col == null) return null;
-
-            return col.GetComponent<JHY_TowerHealth>();
+            return col;
         }
         public void Attack(JHY_TowerHealth target)
         {
