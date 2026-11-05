@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IPointerUpHandler
 {
@@ -13,8 +14,11 @@ public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IP
     public Action<TowerSO_HTY> OffSelect;
 
     public TowerSO_HTY _currentTower;
-    public TowerGhost_HTY ghost_HTY;
 
+    private void Start()
+    {
+        GetComponent<Image>().sprite = _currentTower._towerSprite;
+    }
 
     public void OnPointerDown(PointerEventData eventData)
     {
@@ -24,7 +28,7 @@ public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IP
     public void OnDrag(PointerEventData eventData)
     {
         _towerPos = new Vector2Int((int)Utility_HTY.Instance._pointerPos.x, (int)Utility_HTY.Instance._pointerPos.y);
-        ghost_HTY.transform.position = (Vector3Int)_towerPos;
+        Utility_HTY.Instance._ghost.position = (Vector3Int)_towerPos;
         _currentPos = _towerPos;
         OnChangePos?.Invoke(_currentPos);
     }
