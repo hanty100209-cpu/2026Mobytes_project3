@@ -23,6 +23,10 @@ namespace _JHY.Scripts
             Collider2D col = Physics2D.OverlapCircle(transform.position, _attackRange, whatIsBase);
             return col;
         }
+        public bool CanAttack()
+        {
+            return FindTarget() != null;
+        }
         public void Attack(JHY_TowerHealth target)
         {
             if (Time.time < _lastAttackTime + _attackCool) return;
