@@ -36,10 +36,6 @@ public class TileHighlights_HTY : MonoBehaviour
                     return false;
                 }
 
-                /*if (!cellData.CanSpawn)//스폰이 안되면 표시 X
-                    return false;*/
-                
-
                 if (_isTower)
                 {
                     _tileMap.ChangeTile(tilePos, cellData.currentState == CellState.Empty ? _canSpawnTile : _notSpawnTile);//타워일때 해당 타일이 비어있으면 설치가능 표시

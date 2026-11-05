@@ -44,7 +44,7 @@ namespace _JJB.Script
                 waveManager.StartWave();
         }
         
-        //주석 달아놓은거 기능에다가 메서드 연결만 해주면 됌
+        //주석 달아놓은거는 역할이고 기능에다가 메서드 연결만 해주면 됌
         //게임 시작
         public void GameStart()
         {
