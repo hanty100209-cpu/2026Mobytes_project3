@@ -21,10 +21,6 @@ public class UnitDataSO : ScriptableObject
     [field:SerializeField]
     public float AttackRange { get; private set; }
     
-    //현체
-    [field:SerializeField]
-    public int CurrentHealth { get; private set; }
-    
     //최체
     [field:SerializeField]
     public int MaxHealth { get; private set; }
