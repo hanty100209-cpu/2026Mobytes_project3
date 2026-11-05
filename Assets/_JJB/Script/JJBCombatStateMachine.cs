@@ -12,7 +12,13 @@ namespace _JJB.Script
         public JJBCombatState State { get; private set; }
         public event Action<JJBCombatState> OnStateChanged;
 
+        private JJBWaveManager waveManager;
         private bool hasStarted;
+
+        private void Awake()
+        {
+            waveManager = GetComponent<JJBWaveManager>();
+        }
 
         private void Start()
         {
@@ -20,7 +26,25 @@ namespace _JJB.Script
             ChangeState(JJBCombatState.GameStart);
         }
         
-        //주석 달아놓은거 게임 
+        private void OnEnable()
+        {
+            waveManager.WaveCompleted += Waving;
+            OnStateChanged += HandleStateChanged;
+        }
+
+        private void OnDisable()
+        {
+            waveManager.WaveCompleted -= Waving;
+            OnStateChanged -= HandleStateChanged;
+        }
+
+        private void HandleStateChanged(JJBCombatState state)
+        {
+            if (state == JJBCombatState.Waving)
+                waveManager.StartWave();
+        }
+        
+        //주석 달아놓은거는 역할이고 기능에다가 메서드 연결만 해주면 됌
         //게임 시작
         public void GameStart()
         {
@@ -36,14 +60,14 @@ namespace _JJB.Script
             if (!hasStarted || State != JJBCombatState.Selection)
                 return;
             
-            ChangeState(JJBCombatState.WaveStart);
+            ChangeState(JJBCombatState.Waving);
             OnSelectEvent?.Invoke(true);
         }
         
         // 웨이브 진행
         public void Waving(bool isLastWave)
         {
-            if (!hasStarted || State != JJBCombatState.WaveStart)
+            if (!hasStarted || State != JJBCombatState.Waving)
                 return;
 
             ChangeState(JJBCombatState.WaveEnd);
