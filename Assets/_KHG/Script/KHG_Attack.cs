@@ -16,18 +16,19 @@ public class KHG_Attack : MonoBehaviour
 
     private void Update()
     {
-        attackTimer += Time.deltaTime;
 
         Collider2D target = Physics2D.OverlapCircle(transform.position, attacktRange, enemy);
 
 
         if (target != null)
         {
+            if (Time.time < attackTimer + attacktime) return;
+            attackTimer = Time.time;
+
             if (target.TryGetComponent(out JHY_HealthModule damageable))
             {
                 Debug.Log("��");
                 damageable.GetDamage(gameObject, damage);
-                attackTimer = 0f;
             }
         }
     }
