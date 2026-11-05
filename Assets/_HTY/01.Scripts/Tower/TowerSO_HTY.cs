@@ -6,4 +6,5 @@ public class TowerSO_HTY : ScriptableObject
     public Sprite _towerSprite;
     public Vector2Int _towerSize;
     public GameObject _towerPrefab;
+    public bool _isTower;
 }
