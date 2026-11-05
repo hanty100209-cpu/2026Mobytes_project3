@@ -21,11 +21,10 @@ public class SpawnManager_HTY : MonoBehaviour
     {
         foreach(var tower in _towerList._towerList)
         {
-            GameObject drager = Instantiate(_unitPrefab);
+            GameObject drager = Instantiate(_unitPrefab, _dragerParent);
             TowerSpawn_HTY dragCompo = drager.GetComponent<TowerSpawn_HTY>();
             dragCompo._currentTower = tower;
             _towerDrager.Add(dragCompo);
-            drager.transform.parent = _dragerParent;
 
 
             dragCompo.OnSelect += SelectEnter;
