@@ -9,6 +9,8 @@ public class EnemyFSM : MonoBehaviour
     private NavMeshAgent navMeshAgent;
     public JHY_AttackModule AttackCompo { get; private set; }
     public JHY_HealthModule HealthCompo { get; private set; }
+    private Vector3 targetPosition;
+    
     public void Setup(Transform target)
     {
         this.target = target;
@@ -21,6 +23,16 @@ public class EnemyFSM : MonoBehaviour
         AttackCompo.SetDefault(data.Damage, data.AttackCool, data.AttackRange);
 
         SetSpeed(data.Speed);
+
+        Collider2D towerCollider = target.GetComponent<Collider2D>();
+        Bounds bounds = towerCollider.bounds;
+
+        float x = Random.Range(bounds.min.x, bounds.max.x);
+        float y = bounds.max.y + 0.5f;
+
+        targetPosition = new Vector3(x, y, transform.position.z);
+        navMeshAgent.SetDestination(targetPosition);
+
     }
 
     private void AfterInitialize()
@@ -36,16 +48,14 @@ public class EnemyFSM : MonoBehaviour
 
         Collider2D targetCollider = AttackCompo.FindTarget();
 
-        if (targetCollider != null && targetCollider.TryGetComponent(out JHY_TowerHealth target))
+        if (targetCollider != null && targetCollider.TryGetComponent(out JHY_TowerHealth tower))
         {
-            Debug.Log(target);
             navMeshAgent.isStopped = true;
-            AttackCompo.Attack(target);
+            AttackCompo.Attack(tower);
         }
         else
         {
             navMeshAgent.isStopped = false;
-            navMeshAgent.SetDestination(this.target.position);
         }
     }
 

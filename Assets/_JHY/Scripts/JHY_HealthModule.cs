@@ -3,6 +3,7 @@
 namespace _JHY.Scripts
 {
     using System;
+    using System.Collections;
     using UnityEngine;
 
     public class JHY_HealthModule : MonoBehaviour
@@ -12,7 +13,11 @@ namespace _JHY.Scripts
 
         public Action OnDead;
         public Action OnDamaged;
-
+        private SpriteRenderer sr;
+        private void Awake()
+        {
+            sr = GetComponentInChildren<SpriteRenderer>();
+        }
         public bool IsDead => Health <= 0;
 
         public int Health
@@ -27,8 +32,14 @@ namespace _JHY.Scripts
         }
         private void Start()
         {
-            OnDamaged += () => Debug.Log("�� ����");
-            OnDead += () => Debug.Log("�� ����");
+            OnDamaged += () => StartCoroutine(ChangeColor());
+            OnDead += () => Destroy(gameObject);
+        }
+        private IEnumerator ChangeColor()
+        {
+            sr.color = Color.darkOrange;
+            yield return new WaitForSeconds(0.1f);
+            sr.color = Color.white;
         }
         public void GetDamage(GameObject dealer, int amount)
         {
