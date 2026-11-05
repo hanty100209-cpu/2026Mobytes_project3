@@ -4,7 +4,7 @@
     {
         GameStart,
         Selection,
-        WaveStart,
+        Waving,
         WaveEnd,
         GameWin,
         GameLose
