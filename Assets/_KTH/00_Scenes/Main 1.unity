@@ -1266,7 +1266,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 408462956}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1845204426}
+        m_TargetAssemblyTypeName: _KTH._02_Scripts.Loading.LoadManager, Assembly-CSharp
+        m_MethodName: LoadStage
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 1
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &408462956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1729,6 +1741,7 @@ GameObject:
   - component: {fileID: 548582599}
   - component: {fileID: 548582598}
   - component: {fileID: 548582597}
+  - component: {fileID: 548582601}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -1819,6 +1832,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &548582601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 548582596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21f00950ab0a4dd38412a5fc2844bb2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.Loading.UIManager
 --- !u!1 &558701807
 GameObject:
   m_ObjectHideFlags: 0
@@ -4972,6 +4997,53 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8347925306508307356, guid: bcd0afda0c82c3046b2d0f3491ca984d, type: 3}
   m_PrefabInstance: {fileID: 1363890822}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1845204425
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1845204427}
+  - component: {fileID: 1845204426}
+  m_Layer: 0
+  m_Name: LoadManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1845204426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1845204425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99dca457de2b4d42aba9ad19a170b049, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.Loading.LoadManager
+  dataList: {fileID: 11400000, guid: 1028208815bb7454a863a08b1f8b320f, type: 2}
+  _loadingSceneName: LoadingScene
+  _combatSceneName: CombatScene
+--- !u!4 &1845204427
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1845204425}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1007.06055, y: 780.74634, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1867506739
 GameObject:
   m_ObjectHideFlags: 0
@@ -5738,3 +5810,4 @@ SceneRoots:
   - {fileID: 930456493}
   - {fileID: 548582600}
   - {fileID: 386258907}
+  - {fileID: 1845204427}
