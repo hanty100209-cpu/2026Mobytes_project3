@@ -47,6 +47,9 @@ public class TileMap_HTY : MonoBehaviour
         _offsetY = _height / 2;
 
         _wantTileMap = data.stage;
+
+        _useTiles = _wantTileMap.GetTilesBlock(_wantTileMap.cellBounds);
+
         CreateTile();
     }
 
@@ -63,7 +66,7 @@ public class TileMap_HTY : MonoBehaviour
                     {
                         if (_wantTileMap.GetTile(new Vector3Int(x, y, 0)) == tile)
                         {
-                            _tilemap.SetTile(new Vector3Int(x, y, 0), tile);
+                            _tilemap.SetTile(GetOffsetPos(new Vector2(x, y)), tile);
 
                             _boardData[x, y].currentState = CellState.Empty;
                             _boardData[x, y].tileBase = tile;
