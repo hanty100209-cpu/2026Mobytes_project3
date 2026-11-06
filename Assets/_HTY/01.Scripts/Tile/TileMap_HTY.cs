@@ -23,6 +23,7 @@ public class TileMap_HTY : MonoBehaviour
     [SerializeField] private TileBase _tile;
     [SerializeField] private TileBase _outLineTile;
     [SerializeField] private int _width, _height;
+    public static int _offsetX,_offsetY;
     [Header("TileMapCopy")]
     [SerializeField] private Tilemap _wantTileMap;
     [SerializeField] private TileBase[] _useTiles;
@@ -44,6 +45,8 @@ public class TileMap_HTY : MonoBehaviour
 
     private void Start()
     {
+        _offsetX = _width / 2;
+        _offsetY = _height / 2;
         CreateTile();
     }
 
@@ -71,14 +74,14 @@ public class TileMap_HTY : MonoBehaviour
                 {
                     if (y == 0 || y == _height - 1 || x == 0 || x == _width - 1)//일일이 생성용
                     {
-                        _tilemap.SetTile(new Vector3Int(x, y, 0), _outLineTile);
+                        _tilemap.SetTile(GetOffsetPos(new Vector2(x, y)), _outLineTile);
                         _boardData[x, y].currentState = CellState.NotSpawn;
                         _boardData[x, y].tileBase = _outLineTile;
 
                     }
                     else
                     {
-                        _tilemap.SetTile(new Vector3Int(x, y, 0), _tile);
+                        _tilemap.SetTile(GetOffsetPos(new Vector2(x, y)), _tile);
                         _boardData[x, y].currentState = CellState.Empty;
                         _boardData[x, y].tileBase = _tile;
                     }
@@ -89,9 +92,9 @@ public class TileMap_HTY : MonoBehaviour
 
     public CellData GetCellData(Vector2Int cellPos)//타일 데이터를 반환
     {
-        if (cellPos.x < 0 || cellPos.x >= _width || cellPos.y < 0 || cellPos.y >= _height)
+        if (cellPos.x + _offsetX < 0 || cellPos.x + _offsetX >= _width || cellPos.y + _offsetY < 0 || cellPos.y + _offsetY >= _height)
             return null;
-        return _boardData[cellPos.x, cellPos.y];
+        return _boardData[cellPos.x + _offsetX, cellPos.y + _offsetY];
     }
 
     public Vector3 CellToWord(Vector2Int cellPos)//타일 자표를 월드 좌표로 반환
@@ -101,7 +104,7 @@ public class TileMap_HTY : MonoBehaviour
 
     public void ChangeTile(Vector2Int cellPos,TileBase tileBase)//타일 바꾸기
     {
-        if(cellPos.x <0||cellPos.y < 0)
+        if(cellPos.x + _offsetX <0||cellPos.y + _offsetY < 0)
         {
             return;
         }
@@ -111,5 +114,10 @@ public class TileMap_HTY : MonoBehaviour
     public void ResetTile(Vector2Int cellPos)//원상복구
     {
         _tilemap.SetTile((Vector3Int)cellPos, GetCellData(cellPos).tileBase);
+    }
+
+    public Vector3Int GetOffsetPos(Vector2 pos)
+    {
+        return new Vector3Int((int)pos.x-_offsetX,(int)pos.y-_offsetY,0);
     }
 }
