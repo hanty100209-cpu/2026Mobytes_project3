@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace _JJB.Script
 {
-    public class JJBPlacementState : MonoBehaviour
+    public class JJBPlacementUI : MonoBehaviour
     {
-        [SerializeField] private SpawnManager_HTY spawnManager;
+        [SerializeField] private GameObject placementPanel;
 
         private JJBCombatStateMachine stateMachine;
 
@@ -23,12 +23,11 @@ namespace _JJB.Script
         private void OnDisable()
         {
             stateMachine.OnStateChanged -= HandleStateChanged;
-            spawnManager.SetPlacementEnabled(false);
         }
 
         private void HandleStateChanged(JJBCombatState state)
         {
-            spawnManager.SetPlacementEnabled(state == JJBCombatState.Selection);
+            placementPanel.SetActive(state == JJBCombatState.Selection);
         }
     }
 }

@@ -12,8 +12,7 @@ public class SpawnManager_HTY : MonoBehaviour
     [SerializeField] private List<TowerSpawn_HTY> _towerDrager;
     [SerializeField] private TowerGhost_HTY _towerGhost;
     [SerializeField] private TileHighlights_HTY _highlight;
-    
-    private bool placementEnabled;
+
     public TowerSO_HTY _currentTower { get; private set; }
     public TileCheckSpawn_HTY _checkTile;
 
@@ -41,24 +40,9 @@ public class SpawnManager_HTY : MonoBehaviour
             tower.OffSelect += SelectExit;
         }
     }
-    
-    public void SetPlacementEnabled(bool isTrue)
-    {
-        placementEnabled = isTrue;
-
-        if (isTrue)
-            return;
-
-        _canSpawn = false;
-        _currentTower = null;
-        _towerGhost.HideGhost();
-        _highlight.TilesReset();
-    }
 
     public void SelectEnter(TowerSO_HTY tower)
     {
-        if (!placementEnabled || _currentTower != null)
-            return;
         if (_currentTower != null) return;
         _canSpawn = false;
         _currentTower = tower;
@@ -68,15 +52,11 @@ public class SpawnManager_HTY : MonoBehaviour
 
     public void MoveGhost(Vector2Int towerPos)
     {
-        if (!placementEnabled || _currentTower != null)
-            return;
         _canSpawn = _highlight.ShowHighlight(towerPos,_currentTower._towerSize,_currentTower._isTower);
     }
 
     public void SelectExit(TowerSO_HTY tower)
     {
-        if (!placementEnabled || _currentTower != null)
-            return;
         _checkTile.SelectEnd(tower,_canSpawn);
         _towerGhost.HideGhost();
         _currentTower = null;
