@@ -41,6 +41,19 @@ public class SpawnManager_HTY : MonoBehaviour
             tower.OffSelect += SelectExit;
         }
     }
+    
+    public void SetPlacementEnabled(bool isTrue)
+    {
+        placementEnabled = isTrue;
+
+        if (isTrue)
+            return;
+
+        _canSpawn = false;
+        _currentTower = null;
+        _towerGhost.HideGhost();
+        _highlight.TilesReset();
+    }
 
     public void SelectEnter(TowerSO_HTY tower)
     {
