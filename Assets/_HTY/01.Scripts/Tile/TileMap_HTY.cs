@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -44,6 +43,11 @@ public class TileMap_HTY : MonoBehaviour
     }
 
     private void Start()
+    {
+        Init();
+    }
+
+    public void Init()
     {
         _offsetX = _width / 2;
         _offsetY = _height / 2;

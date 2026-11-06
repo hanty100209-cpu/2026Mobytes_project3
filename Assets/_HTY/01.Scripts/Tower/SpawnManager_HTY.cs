@@ -20,25 +20,28 @@ public class SpawnManager_HTY : MonoBehaviour
 
     private void Start()
     {
-        foreach(var tower in _towerList._towerList)
+        Init();
+    }
+
+    public void Init()
+    {
+        foreach (var tower in _towerList._towerList)
         {
             GameObject drager = Instantiate(_unitPrefab, _dragerParent);
             TowerSpawn_HTY dragCompo = drager.GetComponent<TowerSpawn_HTY>();
             dragCompo._currentTower = tower;
             _towerDrager.Add(dragCompo);
-
-
-            dragCompo.OnSelect += SelectEnter;
-            dragCompo.OnChangePos += MoveGhost;
-            dragCompo.OffSelect += SelectExit;
+            ActionSetup(dragCompo);
         }
 
-        foreach(var tower in _towerDrager)
-        {
-            tower.OnSelect += SelectEnter;
-            tower.OnChangePos += MoveGhost;
-            tower.OffSelect += SelectExit;
-        }
+        _towerDrager.ForEach(ActionSetup);
+    }
+
+    public void ActionSetup(TowerSpawn_HTY tower)
+    {
+        tower.OnSelect += SelectEnter;
+        tower.OnChangePos += MoveGhost;
+        tower.OffSelect += SelectExit;
     }
 
     public void SelectEnter(TowerSO_HTY tower)
