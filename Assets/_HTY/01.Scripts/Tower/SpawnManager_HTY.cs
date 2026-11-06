@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using _KTH._02_Scripts.CoreLib;
+using _KTH._02_Scripts.Loading;
 using UnityEngine;
 
-public class SpawnManager_HTY : MonoBehaviour
+public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 {
     [Header("캐릭터 드래거 자동화")]
-    public SpawnTowerListSO _towerList;
+    public List<TowerSO_HTY> _towerList;
     public GameObject _unitPrefab;
     public Transform _dragerParent;
 
@@ -18,14 +20,11 @@ public class SpawnManager_HTY : MonoBehaviour
 
     public bool _canSpawn;
 
-    private void Start()
+    public void Init(StageData data)
     {
-        Init();
-    }
-
-    public void Init()
-    {
-        foreach (var tower in _towerList._towerList)
+        _towerList.AddRange(data.unitDataList);
+        
+        foreach (var tower in _towerList)
         {
             GameObject drager = Instantiate(_unitPrefab, _dragerParent);
             TowerSpawn_HTY dragCompo = drager.GetComponent<TowerSpawn_HTY>();

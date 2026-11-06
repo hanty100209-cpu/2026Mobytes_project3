@@ -55,18 +55,34 @@ namespace _KTH._02_Scripts.Loading
 
             while (op.progress < 0.9f)
             {
-                OnProgressChanged?.Invoke(op.progress);
-                yield return null;
+                OnProgressChanged?.Invoke((op.progress / 0.9f) * 0.7f);
             }
 
             op.allowSceneActivation = true;
-
+            
             while (!op.isDone)
             {
                 yield return null;
             }
+            
+            OnProgressChanged?.Invoke(0.8f);
+            yield return new WaitForSeconds(1f);
 
+            
+            TileMap_HTY tileMap = FindAnyObjectByType<TileMap_HTY>();
+            tileMap?.Init(CurrentStageData);
+            OnProgressChanged?.Invoke(0.9f);
+            yield return new WaitForSeconds(1f);
+            
+            SpawnManager_HTY.Instance?.Init(CurrentStageData);
+
+            yield return null;
             OnProgressChanged?.Invoke(1.0f);
+            yield return new WaitForSeconds(1f);
+
+            LoadingUI loadingUI = FindAnyObjectByType<LoadingUI>();
+            if (loadingUI != null)
+                Destroy(loadingUI.gameObject);
         }
     }
 }

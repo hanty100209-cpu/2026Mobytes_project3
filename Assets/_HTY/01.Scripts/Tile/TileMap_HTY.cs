@@ -1,3 +1,4 @@
+using _KTH._02_Scripts.Loading;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -33,8 +34,6 @@ public class TileMap_HTY : MonoBehaviour
     private CellData[,] _boardData;
     
 
-
-
     private void Awake()
     {
         _grid = GetComponent<Grid>();
@@ -42,15 +41,12 @@ public class TileMap_HTY : MonoBehaviour
         _boardData = new CellData[_width, _height];
     }
 
-    private void Start()
-    {
-        Init();
-    }
-
-    public void Init()
+    public void Init(StageData data)
     {
         _offsetX = _width / 2;
         _offsetY = _height / 2;
+
+        _wantTileMap = data.stage;
         CreateTile();
     }
 

@@ -1,6 +1,8 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 namespace _KTH._02_Scripts.Loading
 {
@@ -11,6 +13,11 @@ namespace _KTH._02_Scripts.Loading
         [SerializeField] private TextMeshProUGUI tipText;
 
         private LoadManager loadManager;
+
+        private void Awake()
+        {
+            DontDestroyOnLoad(gameObject);
+        }
 
         private void Start()
         {
