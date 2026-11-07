@@ -1,4 +1,5 @@
 using System;
+using _KTH._02_Scripts.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
