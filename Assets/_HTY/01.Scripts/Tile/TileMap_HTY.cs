@@ -1,3 +1,4 @@
+using _KTH._02_Scripts.Loading;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -26,15 +27,13 @@ public class TileMap_HTY : MonoBehaviour
     public static int _offsetX,_offsetY;
     [Header("TileMapCopy")]
     [SerializeField] private Tilemap _wantTileMap;
-    [SerializeField] private TileBase[] _useTiles;
+    [SerializeField] private  List<TileBase> _useTiles = new();
 
 
     private Tilemap _tilemap;
     private Grid _grid;
     private CellData[,] _boardData;
     
-
-
 
     private void Awake()
     {
@@ -43,10 +42,24 @@ public class TileMap_HTY : MonoBehaviour
         _boardData = new CellData[_width, _height];
     }
 
-    private void Start()
+
+    public void Init(StageData data)
     {
         _offsetX = _width / 2;
         _offsetY = _height / 2;
+
+        _wantTileMap = data.stage;
+
+        BoundsInt bounds = _wantTileMap.cellBounds;
+        
+        foreach (Vector3Int pos in bounds.allPositionsWithin)
+        {
+            if (_wantTileMap.HasTile(pos)||!_useTiles.Contains(_wantTileMap.GetTile(pos)))
+            {
+                _useTiles.Add(_wantTileMap.GetTile(pos));
+            }
+        }
+
         CreateTile();
     }
 
@@ -63,7 +76,7 @@ public class TileMap_HTY : MonoBehaviour
                     {
                         if (_wantTileMap.GetTile(new Vector3Int(x, y, 0)) == tile)
                         {
-                            _tilemap.SetTile(new Vector3Int(x, y, 0), tile);
+                            _tilemap.SetTile(GetOffsetPos(new Vector2(x, y)), tile);
 
                             _boardData[x, y].currentState = CellState.Empty;
                             _boardData[x, y].tileBase = tile;
