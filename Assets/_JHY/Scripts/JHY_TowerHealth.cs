@@ -1,10 +1,8 @@
 ﻿using UnityEngine;
+using System;
 
 namespace _JHY.Scripts
 {
-    using System;
-    using UnityEngine;
-
     public class JHY_TowerHealth : MonoBehaviour
     {
         [SerializeField] private int _health;
@@ -37,5 +35,4 @@ namespace _JHY.Scripts
                 OnDead?.Invoke();
         }
     }
-
 }
