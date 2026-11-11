@@ -51,5 +51,6 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         });
         Vector2 pointerPos = Utility_HTY.Instance._pointerPos;
         Instantiate(tower._towerPrefab, new Vector3Int((int)pointerPos.x, (int)pointerPos.y), Quaternion.identity);
+        Utility_HTY.Instance.BakeNav();
     }//타워가 설치될 때 설치 상태변환
 }

@@ -1,4 +1,5 @@
 using CSILib.SoundManager.RunTime;
+using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,6 +9,7 @@ public class Utility_HTY : MonoSingleton<Utility_HTY>
     public Vector2 _pointerPos { get; private set; }
     public Transform _ghost;
     private Pointer pointer;
+    [SerializeField] private NavMeshSurface _surface;
 
     private void Awake()
     {
@@ -18,5 +20,11 @@ public class Utility_HTY : MonoSingleton<Utility_HTY>
     private void Update()
     {
         _pointerPos = _mainCam.ScreenToWorldPoint(pointer.position.ReadValue());
+    }
+
+    public void BakeNav()
+    {
+        _surface.RemoveData();
+        _surface.BuildNavMesh();
     }
 }
