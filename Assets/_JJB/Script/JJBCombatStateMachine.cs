@@ -13,10 +13,12 @@ namespace _JJB.Script
         public event Action<JJBCombatState> OnStateChanged;
 
         private JJBWaveManager waveManager;
+        private JJBEnemySpawner enemySpawner;
         private bool hasStarted;
 
         private void Awake()
         {
+            enemySpawner = GetComponent<JJBEnemySpawner>();
             waveManager = GetComponent<JJBWaveManager>();
         }
 
@@ -41,10 +43,13 @@ namespace _JJB.Script
         private void HandleStateChanged(JJBCombatState state)
         {
             if (state == JJBCombatState.Waving)
+            {
                 waveManager.StartWave();
+                enemySpawner.SpawnEnemies();
+            }
         }
         
-        //주석 달아놓은거는 역할이고 기능에다가 메서드 연결만 해주면 됌
+        //주석 달아놓은거는 현재 상태이고 기능에다가 메서드 연결만 해주면 됌
         //게임 시작
         public void GameStart()
         {
