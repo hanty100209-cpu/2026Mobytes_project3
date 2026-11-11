@@ -63,8 +63,7 @@ public class TileMap_HTY : MonoBehaviour
         }
 
         CreateTile();
-        surface.RemoveData();
-        surface.BuildNavMesh();
+        Utility_HTY.Instance.BakeNav();
     }
 
     private void CreateTile()
