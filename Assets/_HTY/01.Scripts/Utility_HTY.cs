@@ -19,5 +19,4 @@ public class Utility_HTY : MonoSingleton<Utility_HTY>
     {
         _pointerPos = _mainCam.ScreenToWorldPoint(pointer.position.ReadValue());
     }
-
 }
