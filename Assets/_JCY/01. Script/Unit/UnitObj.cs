@@ -1,17 +1,56 @@
 using System;
+using _JHY.Scripts;
+using _KTH;
 using Unity.VisualScripting;
 using UnityEngine;
 
 public class UnitObj : MonoBehaviour
 {
-   [SerializeField] private UnitDataSO currentSO;
-   public int Health { get; private set; }
-   public float AttackRange { get; private set; }
+   public UnitDataSO currentSO;
+   public int CurrentLevel  { get; private set; }
+   
+   
+   [field:SerializeField] public float AttackRange { get; private set; }
+   [field:SerializeField] public float MaxAttackCool { get; private set; }
+   [field:SerializeField] public float AttackDamage { get; private set; }
+   
+   public UnitAttack AttackCompo { get; private set; }
+   public AgentRenderer RendererCompo { get; private set; }
+   
+   [SerializeField] private float attackColl;
+
+   private void Awake()
+   {
+       AttackCompo = GetComponent<UnitAttack>();
+       RendererCompo = GetComponent<AgentRenderer>();
+   }
 
    private void Initialize(UnitDataSO so)
    {
       currentSO = so;
-      Health = so.MaxHealth;
-      AttackRange = so.AttackRange;
+      CurrentLevel = so.CurrentLevel;
+      MaxAttackCool = so.AttackCool[CurrentLevel];
+      AttackRange = so.AttackRange[CurrentLevel];
+      AttackDamage = so.AttackDamage[CurrentLevel];
+   }
+
+   private void Update()
+   {
+       Collider2D enemyCol = AttackCompo.Detect(AttackRange);
+       if (attackColl <= MaxAttackCool)
+       {
+           attackColl += Time.deltaTime;
+       }
+       
+       if (enemyCol != null)
+       {
+           RendererCompo.Flipx(enemyCol.transform.position.x - transform.position.x);
+           
+           if (attackColl >= MaxAttackCool)
+           {
+               attackColl = 0;
+               AttackCompo.Attack(enemyCol);
+           }
+       }
    }
 }

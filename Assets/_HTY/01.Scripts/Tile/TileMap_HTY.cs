@@ -1,4 +1,5 @@
 using _KTH._02_Scripts.Loading;
+using NavMeshPlus.Components;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -28,6 +29,7 @@ public class TileMap_HTY : MonoBehaviour
     [Header("TileMapCopy")]
     [SerializeField] private Tilemap _wantTileMap;
     [SerializeField] private  List<TileBase> _useTiles = new();
+    [SerializeField] private NavMeshSurface surface;
 
 
     private Tilemap _tilemap;
@@ -61,6 +63,8 @@ public class TileMap_HTY : MonoBehaviour
         }
 
         CreateTile();
+        surface.RemoveData();
+        surface.BuildNavMesh();
     }
 
     private void CreateTile()
