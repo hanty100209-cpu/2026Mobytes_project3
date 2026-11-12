@@ -3,7 +3,7 @@ guid: 4a0bd0cf418e25b45b82dd407db87bf2
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
-  serializedVersion: 11
+  serializedVersion: 13
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -20,11 +20,12 @@ TextureImporter:
     externalNormalMap: 0
     heightScale: 0.25
     normalMapFilter: 0
+    flipGreenChannel: 0
   isReadable: 0
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMasterTextureLimit: 0
+  ignoreMipmapLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -63,8 +64,10 @@ TextureImporter:
   textureFormatSet: 0
   ignorePngGamma: 0
   applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 1
   platformSettings:
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -74,9 +77,10 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: Standalone
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -86,9 +90,10 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: Server
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -98,9 +103,10 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
+  - serializedVersion: 4
     buildTarget: WebGL
     maxTextureSize: 2048
     resizeAlgorithm: 0
@@ -110,6 +116,20 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -126,6 +146,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -147,6 +168,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -168,6 +190,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -189,6 +212,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -210,6 +234,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -231,6 +256,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -252,6 +278,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -273,6 +300,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -294,6 +322,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -315,6 +344,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -336,6 +366,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -357,6 +388,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -378,6 +410,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -399,6 +432,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -420,6 +454,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -441,6 +476,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -462,6 +498,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -483,6 +520,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -504,6 +542,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -525,6 +564,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -546,6 +586,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -567,6 +608,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -588,6 +630,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -609,6 +652,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -630,6 +674,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -651,6 +696,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -672,6 +718,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -693,6 +740,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -714,6 +762,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -735,6 +784,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -756,6 +806,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -777,6 +828,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -798,6 +850,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -819,6 +872,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -840,6 +894,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -861,6 +916,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -882,6 +938,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -903,6 +960,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -924,6 +982,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -945,6 +1004,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -966,6 +1026,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -987,6 +1048,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1008,6 +1070,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1029,6 +1092,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1050,6 +1114,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1071,6 +1136,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1092,6 +1158,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1113,6 +1180,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1134,6 +1202,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1155,6 +1224,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1176,6 +1246,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1197,6 +1268,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1218,6 +1290,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1239,6 +1312,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -1250,6 +1324,7 @@ TextureImporter:
       edges: []
       weights: []
     outline: []
+    customData: 
     physicsShape: []
     bones: []
     spriteID: 5e97eb03825dee720800000000000000
@@ -1259,64 +1334,65 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
     nameFileIdTable:
-      Character_Christmas_Hat_Battler_Overlay_9: -1835158037
-      Character_Christmas_Hat_Battler_Overlay_27: 1979862167
-      Character_Christmas_Hat_Battler_Overlay_45: 1176299226
-      Character_Christmas_Hat_Battler_Overlay_47: -1262086650
-      Character_Christmas_Hat_Battler_Overlay_16: 1876225230
-      Character_Christmas_Hat_Battler_Overlay_53: -1857569837
-      Character_Christmas_Hat_Battler_Overlay_18: -1059023137
-      Character_Christmas_Hat_Battler_Overlay_33: 953474123
-      Character_Christmas_Hat_Battler_Overlay_3: 156413487
-      Character_Christmas_Hat_Battler_Overlay_12: 1094179589
-      Character_Christmas_Hat_Battler_Overlay_32: -328687201
-      Character_Christmas_Hat_Battler_Overlay_13: -1928668582
-      Character_Christmas_Hat_Battler_Overlay_8: 342992819
-      Character_Christmas_Hat_Battler_Overlay_31: -1798114487
-      Character_Christmas_Hat_Battler_Overlay_6: -109529949
-      Character_Christmas_Hat_Battler_Overlay_1: 322756205
-      Character_Christmas_Hat_Battler_Overlay_38: 1684669948
-      Character_Christmas_Hat_Battler_Overlay_41: -1929270254
-      Character_Christmas_Hat_Battler_Overlay_5: 1180227742
-      Character_Christmas_Hat_Battler_Overlay_10: -1673699318
-      Character_Christmas_Hat_Battler_Overlay_42: 1090111959
-      Character_Christmas_Hat_Battler_Overlay_28: -1160538001
-      Character_Christmas_Hat_Battler_Overlay_49: -731759249
-      Character_Christmas_Hat_Battler_Overlay_34: -1015320681
-      Character_Christmas_Hat_Battler_Overlay_11: 464308849
-      Character_Christmas_Hat_Battler_Overlay_39: -1232801562
-      Character_Christmas_Hat_Battler_Overlay_43: -1819234117
-      Character_Christmas_Hat_Battler_Overlay_50: 978493703
-      Character_Christmas_Hat_Battler_Overlay_17: -657586509
       Character_Christmas_Hat_Battler_Overlay_0: -1273508536
-      Character_Christmas_Hat_Battler_Overlay_37: -956920604
-      Character_Christmas_Hat_Battler_Overlay_7: 951941954
-      Character_Christmas_Hat_Battler_Overlay_19: 607689580
-      Character_Christmas_Hat_Battler_Overlay_51: 405197360
-      Character_Christmas_Hat_Battler_Overlay_44: 1846087480
-      Character_Christmas_Hat_Battler_Overlay_22: 570486426
-      Character_Christmas_Hat_Battler_Overlay_30: 1167674985
-      Character_Christmas_Hat_Battler_Overlay_20: 2051172174
-      Character_Christmas_Hat_Battler_Overlay_15: -1394643077
-      Character_Christmas_Hat_Battler_Overlay_23: 158506433
-      Character_Christmas_Hat_Battler_Overlay_4: -854238378
-      Character_Christmas_Hat_Battler_Overlay_36: -435412694
-      Character_Christmas_Hat_Battler_Overlay_24: 348006665
-      Character_Christmas_Hat_Battler_Overlay_40: -574676016
+      Character_Christmas_Hat_Battler_Overlay_1: 322756205
+      Character_Christmas_Hat_Battler_Overlay_10: -1673699318
+      Character_Christmas_Hat_Battler_Overlay_11: 464308849
+      Character_Christmas_Hat_Battler_Overlay_12: 1094179589
+      Character_Christmas_Hat_Battler_Overlay_13: -1928668582
       Character_Christmas_Hat_Battler_Overlay_14: -1084770379
-      Character_Christmas_Hat_Battler_Overlay_21: -851909784
-      Character_Christmas_Hat_Battler_Overlay_46: 1592388529
-      Character_Christmas_Hat_Battler_Overlay_25: 1830895094
-      Character_Christmas_Hat_Battler_Overlay_35: 1396175591
-      Character_Christmas_Hat_Battler_Overlay_29: 1402523464
-      Character_Christmas_Hat_Battler_Overlay_26: -1346923521
-      Character_Christmas_Hat_Battler_Overlay_52: 798715328
-      Character_Christmas_Hat_Battler_Overlay_48: 1422022336
+      Character_Christmas_Hat_Battler_Overlay_15: -1394643077
+      Character_Christmas_Hat_Battler_Overlay_16: 1876225230
+      Character_Christmas_Hat_Battler_Overlay_17: -657586509
+      Character_Christmas_Hat_Battler_Overlay_18: -1059023137
+      Character_Christmas_Hat_Battler_Overlay_19: 607689580
       Character_Christmas_Hat_Battler_Overlay_2: 90742718
-  spritePackingTag: 
+      Character_Christmas_Hat_Battler_Overlay_20: 2051172174
+      Character_Christmas_Hat_Battler_Overlay_21: -851909784
+      Character_Christmas_Hat_Battler_Overlay_22: 570486426
+      Character_Christmas_Hat_Battler_Overlay_23: 158506433
+      Character_Christmas_Hat_Battler_Overlay_24: 348006665
+      Character_Christmas_Hat_Battler_Overlay_25: 1830895094
+      Character_Christmas_Hat_Battler_Overlay_26: -1346923521
+      Character_Christmas_Hat_Battler_Overlay_27: 1979862167
+      Character_Christmas_Hat_Battler_Overlay_28: -1160538001
+      Character_Christmas_Hat_Battler_Overlay_29: 1402523464
+      Character_Christmas_Hat_Battler_Overlay_3: 156413487
+      Character_Christmas_Hat_Battler_Overlay_30: 1167674985
+      Character_Christmas_Hat_Battler_Overlay_31: -1798114487
+      Character_Christmas_Hat_Battler_Overlay_32: -328687201
+      Character_Christmas_Hat_Battler_Overlay_33: 953474123
+      Character_Christmas_Hat_Battler_Overlay_34: -1015320681
+      Character_Christmas_Hat_Battler_Overlay_35: 1396175591
+      Character_Christmas_Hat_Battler_Overlay_36: -435412694
+      Character_Christmas_Hat_Battler_Overlay_37: -956920604
+      Character_Christmas_Hat_Battler_Overlay_38: 1684669948
+      Character_Christmas_Hat_Battler_Overlay_39: -1232801562
+      Character_Christmas_Hat_Battler_Overlay_4: -854238378
+      Character_Christmas_Hat_Battler_Overlay_40: -574676016
+      Character_Christmas_Hat_Battler_Overlay_41: -1929270254
+      Character_Christmas_Hat_Battler_Overlay_42: 1090111959
+      Character_Christmas_Hat_Battler_Overlay_43: -1819234117
+      Character_Christmas_Hat_Battler_Overlay_44: 1846087480
+      Character_Christmas_Hat_Battler_Overlay_45: 1176299226
+      Character_Christmas_Hat_Battler_Overlay_46: 1592388529
+      Character_Christmas_Hat_Battler_Overlay_47: -1262086650
+      Character_Christmas_Hat_Battler_Overlay_48: 1422022336
+      Character_Christmas_Hat_Battler_Overlay_49: -731759249
+      Character_Christmas_Hat_Battler_Overlay_5: 1180227742
+      Character_Christmas_Hat_Battler_Overlay_50: 978493703
+      Character_Christmas_Hat_Battler_Overlay_51: 405197360
+      Character_Christmas_Hat_Battler_Overlay_52: 798715328
+      Character_Christmas_Hat_Battler_Overlay_53: -1857569837
+      Character_Christmas_Hat_Battler_Overlay_6: -109529949
+      Character_Christmas_Hat_Battler_Overlay_7: 951941954
+      Character_Christmas_Hat_Battler_Overlay_8: 342992819
+      Character_Christmas_Hat_Battler_Overlay_9: -1835158037
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 
