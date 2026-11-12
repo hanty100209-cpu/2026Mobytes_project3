@@ -1,7 +1,8 @@
 using CSILib.SoundManager.RunTime;
-using Unity.AI.Navigation;
+using NavMeshPlus.Components;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class Utility_HTY : MonoSingleton<Utility_HTY>
 {
