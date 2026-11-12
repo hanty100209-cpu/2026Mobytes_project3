@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public enum UnitRank
@@ -28,19 +29,11 @@ public class UnitDataSO : ScriptableObject
     [field:SerializeField]
     public int CurrentLevel { get; private set; }
     
-    //유닛
-    [field:SerializeField]
-    public GameObject Unit { get; private set; }
-    
     [field:SerializeField] public float[] AttackRange { get; private set; }
     [field:SerializeField] public float[] AttackCool { get; private set; }
-    [field:SerializeField] public float[] AttackDamage { get; private set; }
+    [field:SerializeField] public int[] AttackDamage { get; private set; }
     
-    //코스트
-    [field:SerializeField]
-    public string Cost { get; private set; }
-    
-    //유닛 이름
+    //유닛 Name
     [field:SerializeField]
     public string Name { get; private set; }
     
@@ -55,6 +48,14 @@ public class UnitDataSO : ScriptableObject
     //유닛 역할
     [field:SerializeField]
     public Role Role { get; private set; }
+    
+    //유닛 스킬 게이지 카운트
+    [field:SerializeField]
+    public int MaxCount { get; private set; }
+    
+    //유닛 총알(투사체 , 근거리는 안넣기)
+    [field:SerializeField]
+    public UnitBullet Bullet { get; private set; }
 
     public void LevelUp(int value)
     {

@@ -1,10 +1,13 @@
 using _JHY.Scripts;
+using _KTH._02_Scripts.CoreLib.Pool;
 using UnityEngine;
 
 public abstract class UnitAttack : MonoBehaviour
 {
+    [SerializeField] private UnitBullet _bullet;
     [SerializeField] private LayerMask _layerMask;
     [SerializeField] private GameObject _missile;
+
     public Collider2D Detect(float range)
     {
         Collider2D col = Physics2D.OverlapCircle(transform.position, range , _layerMask);
@@ -18,15 +21,23 @@ public abstract class UnitAttack : MonoBehaviour
         }
     }
 
-    public virtual void Attack(Collider2D enemy)
-    {
-        enemy.GetComponent<JHY_HealthModule>();
+    public virtual void Attack(Collider2D enemy , int damage)
+    { 
+       JHY_HealthModule health =  enemy.GetComponent<JHY_HealthModule>();
+       //PoolManager.cre
+       if (_bullet != null)
+       {
+           UnitBullet obj = Instantiate(_bullet, transform.position, transform.localRotation);
+           obj.Set(damage , health);
+       }
+       else
+       {
+           health.GetDamage(gameObject , damage);
+       }
     }
 
-    public virtual void UseSkill()
+    public virtual void UseSkill(Collider2D enemy)
     {
         
     }
-
-
 }
