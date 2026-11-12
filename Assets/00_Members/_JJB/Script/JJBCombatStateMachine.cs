@@ -45,7 +45,6 @@ namespace _JJB.Script
             if (state == JJBCombatState.Waving)
             {
                 waveManager.StartWave();
-                enemySpawner.SpawnEnemies();
             }
         }
         
