@@ -54,7 +54,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 
     public void MoveGhost(Vector2Int towerPos)
     {
-        _canSpawn = _highlight.ShowHighlight(towerPos,_currentTower._towerSize,_currentTower._isTower);
+        _canSpawn = _highlight.ShowTowerHighlight(towerPos,_currentTower._towerSize,_currentTower._isTower);
     }
 
     public void SelectExit(TowerSO_HTY tower)

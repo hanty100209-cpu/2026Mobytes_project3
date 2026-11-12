@@ -4,17 +4,16 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
+public enum CellState
+{
+    Empty,
+    Tower,
+    Unit,
+    NotSpawn
+}
 
 public class TileMap_HTY : MonoBehaviour
 {
-    public enum CellState
-    {
-        Empty,
-        Tower,
-        Unit,
-        NotSpawn
-    }
-
     public class CellData
     {
         public CellState currentState;
