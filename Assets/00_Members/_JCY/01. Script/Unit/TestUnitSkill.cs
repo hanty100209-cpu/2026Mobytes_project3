@@ -3,13 +3,14 @@ using UnityEngine;
 
 public class TestUnitSkill : UnitAttack
 {
-    public override void Attack(Collider2D enemy, int damage)
+    public override void Attack(Collider2D enemy)
     {
-        base.Attack(enemy, damage);
+        base.Attack(enemy);
+        
     }
 
-    public override void UseSkill(Collider2D enemy)
+    public override void UseSkill()
     {
-        base.UseSkill(enemy);
+        base.UseSkill();
     }
 }

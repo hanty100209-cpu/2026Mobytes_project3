@@ -1,5 +1,5 @@
 using CSILib.SoundManager.RunTime;
-using NavMeshPlus.Components;
+using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
