@@ -52,6 +52,9 @@ namespace _JJB.Script
         {
             foreach (JJBSpawnGroup group in wave.SpawnGroups)
             {
+                if (group == null)
+                    continue;
+                
                 yield return new WaitForSeconds(group.GroupDelay);
 
                 for (int i = 0; i < group.SpawnCount; i++)
