@@ -8,16 +8,16 @@ namespace _01_Scripts.UI
     public class ResourceUI : MonoBehaviour
     {
         // 자원의 개수만큼 템플릿을 만드세요
-        [SerializeField] private ResourceTypeList resourceTypeList;
         public GameObject resourceTemplate;
+        [SerializeField] private ResourceManager resourceManager;
 
         private readonly Dictionary<ResourceType, TextMeshProUGUI> resourceDict = new();
         
-        private ResourceManager resourceManager;
+        private ResourceTypeList resourceTypeList;
 
         private void Start()
         {
-            resourceManager = ResourceManager.Instance;
+            resourceTypeList = resourceManager.ResourceTypeList;
             CreateResourceUI();
             resourceManager.OnResourceAmountChanged += UpdateUI;
         }
@@ -39,7 +39,7 @@ namespace _01_Scripts.UI
                 var template = Instantiate(resourceTemplate, transform);
                 template.GetComponentInChildren<Image>().sprite = resourceType.sprite;
 
-                var amount = ResourceManager.Instance.GetResourceAmount(resourceType);
+                var amount = resourceManager.GetResourceAmount(resourceType);
                 resourceDict[resourceType] = template.GetComponentInChildren<TextMeshProUGUI>();
                 resourceDict[resourceType].text = amount.ToString();
             }
@@ -51,7 +51,7 @@ namespace _01_Scripts.UI
 
             foreach (var resourceType in resourceTypeList.list)
             {
-                var amount = ResourceManager.Instance.GetResourceAmount(resourceType);
+                var amount = resourceManager.GetResourceAmount(resourceType);
                 resourceDict[resourceType].text = amount.ToString();
             }
         }
