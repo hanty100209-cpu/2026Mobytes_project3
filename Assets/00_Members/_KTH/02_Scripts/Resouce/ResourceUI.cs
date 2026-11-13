@@ -12,16 +12,20 @@ namespace _01_Scripts.UI
         public GameObject resourceTemplate;
 
         private readonly Dictionary<ResourceType, TextMeshProUGUI> resourceDict = new();
+        
+        private ResourceManager resourceManager;
 
         private void Start()
         {
+            resourceManager = ResourceManager.Instance;
             CreateResourceUI();
-            ResourceManager.Instance.OnResourceAmountChanged += UpdateUI;
+            resourceManager.OnResourceAmountChanged += UpdateUI;
         }
 
         private void OnDestroy()
         {
-            ResourceManager.Instance.OnResourceAmountChanged -= UpdateUI;
+            if (resourceManager != null)
+                resourceManager.OnResourceAmountChanged -= UpdateUI;
         }
 
         private void CreateResourceUI()
