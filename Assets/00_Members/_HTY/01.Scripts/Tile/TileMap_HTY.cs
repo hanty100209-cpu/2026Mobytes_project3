@@ -1,6 +1,6 @@
 using _KTH._02_Scripts.Loading;
-using NavMeshPlus.Components;
 using System.Collections.Generic;
+using NavMeshPlus.Components;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 

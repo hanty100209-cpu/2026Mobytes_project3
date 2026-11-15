@@ -186,7 +186,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abb5dec615546f94b82c5080b97ebab7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyFSM
+  OnHitEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  whatIsBase:
+    serializedVersion: 2
+    m_Bits: 32768
   data: {fileID: 11400000, guid: b74df00990fa0cf4ba8391e1bc40e32c, type: 2}
+  poolItem: {fileID: 11400000, guid: 5f2cf30d55c32ff4fb2e97e72dd83884, type: 2}
 --- !u!70 &6876024221398470044
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -236,8 +243,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a673e795570a48629a67edbebd68f0d4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_JHY.Scripts.JHY_HealthModule
-  _health: 0
-  maxHealth: 0
 --- !u!114 &4321109985245561413
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -250,9 +255,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98b90355cd8c436fb4fc66e037929c7a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_JHY.Scripts.JHY_AttackModule
-  whatIsBase:
-    serializedVersion: 2
-    m_Bits: 32768
 --- !u!1 &5969705207161803235
 GameObject:
   m_ObjectHideFlags: 0
