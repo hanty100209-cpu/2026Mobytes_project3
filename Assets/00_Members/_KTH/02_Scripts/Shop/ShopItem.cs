@@ -1,5 +1,4 @@
 using System;
-using _KTH._02_Scripts.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,6 +9,8 @@ namespace _KTH._02_Scripts.Shop
     {
         [SerializeField] private Button clickBtn;
         [SerializeField] private TextMeshProUGUI nameText;
+        [SerializeField] private Image iconImage;
+        [SerializeField] private TextMeshProUGUI priceText;
 
         private ShopItemData itemData;
         private Action<ShopItemData> onSelectCallback;
@@ -19,6 +20,15 @@ namespace _KTH._02_Scripts.Shop
             itemData = data;
             onSelectCallback = onSelect;
             nameText.SetText(data.itemName);
+
+            if (iconImage != null)
+            {
+                iconImage.sprite = data.iconImage;
+                iconImage.enabled = data.iconImage != null;
+            }
+
+            if (priceText != null)
+                priceText.SetText(data.buyPrice.ToString("N0"));
 
             if (clickBtn != null)
             {
