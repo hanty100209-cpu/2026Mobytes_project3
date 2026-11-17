@@ -4,7 +4,7 @@ using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
 
 namespace _00_Members._KTH._02_Scripts.Units
 {
-    public abstract class Unit : MonoBehaviour
+    public class Unit : MonoBehaviour
     {
         public UnitAttackBase AttackCompo { get; protected set; }
         public AgentRenderer RendererCompo { get; protected set; }
