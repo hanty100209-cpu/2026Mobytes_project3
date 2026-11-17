@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using _00_Members._KTH._02_Scripts.UI;
+using _01.Scripts.TAE.UI;
+using UnityEngine;
 
 namespace _JHY.Scripts
 {
@@ -33,6 +35,9 @@ namespace _JHY.Scripts
             if (IsDead) return;
 
             Health -= amount;
+            
+            DamageUI.Instance.ShowDamageTMP(transform, amount);
+            
             OnDamaged?.Invoke();
 
             if (Health <= 0)

@@ -22,6 +22,8 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     private NavMeshAgent navMeshAgent;
     private Vector3 targetPosition;
     
+    private SpriteRenderer visual;
+    
 
     private void OnEnable() => StartCoroutine(CheckTarget());
     private void OnDisable()
@@ -69,7 +71,11 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     }
 
 
-    private void HandleOnDamaged() => OnHitEvent?.Invoke();
+    private void HandleOnDamaged()
+    {
+        OnHitEvent?.Invoke();
+    }
+
     private void HandleDead() => PoolManager.Instance.Push(this);
     
 
@@ -109,6 +115,13 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     public GameObject GameObject => gameObject;
     public void ResetItem()
     {
-        
+        if (visual == null)
+            visual = GetComponentInChildren<SpriteRenderer>();
+
+        if (visual == null)
+            return;
+
+        visual.color = Color.white;
+        visual.SetPropertyBlock(null);
     }
 }

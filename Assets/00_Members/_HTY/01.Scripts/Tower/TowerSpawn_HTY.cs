@@ -22,7 +22,11 @@ public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IP
 
     public void Init()
     {
-        GetComponent<Image>().sprite = _currentTower._towerSprite;
+        Image image = transform.GetChild(0).GetComponent<Image>();
+        Sprite icon = _currentTower.data != null ? _currentTower.data.Visual?.Icon : null;
+        image.sprite = icon != null ? icon : _currentTower._towerSprite;
+        if (icon != null)
+            image.preserveAspect = true;
     }
 
     public void OnPointerDown(PointerEventData eventData)

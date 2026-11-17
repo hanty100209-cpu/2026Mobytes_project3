@@ -1,3 +1,4 @@
+using _00_Members._KTH._02_Scripts.Units;
 using UnityEngine;
 
 using static TileMap_HTY;
@@ -45,12 +46,23 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 
     public void SpawnSomething(TowerSO_HTY tower, CellState state)
     {
-        _highlighter._selectCellList.ForEach(cell =>
+        if (tower._towerPrefab == null)
         {
-            _tileMap.GetCellData(cell).currentState = state;
-        });
+            Debug.LogError($"{tower.name}에 배치할 프리팹이 연결되지 않았습니다.", tower);
+            return;
+        }
+
         Vector2 pointerPos = Utility_HTY.Instance._pointerPos;
-        Instantiate(tower._towerPrefab, new Vector3Int((int)pointerPos.x, (int)pointerPos.y), Quaternion.identity);
+        var towerObj = Instantiate(tower._towerPrefab, new Vector3Int((int)pointerPos.x, (int)pointerPos.y), Quaternion.identity);
+        if (towerObj.TryGetComponent(out Unit unit) && !unit.Initialize(tower.data))
+        {
+            Destroy(towerObj);
+            return;
+        }
+
+        foreach (var cell in _highlighter._selectCellList)
+            _tileMap.GetCellData(cell).currentState = state;
+
         Utility_HTY.Instance.BakeNav();
     }//타워가 설치될 때 설치 상태변환
 }
