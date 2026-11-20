@@ -16228,8 +16228,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbb9d6ed4114eb8409fc0e88848fc8be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildWall
-  wallPrefab: {fileID: 7954095641295716092, guid: 6879e523c61d8e540b9885cc6e718ecf, type: 3}
-  nav: {fileID: 810122095}
 --- !u!4 &762535036
 Transform:
   m_ObjectHideFlags: 0
@@ -16257,9 +16255,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8a8897d21356c54d85b12747b01a6b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JHY_WaveManager
-  readyTime: 10
-  waveText: {fileID: 657190618}
-  readyTimeText: {fileID: 765944086}
 --- !u!1 &765944085
 GameObject:
   m_ObjectHideFlags: 0
@@ -19525,8 +19520,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da81b2c5f37b42969fbdbbee0c60b3ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_JHY.Scripts.JHY_TowerHealth
-  _health: 20
-  maxHealth: 0
 --- !u!114 &1287527650
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19663,6 +19656,63 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.57489336, y: 1}
   m_EdgeRadius: 0
+--- !u!1001 &1297722035
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5653111778923627141, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_Name
+      value: Enemy_1013
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.26892567
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.923943
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097743967460061757, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
 --- !u!1 &1315272795
 GameObject:
   m_ObjectHideFlags: 0
@@ -19941,9 +19991,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3856652b3c9de054dacdcd1c68532017, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JHY_EnemySpawner
-  enemyPrefab: {fileID: 3760692274742708543, guid: 4539c723ecf39424d819de2747d7a387, type: 3}
-  target: {fileID: 1287527652}
-  enemyCount: 10
 --- !u!4 &1483544723
 Transform:
   m_ObjectHideFlags: 0
@@ -20215,3 +20262,4 @@ SceneRoots:
   - {fileID: 1077655588}
   - {fileID: 1315272798}
   - {fileID: 637050736}
+  - {fileID: 1297722035}

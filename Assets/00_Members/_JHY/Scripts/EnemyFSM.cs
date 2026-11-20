@@ -14,6 +14,7 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     [SerializeField] private LayerMask whatIsBase;
     [SerializeField] private EnemyData data;
     [SerializeField] private PoolItemSO poolItem;
+    [SerializeField] private float deathDelay = 0.7f; 
     
     public JHY_AttackModule AttackCompo { get; private set; }
     public JHY_HealthModule HealthCompo { get; private set; }
@@ -23,6 +24,8 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     private Vector3 targetPosition;
     
     private SpriteRenderer visual;
+    private Animator animator;
+    private bool isDead;
     
 
     private void OnEnable() => StartCoroutine(CheckTarget());
@@ -35,6 +38,27 @@ public class EnemyFSM : MonoBehaviour, IPoolable
             HealthCompo.OnDamaged -= HandleOnDamaged;
             HealthCompo.OnDead -= HandleDead;
         }
+    }
+
+    private void Update()
+    {
+        if (isDead || animator == null || navMeshAgent == null) return;
+
+        Vector2 velocity = navMeshAgent.velocity;
+        bool isMoving = velocity.magnitude > 0.1f;
+
+        animator.SetBool("IsMoving", isMoving);
+
+        if (isMoving)
+            animator.SetInteger("Facing", GetFacing(velocity));
+    }
+
+    private int GetFacing(Vector2 dir)
+    {
+        if (Mathf.Abs(dir.x) > Mathf.Abs(dir.y))
+            return dir.x > 0 ? 3 : 2;
+        else
+            return dir.y > 0 ? 1 : 0;
     }
 
 
@@ -65,6 +89,7 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         navMeshAgent = GetComponent<NavMeshAgent>();
         HealthCompo = GetComponent<JHY_HealthModule>();
         AttackCompo = GetComponent<JHY_AttackModule>();
+        animator = GetComponentInChildren<Animator>();
 
         HealthCompo.OnDamaged += HandleOnDamaged;
         HealthCompo.OnDead += HandleDead;
@@ -76,7 +101,23 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         OnHitEvent?.Invoke();
     }
 
-    private void HandleDead() => PoolManager.Instance.Push(this);
+    private void HandleDead()
+    {
+        StartCoroutine(DeadRoutine());
+    }
+
+    private IEnumerator DeadRoutine()
+    {
+        isDead = true;
+        navMeshAgent.isStopped = true;
+
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
+
+        yield return new WaitForSeconds(deathDelay);
+
+        PoolManager.Instance.Push(this);
+    }
     
 
     private Collider2D FindTarget()
@@ -94,7 +135,13 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         while (true)
         {
             if (!navMeshAgent) yield return null;
-            
+
+            if (isDead)
+            {
+                yield return null;
+                continue;
+            }
+
             Collider2D targetCollider = FindTarget();   
 
             if (targetCollider && targetCollider.TryGetComponent(out JHY_HealthModule tower))
@@ -115,6 +162,9 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     public GameObject GameObject => gameObject;
     public void ResetItem()
     {
+        isDead = false;
+        ResetAnimation();
+
         if (visual == null)
             visual = GetComponentInChildren<SpriteRenderer>();
 
@@ -123,5 +173,21 @@ public class EnemyFSM : MonoBehaviour, IPoolable
 
         visual.color = Color.white;
         visual.SetPropertyBlock(null);
+    }
+
+    private void ResetAnimation()
+    {
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = true;
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
+        if (animator == null) return;
+
+        animator.Play("Idle");
+        animator.SetBool("IsMoving", false);
+        animator.ResetTrigger("Attack");
+        animator.ResetTrigger("Die");
     }
 }

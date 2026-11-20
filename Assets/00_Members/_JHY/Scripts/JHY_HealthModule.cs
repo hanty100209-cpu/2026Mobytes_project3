@@ -15,6 +15,7 @@ namespace _JHY.Scripts
         
         [SerializeField] private int _health;
         private int maxHealth;
+        private Animator _animator;
 
         public bool IsDead => Health <= 0;
 
@@ -24,6 +25,11 @@ namespace _JHY.Scripts
             set => _health = Mathf.Clamp(value, 0, maxHealth);
         }
         
+        private void Awake()
+        {
+            _animator = GetComponentInChildren<Animator>();
+        }
+
         public void SetHealth(int health)
         {
             maxHealth = health;
@@ -41,7 +47,12 @@ namespace _JHY.Scripts
             OnDamaged?.Invoke();
 
             if (Health <= 0)
+            {
+                if (_animator != null)
+                    _animator.SetTrigger("Die");
+
                 OnDead?.Invoke();
+            }
         }
     }
 
