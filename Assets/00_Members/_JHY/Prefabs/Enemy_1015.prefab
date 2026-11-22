@@ -1,5 +1,39 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6021820744059437906
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5085608795880392628}
+  - component: {fileID: 5882858973148865584}
+  - component: {fileID: 6459190677423594349}
+  - component: {fileID: -8441372943292862447}
+  m_Layer: 7
+  m_Name: Renderer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5085608795880392628
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6021820744059437906}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1138593817095525511}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7520520904376650236
 GameObject:
   m_ObjectHideFlags: 0
@@ -9,14 +43,11 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1138593817095525511}
-  - component: {fileID: 5882858973148865584}
-  - component: {fileID: 6459190677423594349}
   - component: {fileID: -1391874896236694900}
   - component: {fileID: -4767712907774925140}
   - component: {fileID: 8771405888421799810}
   - component: {fileID: -5267571983659475802}
   - component: {fileID: -5360354958969498501}
-  - component: {fileID: -8441372943292862447}
   m_Layer: 7
   m_Name: Enemy_1015
   m_TagString: Untagged
@@ -36,7 +67,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5085608795880392628}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &5882858973148865584
@@ -46,7 +78,7 @@ SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7520520904376650236}
+  m_GameObject: {fileID: 6021820744059437906}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -105,7 +137,7 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7520520904376650236}
+  m_GameObject: {fileID: 6021820744059437906}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 22100000, guid: baf21cd963562d8458322b956be62fab, type: 2}
@@ -244,7 +276,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7520520904376650236}
+  m_GameObject: {fileID: 6021820744059437906}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9f85e74a6fd642c49ede3d59bb93d2b4, type: 3}
