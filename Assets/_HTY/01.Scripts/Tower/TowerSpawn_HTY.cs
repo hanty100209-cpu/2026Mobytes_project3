@@ -17,6 +17,11 @@ public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IP
 
     private void Start()
     {
+        Init();
+    }
+
+    public void Init()
+    {
         GetComponent<Image>().sprite = _currentTower._towerSprite;
     }
 

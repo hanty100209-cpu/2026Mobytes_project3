@@ -1,4 +1,5 @@
 using System;
+using _KTH._02_Scripts.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,7 +13,6 @@ namespace _KTH._02_Scripts.Shop
 
         private ShopItemData itemData;
         private Action<ShopItemData> onSelectCallback;
-        
 
         public void SetUp(ShopItemData data, Action<ShopItemData> onSelect)
         {

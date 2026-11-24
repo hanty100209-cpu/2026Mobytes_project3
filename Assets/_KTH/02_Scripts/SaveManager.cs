@@ -13,7 +13,7 @@ namespace _KTH._02_Scripts
         private readonly List<ISaveable> saves = new();
 
         public SaveData CurrentData { get; private set; } = new();
-
+        
         protected override void Awake()
         {
             base.Awake();

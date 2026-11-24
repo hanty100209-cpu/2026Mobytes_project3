@@ -18,10 +18,7 @@ namespace _KTH._02_Scripts.Data
 
         public T Get<T>(string key, T defaultValue = default)
         {
-            if (dataMap.TryGetValue(key, out JToken token))
-                return token.ToObject<T>();
-
-            return defaultValue;
+            return dataMap[key].ToObject<T>();
         }
 
         // 데이터 존재 여부 확인
