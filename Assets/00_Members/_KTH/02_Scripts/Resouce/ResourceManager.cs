@@ -17,8 +17,9 @@ public class ResourceManager : MonoBehaviour, ISaveable
 
     private SaveManager saveManager;
 
-
     public ResourceTypeList ResourceTypeList => _rList;
+    
+    public static ResourceManager Lobby { get; private set; }
     
     private void Awake()
     {
@@ -29,6 +30,9 @@ public class ResourceManager : MonoBehaviour, ISaveable
         saveManager = SaveManager.Instance;
         saveManager.Register(this);
         Load(saveManager.CurrentData);
+
+        if (Lobby == null)
+            Lobby = this;
     }
 
     private void OnDestroy()
@@ -39,6 +43,17 @@ public class ResourceManager : MonoBehaviour, ISaveable
     private void SetResourcesAmountDict()
     {
         _rList.list.ForEach(t => resourceAmountDict[t] = t.initValue);
+    }
+    
+    public bool TryAddAndSaveResource(ResourceType type, int amount)
+    {
+        if (saveManager == null || type == null ||
+            amount <= 0 || !resourceAmountDict.ContainsKey(type))
+            return false;
+
+        AddResource(type, amount);
+        saveManager.Save();
+        return true;
     }
 
     public void AddResource(ResourceType resourceType, int amount)
@@ -87,7 +102,6 @@ public class ResourceManager : MonoBehaviour, ISaveable
         foreach (var entry in resourceAmountDict)
             data.Set(entry.Key.MainBalanceSaveKey, entry.Value);
     }
-
 
     public void Load(SaveData data)
     {
