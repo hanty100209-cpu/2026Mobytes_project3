@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using _00_Members._KTH._02_Scripts.UI;
+using _01.Scripts.TAE.UI;
+using UnityEngine;
 
 namespace _JHY.Scripts
 {
@@ -8,48 +10,49 @@ namespace _JHY.Scripts
 
     public class JHY_HealthModule : MonoBehaviour
     {
-        [SerializeField]private int _health;
-        public int maxHealth;
+        public event Action OnDead;
+        public event Action OnDamaged;
+        
+        [SerializeField] private int _health;
+        private int maxHealth;
+        private Animator _animator;
 
-        public Action OnDead;
-        public Action OnDamaged;
-        private SpriteRenderer sr;
-        private void Awake()
-        {
-            sr = GetComponentInChildren<SpriteRenderer>();
-        }
         public bool IsDead => Health <= 0;
 
         public int Health
         {
-            set { _health = Mathf.Clamp(value, 0, maxHealth); }
-            get { return _health; }
+            get => _health;
+            set => _health = Mathf.Clamp(value, 0, maxHealth);
         }
+        
+        private void Awake()
+        {
+            _animator = GetComponentInChildren<Animator>();
+        }
+
         public void SetHealth(int health)
         {
             maxHealth = health;
-            _health = health;
+            Health = maxHealth;
         }
-        private void Start()
-        {
-            OnDamaged += () => StartCoroutine(ChangeColor());
-            OnDead += () => Destroy(gameObject);
-        }
-        private IEnumerator ChangeColor()
-        {
-            sr.color = Color.darkOrange;
-            yield return new WaitForSeconds(0.1f);
-            sr.color = Color.white;
-        }
+        
         public void GetDamage(GameObject dealer, int amount)
         {
             if (IsDead) return;
 
-            _health -= amount;
+            Health -= amount;
+            
+            DamageUI.Instance.ShowDamageTMP(transform, amount);
+            
             OnDamaged?.Invoke();
 
-            if (_health <= 0)
+            if (Health <= 0)
+            {
+                if (_animator != null)
+                    _animator.SetTrigger("Die");
+
                 OnDead?.Invoke();
+            }
         }
     }
 

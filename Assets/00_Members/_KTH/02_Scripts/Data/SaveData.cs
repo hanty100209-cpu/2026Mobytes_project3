@@ -18,7 +18,7 @@ namespace _KTH._02_Scripts.Data
 
         public T Get<T>(string key, T defaultValue = default)
         {
-            return dataMap[key].ToObject<T>();
+            return dataMap.TryGetValue(key, out var value) ? value.ToObject<T>() : defaultValue;
         }
 
         // 데이터 존재 여부 확인

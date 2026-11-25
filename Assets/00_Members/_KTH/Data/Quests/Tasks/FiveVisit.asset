@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9708f508cf6e41209835a27339d913d1, type: 3}
+  m_Name: FiveVisit
+  m_EditorClassIdentifier: Assembly-CSharp::Task
+  category: {fileID: 11400000, guid: b8e25a0f5de94afba3c18e4c1bfd365c, type: 2}
+  codeName: Gold
+  description: "\uCD9C\uC11D 5\uD68C\uD558\uAE30"
+  action: {fileID: 11400000, guid: cab649ecb4d8bbd4fa6041edfbfff646, type: 2}
+  targets:
+  - {fileID: 11400000, guid: 9a69cd85446841b78b00da0952d4c1c9, type: 2}
+  initialSuccessValue: {fileID: 0}
+  needSuccessToComplete: 5
+  canReceiveReportsDuringCompletion: 0

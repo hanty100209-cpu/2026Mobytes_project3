@@ -1,5 +1,7 @@
 ﻿using System.Collections;
+using _KTH._02_Scripts.CoreLib.Pool;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace _JJB.Script
 {
@@ -39,18 +41,21 @@ namespace _JJB.Script
             }
             
             Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
-            GameObject enemyObject = Instantiate(group.EnemyPrefab, spawnPoint.position, Quaternion.identity);
+            EnemyFSM enemy = PoolManager.Instance.Pop("Enemy") as EnemyFSM;
             
-            if (enemyObject.TryGetComponent(out EnemyFSM enemy))
+            if (enemy == null)
             {
-                enemy.Setup(tower);
-            }
-            else
-            {
-                Destroy(enemyObject);
                 waveManager.NotifyEnemyRemoved();
                 Debug.LogError("EnemyFSM이 프리팹에 없습니다.");
+                return;
             }
+
+            var agent = enemy.GetComponent<NavMeshAgent>();
+            agent.enabled = false;
+            enemy.transform.position = spawnPoint.position;
+            agent.enabled = true;
+
+            enemy.Setup(tower);
         }
     }
 }

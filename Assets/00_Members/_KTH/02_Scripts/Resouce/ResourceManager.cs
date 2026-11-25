@@ -1,24 +1,59 @@
 using System;
 using System.Collections.Generic;
+using _01_Scripts.UI;
+using _KTH._02_Scripts;
 using _KTH._02_Scripts.CoreLib;
+using _KTH._02_Scripts.Data;
 using UnityEngine;
 
-public class ResourceManager : MonoSingleton<ResourceManager>
+public class ResourceManager : MonoBehaviour, ISaveable
 {
     [SerializeField] private ResourceTypeList _rList;
     private readonly Dictionary<ResourceType, int> resourceAmountDict = new();
-
     public event Action OnResourceAmountChanged;
 
-    protected override void Awake()
+    [SerializeField] private ResourceUI resourceUI;
+    [SerializeField] private bool persistBalance;
+
+    private SaveManager saveManager;
+
+    public ResourceTypeList ResourceTypeList => _rList;
+    
+    public static ResourceManager Lobby { get; private set; }
+    
+    private void Awake()
     {
-        base.Awake();
         SetResourcesAmountDict();
+
+        if (!persistBalance) return;
+
+        saveManager = SaveManager.Instance;
+        saveManager.Register(this);
+        Load(saveManager.CurrentData);
+
+        if (Lobby == null)
+            Lobby = this;
     }
 
+    private void OnDestroy()
+    {
+        saveManager?.Unregister(this);
+    }
+    
     private void SetResourcesAmountDict()
     {
-        _rList.list.ForEach(t => resourceAmountDict[t] = 0);
+        _rList.list.ForEach(t => resourceAmountDict[t] = t.initValue);
+    }
+    
+    public bool TryAddAndSaveResource(ResourceType type, int amount)
+    {
+        if (saveManager == null || type == null ||
+            amount <= 0 || !resourceAmountDict.ContainsKey(type))
+            return false;
+
+        AddResource(type, amount);
+        saveManager.Save();
+        return true;
     }
 
     public void AddResource(ResourceType resourceType, int amount)
@@ -60,5 +95,17 @@ public class ResourceManager : MonoSingleton<ResourceManager>
     public void SpendBuilding(BuildingCost[] costs)
     {
         TrySpendBuilding(costs);
+    }
+
+    public void Save(SaveData data)
+    {
+        foreach (var entry in resourceAmountDict)
+            data.Set(entry.Key.MainBalanceSaveKey, entry.Value);
+    }
+
+    public void Load(SaveData data)
+    {
+        _rList.list.ForEach(r => resourceAmountDict[r] = data.Get(r.MainBalanceSaveKey, r.initValue));
+        OnResourceAmountChanged?.Invoke();
     }
 }

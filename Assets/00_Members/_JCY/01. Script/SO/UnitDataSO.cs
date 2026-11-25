@@ -19,7 +19,6 @@ public enum Role
 [CreateAssetMenu(fileName = "UnitDataSO", menuName = "UnitSO/UnitDataSO")]
 public class UnitDataSO : ScriptableObject
 {
-    
     //유닛 아이딩
     [field:SerializeField]
     public int ID { get; private set; }
@@ -28,13 +27,15 @@ public class UnitDataSO : ScriptableObject
     [field:SerializeField]
     public int CurrentLevel { get; private set; }
     
-    //유닛
-    [field:SerializeField]
-    public GameObject Unit { get; private set; }
-    
-    [field:SerializeField] public float[] AttackRange { get; private set; }
-    [field:SerializeField] public float[] AttackCool { get; private set; }
-    [field:SerializeField] public float[] AttackDamage { get; private set; }
+    [SerializeField] private GameObject visualPrefab;
+    [SerializeField] private float[] attackRangeByLevel;
+    [SerializeField] private float[] attackCoolByLevel;
+    [SerializeField] private float[] attackDamageByLevel;
+
+    public GameObject VisualPrefab => visualPrefab;
+    public float AttackRange => GetAttackStat(attackRangeByLevel);
+    public float AttackCool => GetAttackStat(attackCoolByLevel);
+    public float AttackDamage => GetAttackStat(attackDamageByLevel);
     
     //코스트
     [field:SerializeField]
@@ -55,6 +56,14 @@ public class UnitDataSO : ScriptableObject
     //유닛 역할
     [field:SerializeField]
     public Role Role { get; private set; }
+
+    public Sprite unitSprite;
+
+    private float GetAttackStat(float[] values)
+    {
+        if (values == null || values.Length == 0) return 0f;
+        return values[Mathf.Clamp(CurrentLevel, 0, values.Length - 1)];
+    }
 
     public void LevelUp(int value)
     {
