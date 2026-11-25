@@ -9,6 +9,8 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
     public List<MapSkillSO_HTY> _skillList;
     public GameObject _unitPrefab;
     public Transform _dragerParent;
+    public TileMap_HTY _tileMap;
+    public StageData _stageData;
 
     [Header("타워 스포너")]
     [SerializeField] private List<MapSKillDrager_HTY> _skillDrager;
@@ -20,7 +22,14 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
 
     public bool _canSpawn;
 
-    public void Init(StageData data)
+    private void Start()
+    {
+        _tileMap.Init(_stageData);
+        Init();//테스트용임 so를 받고 어떤 맵인지 판별하여 스킬 세팅하기
+        
+    }
+
+    public void Init()
     {
         foreach (var skill in _skillList)
         {
