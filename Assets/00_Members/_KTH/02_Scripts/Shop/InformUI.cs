@@ -41,7 +41,15 @@ namespace _KTH._02_Scripts.Shop
         private void OnBuyClicked()
         {
             if (currentData == null) return;
-            Debug.Log($"[{currentData.itemName}] 구매 완료! (차감: {currentData.buyPrice}G)");
+            if (ResourceManager.Lobby.TrySpendResource(currentData.type, currentData.buyPrice))
+            {
+                Debug.Log("성공");
+            }
+            else
+            {
+                Debug.Log("실패");
+            }
+
         }
 
         public void CloseInfo()

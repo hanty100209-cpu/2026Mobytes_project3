@@ -55,6 +55,19 @@ public class ResourceManager : MonoBehaviour, ISaveable
         saveManager.Save();
         return true;
     }
+    
+    public bool TrySpendResource(ResourceType type, int price)
+    {
+        if (type == null || price < 0)
+            return false;
+
+        if (!resourceAmountDict.TryGetValue(type, out int balance) || balance < price)
+            return false;
+
+        resourceAmountDict[type] = balance - price;
+        OnResourceAmountChanged?.Invoke();
+        return true;
+    }
 
     public void AddResource(ResourceType resourceType, int amount)
     {

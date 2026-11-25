@@ -4,5 +4,5 @@ using UnityEngine;
 
 public abstract class InitialSuccessValue : ScriptableObject
 {
-    public abstract int GetValue(Task task);
+    public abstract int GetValue(Task_KTH taskKth);
 }

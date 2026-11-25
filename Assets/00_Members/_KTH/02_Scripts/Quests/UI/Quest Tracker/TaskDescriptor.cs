@@ -23,28 +23,28 @@ public class TaskDescriptor : MonoBehaviour
         this.text.text = text;
     }
 
-    public void UpdateText(Task task)
+    public void UpdateText(Task_KTH taskKth)
     {
         text.fontStyle = FontStyles.Normal;
 
-        if (task.IsComplete)
+        if (taskKth.IsComplete)
         {
             var colorCode = ColorUtility.ToHtmlStringRGB(taskCompletionColor);
-            text.text = BuildText(task, colorCode, colorCode);
+            text.text = BuildText(taskKth, colorCode, colorCode);
         }
         else
-            text.text = BuildText(task, ColorUtility.ToHtmlStringRGB(normalColor), ColorUtility.ToHtmlStringRGB(taskSuccessCountColor));
+            text.text = BuildText(taskKth, ColorUtility.ToHtmlStringRGB(normalColor), ColorUtility.ToHtmlStringRGB(taskSuccessCountColor));
     }
 
-    public void UpdateTextUsingStrikeThrough(Task task)
+    public void UpdateTextUsingStrikeThrough(Task_KTH taskKth)
     {
         var colorCode = ColorUtility.ToHtmlStringRGB(strikeThroughColor);
         text.fontStyle = FontStyles.Strikethrough;
-        text.text = BuildText(task, colorCode, colorCode);
+        text.text = BuildText(taskKth, colorCode, colorCode);
     }
 
-    private string BuildText(Task task, string textColorCode, string successCountColorCode)
+    private string BuildText(Task_KTH taskKth, string textColorCode, string successCountColorCode)
     {
-        return $"<color=#{textColorCode}>¡Ü {task.Description} <color=#{successCountColorCode}>{task.CurrentSuccess}</color>/{task.NeedSuccessToComplete}</color>";
+        return $"<color=#{textColorCode}>ï¿½ï¿½ {taskKth.Description} <color=#{successCountColorCode}>{taskKth.CurrentSuccess}</color>/{taskKth.NeedSuccessToComplete}</color>";
     }
 }
