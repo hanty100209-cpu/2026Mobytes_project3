@@ -19,7 +19,7 @@ public enum QuestState
 public class Quest : ScriptableObject
 {
     #region Events
-    public delegate void TaskSuccessChangedHandler(Quest quest, Task task, int currentSuccess, int prevSuccess);
+    public delegate void TaskSuccessChangedHandler(Quest quest, Task_KTH taskKth, int currentSuccess, int prevSuccess);
     public delegate void CompletedHandler(Quest quest);
     public delegate void CanceledHandler(Quest quest);
     public delegate void NewTaskGroupHandler(Quest quest, TaskGroup currentTaskGroup, TaskGroup prevTaskGroup);
@@ -239,8 +239,8 @@ public class Quest : ScriptableObject
             CurrentTaskGroup.Tasks[i].CurrentSuccess = saveData.taskSuccessCounts[i];
     }
 
-    private void OnSuccessChanged(Task task, int currentSuccess, int prevSuccess)
-        => onTaskSuccessChanged?.Invoke(this, task, currentSuccess, prevSuccess);
+    private void OnSuccessChanged(Task_KTH taskKth, int currentSuccess, int prevSuccess)
+        => onTaskSuccessChanged?.Invoke(this, taskKth, currentSuccess, prevSuccess);
 
     [Conditional("UNITY_EDITOR")]
     private void CheckIsRunning()

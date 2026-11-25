@@ -11,11 +11,11 @@ public enum TaskState
 }
 
 [CreateAssetMenu(menuName = "Quest/Task/Task", fileName = "Task_")]
-public class Task : ScriptableObject
+public class Task_KTH : ScriptableObject
 {
     #region Events
-    public delegate void StateChangedHandler(Task task, TaskState currentState, TaskState prevState);
-    public delegate void SuccessChangedHandler(Task task, int currentSuccess, int prevSuccess);
+    public delegate void StateChangedHandler(Task_KTH taskKth, TaskState currentState, TaskState prevState);
+    public delegate void SuccessChangedHandler(Task_KTH taskKth, int currentSuccess, int prevSuccess);
     #endregion
 
     [SerializeField]
