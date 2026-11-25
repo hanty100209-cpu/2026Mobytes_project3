@@ -1,4 +1,5 @@
 using _JHY.Scripts;
+using _KTH._02_Scripts.Data;
 using UnityEngine;
 
 public class TestUnitSkill : UnitAttack

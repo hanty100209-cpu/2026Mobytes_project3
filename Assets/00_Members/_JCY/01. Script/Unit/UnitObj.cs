@@ -17,6 +17,7 @@ public class UnitObj : MonoBehaviour
 
    private int currentCount = 0;
    
+   [field:SerializeField]
    public UnitAttack AttackCompo { get; private set; }
    public AgentRenderer RendererCompo { get; private set; }
    
@@ -24,11 +25,10 @@ public class UnitObj : MonoBehaviour
 
    private void Awake()
    {
-       AttackCompo = GetComponent<UnitAttack>();
-       RendererCompo = GetComponent<AgentRenderer>();
+   //    RendererCompo = GetComponent<AgentRenderer>();
    }
 
-   private void Initialize(UnitDataSO so)
+   public void Initialize(UnitDataSO so)
    {
       currentSO = so;
       CurrentLevel = so.CurrentLevel;
@@ -37,11 +37,19 @@ public class UnitObj : MonoBehaviour
       AttackDamage = so.AttackDamage[CurrentLevel];
       MaxCount = so.MaxCount;
       currentCount = 0;
+
+      AttackCompo = Instantiate(so.Skill, transform);
    }
 
    private void Update()
    {
+       if (AttackCompo == null)
+       {
+           Debug.Log("어택 없음");
+            return;
+       }
        Collider2D enemyCol = AttackCompo.Detect(AttackRange);
+
        if (attackColl <= MaxAttackCool)
        {
            attackColl += Time.deltaTime;

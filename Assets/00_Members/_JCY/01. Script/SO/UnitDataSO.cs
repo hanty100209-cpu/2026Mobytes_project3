@@ -56,6 +56,9 @@ public class UnitDataSO : ScriptableObject
     //유닛 총알(투사체 , 근거리는 안넣기)
     [field:SerializeField]
     public UnitBullet Bullet { get; private set; }
+    
+    [field:SerializeField]
+    public UnitAttack Skill { get; private set; }
 
     public void LevelUp(int value)
     {

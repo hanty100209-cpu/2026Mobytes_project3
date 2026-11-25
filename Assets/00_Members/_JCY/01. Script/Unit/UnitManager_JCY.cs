@@ -13,8 +13,14 @@ public class UnitManager_JCY : MonoSingleton<UnitManager_JCY>
     
     //현재 유닛 출정 숫자
     public int unitCount = 5;
-    
-    public UnitObj[] Units { get; }
+
+    public UnitObj Unit;
+
+    private void Start()
+    {
+        UnitObj obj = Instantiate(Unit, transform.position, Quaternion.identity);
+        obj.Initialize(currentUnitSO[0]);
+    }
 
     public void ResetUnit()
     {

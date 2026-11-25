@@ -18,10 +18,12 @@ namespace _KTH._02_Scripts.Data
 
         public T Get<T>(string key, T defaultValue = default)
         {
-            return dataMap[key].ToObject<T>();
+            return dataMap.TryGetValue(key, out var token) ? token.ToObject<T>() : defaultValue;
         }
 
-        // 데이터 존재 여부 확인
         public bool Has(string key) => dataMap.ContainsKey(key);
+
+        public string ToJson() => JsonConvert.SerializeObject(this);
+        public static SaveData FromJson(string json) => JsonConvert.DeserializeObject<SaveData>(json);
     }
 }
