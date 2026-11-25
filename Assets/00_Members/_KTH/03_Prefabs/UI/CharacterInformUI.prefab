@@ -301,7 +301,7 @@ GameObject:
   - component: {fileID: 6369311239537138716}
   - component: {fileID: 6626839778523720076}
   m_Layer: 5
-  m_Name: LevelText
+  m_Name: EnhancementStageText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -319,11 +319,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4600758907353165110}
+  m_Father: {fileID: 1600178706891672095}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -6.7806396, y: 104.663574}
+  m_AnchoredPosition: {x: 538.1937, y: -156.4483}
   m_SizeDelta: {x: 608.9174, y: 88.8713}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &6369311239537138716
@@ -354,7 +354,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Lv. 1
+  m_text: "+0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b0c39294194b31a46b064e85a13421d0, type: 2}
   m_sharedMaterial: {fileID: -6750148884969942881, guid: b0c39294194b31a46b064e85a13421d0, type: 2}
@@ -595,6 +595,7 @@ RectTransform:
   m_Children:
   - {fileID: 575123424684365910}
   - {fileID: 4600758907353165110}
+  - {fileID: 4606506556652598999}
   - {fileID: 648880178590881904}
   - {fileID: 9178718018102246444}
   m_Father: {fileID: 4345554471402104596}
@@ -707,7 +708,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC5C5\uADF8\uB808\uC774\uB4DC"
+  m_text: "\uAC15\uD654"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b0c39294194b31a46b064e85a13421d0, type: 2}
   m_sharedMaterial: {fileID: -6750148884969942881, guid: b0c39294194b31a46b064e85a13421d0, type: 2}
@@ -1017,7 +1018,6 @@ GameObject:
   - component: {fileID: 575123424684365910}
   - component: {fileID: 8066673345594351148}
   - component: {fileID: 7862099017669590907}
-  - component: {fileID: 4217687262568363899}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -1042,7 +1042,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 431.9735, y: -33}
-  m_SizeDelta: {x: 0, y: 88.8713}
+  m_SizeDelta: {x: 396.47, y: 88.8713}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &8066673345594351148
 CanvasRenderer:
@@ -1116,7 +1116,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -1144,20 +1144,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &4217687262568363899
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2142176398276538963}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
-  m_HorizontalFit: 2
-  m_VerticalFit: 0
 --- !u!1 &2373428366629646468
 GameObject:
   m_ObjectHideFlags: 0
@@ -1175,7 +1161,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4600758907353165110
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1190,7 +1176,6 @@ RectTransform:
   m_Children:
   - {fileID: 268506701318168587}
   - {fileID: 3759582227131698326}
-  - {fileID: 4606506556652598999}
   m_Father: {fileID: 1600178706891672095}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
@@ -1386,6 +1371,7 @@ GameObject:
   - component: {fileID: 4345554471402104596}
   - component: {fileID: 5432152271478647376}
   - component: {fileID: 234197472919940839}
+  - component: {fileID: 2100150001}
   m_Layer: 5
   m_Name: CharacterInformUI
   m_TagString: Untagged
@@ -1456,6 +1442,34 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2100150001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4394783195413051449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e73482bb967b4144af2d76e1d224675f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.UI.CharacterInfoUI
+  closeButton: {fileID: 1189914649191402448}
+  upgradeButton: {fileID: 5915660779332895949}
+  portraitBackground: {fileID: 5475721781629713504}
+  rPortraitBackground: {fileID: 21300000, guid: dd77367546bf4433dbbb2317a935df54, type: 3}
+  srPortraitBackground: {fileID: 21300000, guid: 061e147d676e74bac9cce5b73d150a15, type: 3}
+  ssrPortraitBackground: {fileID: 21300000, guid: ce074144a8f7b47508cffe4445e20fb5, type: 3}
+  portraitImage: {fileID: 947352303972373034}
+  nameText: {fileID: 7862099017669590907}
+  enhancementStageText: {fileID: 6626839778523720076}
+  rankText: {fileID: 2083924699545844913}
+  rangeText: {fileID: 8479516158697320314}
+  damageText: {fileID: 3065780893846434507}
+  attackSpeedText: {fileID: 2443593720603339380}
+  skillIcon: {fileID: 2863345025349521653}
+  skillNameText: {fileID: 7850690260453936843}
+  skillDescriptionText: {fileID: 1144953774551864067}
 --- !u!1 &4787436290478163953
 GameObject:
   m_ObjectHideFlags: 0
@@ -2149,19 +2163,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 7324574799989431877}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 4394783195413051449}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &7604519675786717211
 GameObject:
   m_ObjectHideFlags: 0
@@ -2456,11 +2458,11 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: b325a13e94f3bac4199e75b91fa98449, type: 3}
+  m_Type: 3
   m_PreserveAspect: 0
   m_FillCenter: 1
-  m_FillMethod: 4
+  m_FillMethod: 0
   m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
@@ -2549,6 +2551,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7257868407712892739}
     m_Modifications:
+    - target: {fileID: 1564383992652316176, guid: 6dabacdd1ee94f04db554556cef4911a, type: 3}
+      propertyPath: m_TextWrappingMode
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3655132105780722279, guid: 6dabacdd1ee94f04db554556cef4911a, type: 3}
       propertyPath: m_text
       value: "\uACF5\uACA9\uC18D\uB3C4"
@@ -2642,6 +2648,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6dabacdd1ee94f04db554556cef4911a, type: 3}
+--- !u!114 &2443593720603339380 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1564383992652316176, guid: 6dabacdd1ee94f04db554556cef4911a, type: 3}
+  m_PrefabInstance: {fileID: 3773081323665020004}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &6078603628994630599 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6919539700761282467, guid: 6dabacdd1ee94f04db554556cef4911a, type: 3}
@@ -2748,6 +2765,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6dabacdd1ee94f04db554556cef4911a, type: 3}
+--- !u!114 &3065780893846434507 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1564383992652316176, guid: 6dabacdd1ee94f04db554556cef4911a, type: 3}
+  m_PrefabInstance: {fileID: 4557107950199262427}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &6861582832761473912 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6919539700761282467, guid: 6dabacdd1ee94f04db554556cef4911a, type: 3}
