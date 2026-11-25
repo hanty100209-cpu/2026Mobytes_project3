@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 2159490506081956818}
   - component: {fileID: 7169570251281513126}
   - component: {fileID: 2626611696503346266}
+  - component: {fileID: 2132435725864135838}
+  - component: {fileID: 6418828527422354920}
   m_Layer: 7
   m_Name: Renderer
   m_TagString: Untagged
@@ -129,6 +131,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.BlinkFeedback
   targetRenderer: {fileID: 2159490506081956818}
   blinkDuration: 0.15
+--- !u!114 &2132435725864135838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1527800244497718640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7cc3a47650f4132a3399a870a5cbd4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.FeedbackPlayer
+--- !u!114 &6418828527422354920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1527800244497718640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6778b7f30ede45d2af0fa19d5b6dc2ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.PlayEffectFeedback
+  effect: {fileID: 11400000, guid: 4c22fac2260d215418a802bc63250f7e, type: 2}
 --- !u!1 &7783747286928400736
 GameObject:
   m_ObjectHideFlags: 0
@@ -143,6 +170,7 @@ GameObject:
   - component: {fileID: 7886065813666080413}
   - component: {fileID: -9116362678730847272}
   - component: {fileID: -2091335315357067170}
+  - component: {fileID: 2174987646901011156}
   m_Layer: 7
   m_Name: Enemy_1011
   m_TagString: Untagged
@@ -284,3 +312,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_JHY.Scripts.JHY_HealthModule
   _health: 45
+--- !u!114 &2174987646901011156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7783747286928400736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c35a6c72f4644834aae21299ebccc3cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFeedback
