@@ -3028,6 +3028,30 @@ MonoBehaviour:
   contentTrm: {fileID: 612547401}
   shopItemTemplate: {fileID: 3262125750565223681, guid: 4eaf2a13695c45a09998eb71dc705ce0, type: 3}
   informUI: {fileID: 2089317306}
+--- !u!114 &612547404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 125397923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a8695521f0d02e499659fee002a26c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GridLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 10
+    m_Bottom: 0
+  m_ChildAlignment: 4
+  m_StartCorner: 0
+  m_StartAxis: 0
+  m_CellSize: {x: 392, y: 516.6835}
+  m_Spacing: {x: 15, y: 0}
+  m_Constraint: 0
+  m_ConstraintCount: 2
 --- !u!1 &620415925
 GameObject:
   m_ObjectHideFlags: 0
@@ -3809,6 +3833,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 698874247}
   m_CullTransparentMesh: 1
+--- !u!1 &702352142 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9050613484952258706, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
+  m_PrefabInstance: {fileID: 1363890822}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &713557199
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6874,13 +6903,17 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 35d7e6588f1f34db1b9a5e62f4efdf77, type: 3}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7328963563407283643, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1674126582766760013, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1363890825}
+    - targetCorrespondingSourceObject: {fileID: 9050613484952258706, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1775924785}
   m_SourcePrefab: {fileID: 100100000, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
 --- !u!224 &1363890823 stripped
 RectTransform:
@@ -9166,6 +9199,30 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8347925306508307356, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
   m_PrefabInstance: {fileID: 1363890822}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1775924785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 702352142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a8695521f0d02e499659fee002a26c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GridLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 10
+    m_Bottom: 0
+  m_ChildAlignment: 4
+  m_StartCorner: 0
+  m_StartAxis: 0
+  m_CellSize: {x: 392, y: 516.6835}
+  m_Spacing: {x: 15, y: 0}
+  m_Constraint: 0
+  m_ConstraintCount: 2
 --- !u!1 &1776348407
 GameObject:
   m_ObjectHideFlags: 0
@@ -12908,13 +12965,13 @@ MonoBehaviour:
   m_Padding:
     m_Left: 0
     m_Right: 0
-    m_Top: 0
+    m_Top: 10
     m_Bottom: 0
   m_ChildAlignment: 4
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 350, y: 350}
-  m_Spacing: {x: 0, y: 0}
+  m_CellSize: {x: 300, y: 300}
+  m_Spacing: {x: 15, y: 0}
   m_Constraint: 0
   m_ConstraintCount: 2
 --- !u!1001 &5022058026285324284
@@ -13130,10 +13187,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7328963563407283643, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9050613484952258706, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 612547404}
     - targetCorrespondingSourceObject: {fileID: 9050613484952258706, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
       insertIndex: -1
       addedObject: {fileID: 612547403}
@@ -13160,7 +13221,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 536748420380601516, guid: 91dc07dec487e274bab3ac90bcf8414b, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 536748420380601516, guid: 91dc07dec487e274bab3ac90bcf8414b, type: 3}
       propertyPath: m_AnchorMin.x
@@ -13168,7 +13229,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 536748420380601516, guid: 91dc07dec487e274bab3ac90bcf8414b, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 536748420380601516, guid: 91dc07dec487e274bab3ac90bcf8414b, type: 3}
       propertyPath: m_SizeDelta.x
@@ -13176,7 +13237,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 536748420380601516, guid: 91dc07dec487e274bab3ac90bcf8414b, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 157.3798
+      value: 157.37988
       objectReference: {fileID: 0}
     - target: {fileID: 536748420380601516, guid: 91dc07dec487e274bab3ac90bcf8414b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -13208,11 +13269,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 536748420380601516, guid: 91dc07dec487e274bab3ac90bcf8414b, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 536748420380601516, guid: 91dc07dec487e274bab3ac90bcf8414b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -150
       objectReference: {fileID: 0}
     - target: {fileID: 536748420380601516, guid: 91dc07dec487e274bab3ac90bcf8414b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
