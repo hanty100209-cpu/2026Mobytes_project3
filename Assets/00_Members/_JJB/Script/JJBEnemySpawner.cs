@@ -1,44 +1,61 @@
 ﻿using System.Collections;
+using _KTH._02_Scripts.CoreLib.Pool;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace _JJB.Script
 {
     public class JJBEnemySpawner : MonoBehaviour
     {
-        [SerializeField] private EnemyFSM enemyPrefab;
+        [Header("Spawn Settings")]
         [SerializeField] private Transform[] spawnPoints;
         [SerializeField] private Transform tower;
-        [SerializeField] private float spawnDelay;
-        [SerializeField] private int spawnEnemyCount;
         
-        private bool isSpawning;
+        private JJBWaveManager waveManager;
         
-        public void SpawnEnemies()
+        private void Awake()
         {
-            if (isSpawning)
-                return;
-
-            StartCoroutine(SpawnEnemiesCoroutine());
+            waveManager = GetComponent<JJBWaveManager>();
         }
-        
-        public IEnumerator SpawnEnemiesCoroutine()
-        {
-            isSpawning = true;
-            
-            if (enemyPrefab == null || spawnPoints == null ||
-                spawnPoints.Length == 0 || tower == null)
-                yield break;
 
-            for (int i = 0; i < spawnEnemyCount; i++)
+        private void OnEnable()
+        {
+            waveManager.SpawnRequested += SpawnEnemy;
+        }
+
+        private void OnDisable()
+        {
+            waveManager.SpawnRequested -= SpawnEnemy;
+        }
+
+        private void SpawnEnemy(JJBSpawnGroup group)
+        {
+            if (group == null ||
+                group.EnemyPrefab == null ||
+                spawnPoints == null ||
+                spawnPoints.Length == 0 ||
+                tower == null)
             {
-                Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
-                EnemyFSM enemy = Instantiate(enemyPrefab, spawnPoint.position, Quaternion.identity);
-                enemy.Setup(tower);
-                if (i < spawnEnemyCount - 1)
-                    yield return new WaitForSeconds(spawnDelay);
+                waveManager.NotifyEnemyRemoved();
+                return;
             }
             
-            isSpawning = false;
+            Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
+            EnemyFSM enemy = PoolManager.Instance.Pop("Enemy") as EnemyFSM;
+            
+            if (enemy == null)
+            {
+                waveManager.NotifyEnemyRemoved();
+                Debug.LogError("EnemyFSM이 프리팹에 없습니다.");
+                return;
+            }
+
+            var agent = enemy.GetComponent<NavMeshAgent>();
+            agent.enabled = false;
+            enemy.transform.position = spawnPoint.position;
+            agent.enabled = true;
+
+            enemy.Setup(tower);
         }
     }
 }

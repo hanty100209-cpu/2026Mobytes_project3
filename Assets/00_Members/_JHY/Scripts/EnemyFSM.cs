@@ -1,16 +1,67 @@
+using System.Collections;
 using _JHY.Scripts;
+using _KTH._02_Scripts.CoreLib.Pool;
 using _KTH._02_Scripts.Data;
 using UnityEngine;
 using UnityEngine.AI;
-public class EnemyFSM : MonoBehaviour
+using UnityEngine.Events;
+using Random = UnityEngine.Random;
+
+public class EnemyFSM : MonoBehaviour, IPoolable
 {
-    private Transform target;
-    [SerializeField] private AbstractEnemyData data;
-    private NavMeshAgent navMeshAgent;
+    public UnityEvent OnHitEvent;
+    
+    [SerializeField] private LayerMask whatIsBase;
+    [SerializeField] private EnemyData data;
+    [SerializeField] private PoolItemSO poolItem;
+    [SerializeField] private float deathDelay = 0.7f; 
+    
     public JHY_AttackModule AttackCompo { get; private set; }
     public JHY_HealthModule HealthCompo { get; private set; }
+    
+    private Transform target;
+    private NavMeshAgent navMeshAgent;
     private Vector3 targetPosition;
     
+    private SpriteRenderer visual;
+    private Animator animator;
+    private bool isDead;
+    
+
+    private void OnEnable() => StartCoroutine(CheckTarget());
+    private void OnDisable()
+    {
+        StopCoroutine(CheckTarget());
+
+        if (HealthCompo != null)
+        {
+            HealthCompo.OnDamaged -= HandleOnDamaged;
+            HealthCompo.OnDead -= HandleDead;
+        }
+    }
+
+    private void Update()
+    {
+        if (isDead || animator == null || navMeshAgent == null) return;
+
+        Vector2 velocity = navMeshAgent.velocity;
+        bool isMoving = velocity.magnitude > 0.1f;
+
+        animator.SetBool("IsMoving", isMoving);
+
+        if (isMoving)
+            animator.SetInteger("Facing", GetFacing(velocity));
+    }
+
+    private int GetFacing(Vector2 dir)
+    {
+        if (Mathf.Abs(dir.x) > Mathf.Abs(dir.y))
+            return dir.x > 0 ? 3 : 2;
+        else
+            return dir.y > 0 ? 1 : 0;
+    }
+
+
     public void Setup(Transform target)
     {
         this.target = target;
@@ -18,12 +69,11 @@ public class EnemyFSM : MonoBehaviour
 
         navMeshAgent.updateRotation = false;
         navMeshAgent.updateUpAxis = false;
+        navMeshAgent.speed = data.Speed;
 
         HealthCompo.SetHealth(data.HP);
-        AttackCompo.SetDefault(data.Damage, data.AttackCool, data.AttackRange);
-
-        SetSpeed(data.Speed);
-
+        AttackCompo.SetDefault(data);
+        
         Collider2D towerCollider = target.GetComponent<Collider2D>();
         Bounds bounds = towerCollider.bounds;
 
@@ -32,7 +82,6 @@ public class EnemyFSM : MonoBehaviour
 
         targetPosition = new Vector3(x, y, transform.position.z);
         navMeshAgent.SetDestination(targetPosition);
-
     }
 
     private void AfterInitialize()
@@ -40,27 +89,105 @@ public class EnemyFSM : MonoBehaviour
         navMeshAgent = GetComponent<NavMeshAgent>();
         HealthCompo = GetComponent<JHY_HealthModule>();
         AttackCompo = GetComponent<JHY_AttackModule>();
+        animator = GetComponentInChildren<Animator>();
+
+        HealthCompo.OnDamaged += HandleOnDamaged;
+        HealthCompo.OnDead += HandleDead;
     }
 
-    private void Update()
+
+    private void HandleOnDamaged()
     {
-        if (navMeshAgent == null) return;
+        OnHitEvent?.Invoke();
+    }
 
-        Collider2D targetCollider = AttackCompo.FindTarget();
+    private void HandleDead()
+    {
+        StartCoroutine(DeadRoutine());
+    }
 
-        if (targetCollider != null && targetCollider.TryGetComponent(out JHY_TowerHealth tower))
+    private IEnumerator DeadRoutine()
+    {
+        isDead = true;
+        navMeshAgent.isStopped = true;
+
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
+
+        yield return new WaitForSeconds(deathDelay);
+
+        PoolManager.Instance.Push(this);
+    }
+    
+
+    private Collider2D FindTarget()
+    {
+        return Physics2D.OverlapCircle(transform.position, data.AttackRange, whatIsBase);
+    }
+    
+    public bool CanAttack()
+    {
+        return FindTarget() != null;
+    }
+
+    private IEnumerator CheckTarget()
+    {
+        while (true)
         {
-            navMeshAgent.isStopped = true;
-            AttackCompo.Attack(tower);
-        }
-        else
-        {
-            navMeshAgent.isStopped = false;
+            if (!navMeshAgent) yield return null;
+
+            if (isDead)
+            {
+                yield return null;
+                continue;
+            }
+
+            Collider2D targetCollider = FindTarget();   
+
+            if (targetCollider && targetCollider.TryGetComponent(out JHY_HealthModule tower))
+            {
+                navMeshAgent.isStopped = true;
+                AttackCompo.Attack(tower);
+            }
+            else
+            {
+                navMeshAgent.isStopped = false;
+            }
+
+            yield return new WaitForSeconds(1f);
         }
     }
 
-    public void SetSpeed(float speed)
+    public PoolItemSO Item => poolItem;
+    public GameObject GameObject => gameObject;
+    public void ResetItem()
     {
-        navMeshAgent.speed = speed;
+        isDead = false;
+        ResetAnimation();
+
+        if (visual == null)
+            visual = GetComponentInChildren<SpriteRenderer>();
+
+        if (visual == null)
+            return;
+
+        visual.color = Color.white;
+        visual.SetPropertyBlock(null);
+    }
+
+    private void ResetAnimation()
+    {
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = true;
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
+        if (animator == null) return;
+
+        animator.Play("Idle");
+        animator.SetBool("IsMoving", false);
+        animator.ResetTrigger("Attack");
+        animator.ResetTrigger("Die");
     }
 }

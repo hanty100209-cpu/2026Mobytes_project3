@@ -71,7 +71,7 @@ namespace _KTH._02_Scripts.Loading
             tileMap?.Init(CurrentStageData);
             OnProgressChanged?.Invoke(0.9f);
             
-            SpawnManager_HTY.Instance?.Init(CurrentStageData);
+            SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList);
 
             yield return null;
             OnProgressChanged?.Invoke(1.0f);

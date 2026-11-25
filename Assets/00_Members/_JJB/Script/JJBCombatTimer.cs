@@ -7,12 +7,8 @@ namespace _JJB.Script
     public class JJBCombatTimer : MonoBehaviour
     {
         [SerializeField, Min(0f)] private float gameStartDuration = 1f;
-        [SerializeField, Min(0f)] private float selectionDuration = 5f;
-        [SerializeField, Min(0f)] private float wavingDuration = 10f;
 
         private JJBCombatStateMachine stateMachine;
-
-        private bool isLastWave;
         public float Time { get; private set; }
 
         private void Awake()
@@ -35,20 +31,8 @@ namespace _JJB.Script
         {
             StopTimer();
 
-            switch (state)
-            {
-                case JJBCombatState.GameStart:
-                    StartCoroutine(RunTimer(gameStartDuration, state));
-                    break;
-
-                case JJBCombatState.Selection:
-                    StartCoroutine(RunTimer(selectionDuration, state));
-                    break;
-
-                case JJBCombatState.Waving:
-                    StartCoroutine(RunTimer(wavingDuration, state));
-                    break;
-            }
+            if (state == JJBCombatState.GameStart)
+                StartCoroutine(RunTimer(gameStartDuration, state));
         }
 
         private IEnumerator RunTimer(float duration, JJBCombatState state)
@@ -69,20 +53,8 @@ namespace _JJB.Script
 
         private void CompleteState(JJBCombatState state)
         {
-            switch (state)
-            {
-                case JJBCombatState.GameStart:
-                    stateMachine.GameStart();
-                    break;
-
-                case JJBCombatState.Selection:
-                    stateMachine.Selection();
-                    break;
-
-                case JJBCombatState.Waving:
-                    stateMachine.Waving(isLastWave);
-                    break;
-            }
+            if (state == JJBCombatState.GameStart)
+                stateMachine.GameStart();
         }
 
         private void StopTimer()

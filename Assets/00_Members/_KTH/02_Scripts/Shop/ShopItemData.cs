@@ -6,6 +6,7 @@ namespace _KTH._02_Scripts.Shop
     public class ShopItemData : ScriptableObject
     {
         public Sprite iconImage;
+        public ResourceType type;
         public string itemName;
         public string description;
         public int buyPrice;

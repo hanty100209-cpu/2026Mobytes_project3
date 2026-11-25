@@ -2,6 +2,7 @@ using CSILib.SoundManager.RunTime;
 using NavMeshPlus.Components;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class Utility_HTY : MonoSingleton<Utility_HTY>
 {
@@ -24,6 +25,7 @@ public class Utility_HTY : MonoSingleton<Utility_HTY>
 
     public void BakeNav()
     {
+        Debug.Log("bake");
         _surface.RemoveData();
         _surface.BuildNavMesh();
     }
