@@ -65,7 +65,14 @@ public class TileHighlights_HTY : MonoBehaviour
                     return false;
                 }
 
-                CellState whatState = _skillSO._canState;
+                CellState whatState = _skillSO._canState==SkillCanUse.Empty1 ? CellState.Empty : _skillSO._canState == SkillCanUse.Unit?CellState.Unit:CellState.NotSpawn;
+
+                if (whatState == CellState.NotSpawn)//상관 없으면 이걸로 표시
+                {
+                    _tileMap.ChangeTile(tilePos, _canSpawnTile);
+                    _selectCellList.Add(tilePos);//표시가 된다면 이곳에 추가
+                    return true;
+                }
                 _tileMap.ChangeTile(tilePos, cellData.currentState == whatState ? _canSpawnTile : _notSpawnTile);
                 _selectCellList.Add(tilePos);//표시가 된다면 이곳에 추가
             }
