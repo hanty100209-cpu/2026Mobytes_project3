@@ -1,7 +1,7 @@
 ﻿using System;
 using UnityEngine;
 
-namespace _JJB.Script
+namespace _00_Members._JJB.Script
 {
     public class JJBCombatStateMachine : MonoBehaviour
     {
@@ -13,12 +13,10 @@ namespace _JJB.Script
         public event Action<JJBCombatState> OnStateChanged;
 
         private JJBWaveManager waveManager;
-        private JJBEnemySpawner enemySpawner;
         private bool hasStarted;
 
         private void Awake()
         {
-            enemySpawner = GetComponent<JJBEnemySpawner>();
             waveManager = GetComponent<JJBWaveManager>();
         }
 
@@ -76,13 +74,11 @@ namespace _JJB.Script
 
             ChangeState(JJBCombatState.WaveEnd);
 
-            if (State != JJBCombatState.WaveEnd)
-                return;
-
             if (isLastWave)
             {
                 ChangeState(JJBCombatState.GameWin);
             }
+            
             OnWavingEvent?.Invoke(true);
         }
         
