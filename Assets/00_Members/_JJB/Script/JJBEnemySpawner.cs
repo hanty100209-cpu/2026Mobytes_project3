@@ -1,9 +1,10 @@
-﻿using System.Collections;
+﻿using _00_Members._KTH._02_Scripts.CoreLib.Pool;
+using _JJB.Script;
 using _KTH._02_Scripts.CoreLib.Pool;
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace _JJB.Script
+namespace _00_Members._JJB.Script
 {
     public class JJBEnemySpawner : MonoBehaviour
     {
@@ -41,13 +42,12 @@ namespace _JJB.Script
             }
             
             Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
-            EnemyFSM enemy = PoolManager.Instance.Pop("Enemy") as EnemyFSM;
+            EnemyFSM enemy = PoolManager.Instance.Pop(group.PoolItemName) as EnemyFSM;
             
             if (enemy == null)
             {
                 waveManager.NotifyEnemyRemoved();
-                Debug.LogError("EnemyFSM이 프리팹에 없습니다.");
-                return;
+                   return;
             }
 
             var agent = enemy.GetComponent<NavMeshAgent>();
