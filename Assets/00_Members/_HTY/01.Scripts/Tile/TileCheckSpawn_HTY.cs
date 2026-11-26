@@ -10,7 +10,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 
     private void Awake()
     {
-        _tileMap = GetComponent<TileMap_HTY>();
+        _tileMap = TileMap_HTY.Instance;
         _highlighter = GetComponent<TileHighlights_HTY>();
     }
 

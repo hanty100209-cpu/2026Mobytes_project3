@@ -11,7 +11,7 @@ public class GachaManager_JCY : MonoBehaviour
     {
         for (int i = 0; i < count; i++)
         {
-           allUnitSO.unitList[Random.Range(0, allUnitSO.unitList.Count)]
+           //allUnitSO.unitList[Random.Range(0, allUnitSO.unitList.Count)]
         }
     }
 }

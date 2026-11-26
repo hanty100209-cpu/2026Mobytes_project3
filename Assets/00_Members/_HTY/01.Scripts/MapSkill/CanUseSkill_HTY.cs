@@ -7,7 +7,7 @@ public class CanUseSkill_HTY : MonoBehaviour
 
     private void Awake()
     {
-        _tileMap = GetComponent<TileMap_HTY>();
+        _tileMap = TileMap_HTY.Instance;
         _highlighter = GetComponent<TileHighlights_HTY>();
     }
 
@@ -49,4 +49,10 @@ public class CanUseSkill_HTY : MonoBehaviour
 
         Utility_HTY.Instance.BakeNav();
     }//타워가 설치될 때 설치 상태변환
+
+    public void CheckCellUpObj()
+    {
+        //Collider2D[] coll = Physics2D.OverlapBoxAll();
+
+    }
 }

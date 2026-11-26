@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NavMeshPlus.Components;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using _KTH._02_Scripts.CoreLib;
 
 public enum CellState
 {
@@ -12,7 +13,7 @@ public enum CellState
     NotSpawn
 }
 
-public class TileMap_HTY : MonoBehaviour
+public class TileMap_HTY : MonoSingleton<TileMap_HTY>
 {
     public class CellData
     {
@@ -26,7 +27,7 @@ public class TileMap_HTY : MonoBehaviour
     [SerializeField] private int _width, _height;
     public static int _offsetX,_offsetY;
     [Header("TileMapCopy")]
-    [SerializeField] private Tilemap _wantTileMap;
+    [field: SerializeField] public Tilemap _wantTileMap { get; private set; }
     [SerializeField] private  List<TileBase> _useTiles = new();
     [SerializeField] private NavMeshSurface surface;
 

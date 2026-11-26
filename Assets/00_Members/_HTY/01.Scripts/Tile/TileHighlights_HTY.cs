@@ -14,7 +14,7 @@ public class TileHighlights_HTY : MonoBehaviour
 
     private void Awake()
     {
-        _tileMap = GetComponent<TileMap_HTY>();
+        _tileMap = TileMap_HTY.Instance;
     }
 
     public bool ShowTowerHighlight(Vector2Int _towerPos, Vector2Int _towerSize, bool _isTower)
