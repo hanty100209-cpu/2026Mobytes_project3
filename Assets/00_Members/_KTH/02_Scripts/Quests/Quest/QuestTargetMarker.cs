@@ -10,7 +10,7 @@ public class QuestTargetMarker : MonoBehaviour
     [SerializeField]
     private MarkerMaterialData[] markerMaterialDatas;
 
-    private Dictionary<Quest, Task> targetTasksByQuest = new Dictionary<Quest, Task>();
+    private Dictionary<Quest, Task_KTH> targetTasksByQuest = new Dictionary<Quest, Task_KTH>();
     private Transform cameraTransform;
     private Renderer renderer;
 
@@ -40,7 +40,7 @@ public class QuestTargetMarker : MonoBehaviour
     private void OnDestroy()
     {
         QuestSystem.Instance.onQuestRegistered -= TryAddTargetQuest;
-        foreach ((Quest quest, Task task) in targetTasksByQuest)
+        foreach ((Quest quest, Task_KTH task) in targetTasksByQuest)
         {
             quest.onNewTaskGroup -= UpdateTargetTask;
             quest.onCompleted -= RemoveTargetQuest;
@@ -75,11 +75,11 @@ public class QuestTargetMarker : MonoBehaviour
 
     private void RemoveTargetQuest(Quest quest) => targetTasksByQuest.Remove(quest);
 
-    private void UpdateRunningTargetTaskCount(Task task, TaskState currentState, TaskState prevState = TaskState.Inactive)
+    private void UpdateRunningTargetTaskCount(Task_KTH taskKth, TaskState currentState, TaskState prevState = TaskState.Inactive)
     {
         if (currentState == TaskState.Running)
         {
-            renderer.material = markerMaterialDatas.First(x => x.category == task.Category).markerMaterial;
+            renderer.material = markerMaterialDatas.First(x => x.category == taskKth.Category).markerMaterial;
             currentRunningTargetTaskCount++;
         }
         else

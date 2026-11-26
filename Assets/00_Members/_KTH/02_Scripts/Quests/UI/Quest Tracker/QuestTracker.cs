@@ -10,7 +10,7 @@ public class QuestTracker : MonoBehaviour
     [SerializeField]
     private TaskDescriptor taskDescriptorPrefab;
 
-    private Dictionary<Task, TaskDescriptor> taskDesriptorsByTask = new Dictionary<Task, TaskDescriptor>();
+    private Dictionary<Task_KTH, TaskDescriptor> taskDesriptorsByTask = new Dictionary<Task_KTH, TaskDescriptor>();
 
     private Quest targetQuest;
 
@@ -79,9 +79,9 @@ public class QuestTracker : MonoBehaviour
         }
     }
 
-    private void UpdateText(Task task, int currentSucess, int prevSuccess)
+    private void UpdateText(Task_KTH taskKth, int currentSucess, int prevSuccess)
     {
-        taskDesriptorsByTask[task].UpdateText(task);
+        taskDesriptorsByTask[taskKth].UpdateText(taskKth);
     }
 
     private void DestroySelf(Quest quest)

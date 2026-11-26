@@ -1,6 +1,8 @@
-﻿using _KTH._02_Scripts.CoreLib;
+﻿using System;
+using _KTH._02_Scripts.CoreLib;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using _KTH._02_Scripts.Data;
 using Newtonsoft.Json;
 using UnityEngine;
@@ -9,18 +11,18 @@ namespace _KTH._02_Scripts
 {
     public class SaveManager : MonoSingleton<SaveManager>
     {
+       // private string saveFilePath;
         private readonly List<ISaveable> saves = new();
+        private bool isSaving;
+        private bool isLoaded;   // 불러오기가 성공한 뒤에만 저장 허용
 
         public SaveData CurrentData { get; private set; } = new();
-        private string SaveFilePath => Path.Combine(Application.persistentDataPath, "SaveGame.json");
         
-        protected override void Awake()
-        {
-            base.Awake();
-            
-            DontDestroyOnLoad(gameObject);
-            Load();
-        }
+        // protected override void Awake()
+        // {
+        //     base.Awake();
+        //     saveFilePath = Path.Combine(Application.persistentDataPath, "SaveGame.json");
+        // }
 
         public void Register(ISaveable saveable)
         {
@@ -32,32 +34,81 @@ namespace _KTH._02_Scripts
         {
             saves.Remove(saveable);
         }
+        
+        public void Save() => _ = SaveAsync();
+        public void Load() => _ = LoadAsync();
 
-        public void Save()
+        public async Task SaveAsync()
         {
-            saves.ForEach(saveable => saveable.Save(CurrentData));
-            string json = JsonConvert.SerializeObject(CurrentData);
-            File.WriteAllText(SaveFilePath, json);
-            Debug.Log("저장");
-        }
+            if (!FirestoreSaveService.Instance.IsLoggedIn || isSaving) return;
+            if (!isLoaded) return;
 
-        public void Load()
-        {
-            if (!File.Exists(SaveFilePath)) return;
-
-            string json = File.ReadAllText(SaveFilePath);
-            CurrentData = JsonConvert.DeserializeObject<SaveData>(json) ?? new SaveData();
-            saves.ForEach(saveable => saveable.Load(CurrentData));
-            Debug.Log("불러오기");
+            isSaving = true;
+            try
+            {
+                saves.ForEach(saveable => saveable.Save(CurrentData));   
+                await FirestoreSaveService.Instance.SaveAsync(CurrentData);
+                Debug.Log("저장");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"저장 실패: {e}");
+            }
+            finally
+            {
+                isSaving = false;
+            }
         }
         
-        public void ResetSaveData()
+        public async Task LoadAsync()
         {
-            File.Delete(SaveFilePath);
-            CurrentData = new SaveData();
-
-            foreach (var saveable in saves)
-                saveable.Load(CurrentData);
+            if (!FirestoreSaveService.Instance.IsLoggedIn) return;
+            try
+            {
+                CurrentData = await FirestoreSaveService.Instance.LoadAsync();
+                saves.ForEach(saveable => saveable.Load(CurrentData));   
+                isLoaded = true; 
+                Debug.Log("불러오기");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"불러오기 실패: {e}");
+            }
         }
+        
+        public void ResetData()
+        {
+            CurrentData = new SaveData();
+            isLoaded = false;   // 다시 로드하기 전까지 저장 막기
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) Save();
+        }
+
+        private void OnApplicationQuit()
+        {
+            Save();
+        }
+
+        // public void Save()
+        // {
+        //     saves.ForEach(saveable => saveable.Save(CurrentData));
+        //     string json = JsonConvert.SerializeObject(CurrentData);
+        //     File.WriteAllText(saveFilePath, json);
+        //     Debug.Log("저장");
+        // }
+        //
+        // public void Load()
+        // {
+        //     if (!File.Exists(saveFilePath)) return;
+        //
+        //     string json = File.ReadAllText(saveFilePath);
+        //     CurrentData = JsonConvert.DeserializeObject<SaveData>(json) ?? new SaveData();
+        //     saves.ForEach(saveable => saveable.Load(CurrentData));
+        //     Debug.Log("불러오기");
+        // }
+        
     }
 }

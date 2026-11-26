@@ -4,5 +4,5 @@ using UnityEngine;
 
 public abstract class TaskAction : ScriptableObject
 {
-    public abstract int Run(Task task, int currentSuccess, int successCount);
+    public abstract int Run(Task_KTH taskKth, int currentSuccess, int successCount);
 }
