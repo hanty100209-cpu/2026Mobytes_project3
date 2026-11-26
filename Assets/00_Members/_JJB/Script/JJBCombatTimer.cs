@@ -1,8 +1,7 @@
-﻿using System;
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
-namespace _JJB.Script
+namespace _00_Members._JJB.Script
 {
     public class JJBCombatTimer : MonoBehaviour
     {
