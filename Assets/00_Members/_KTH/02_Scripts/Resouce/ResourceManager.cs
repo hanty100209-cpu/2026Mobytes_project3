@@ -6,7 +6,7 @@ using _KTH._02_Scripts.CoreLib;
 using _KTH._02_Scripts.Data;
 using UnityEngine;
 
-public class ResourceManager : MonoBehaviour, ISaveable
+public class ResourceManager : MonoSingleton<ResourceManager>, ISaveable
 {
     [SerializeField] private ResourceTypeList _rList;
     private readonly Dictionary<ResourceType, int> resourceAmountDict = new();
@@ -17,11 +17,12 @@ public class ResourceManager : MonoBehaviour, ISaveable
 
     private SaveManager saveManager;
 
-
     public ResourceTypeList ResourceTypeList => _rList;
     
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
+        
         SetResourcesAmountDict();
 
         if (!persistBalance) return;
@@ -39,6 +40,30 @@ public class ResourceManager : MonoBehaviour, ISaveable
     private void SetResourcesAmountDict()
     {
         _rList.list.ForEach(t => resourceAmountDict[t] = t.initValue);
+    }
+    
+    public bool TryAddAndSaveResource(ResourceType type, int amount)
+    {
+        if (saveManager == null || type == null ||
+            amount <= 0 || !resourceAmountDict.ContainsKey(type))
+            return false;
+
+        AddResource(type, amount);
+        saveManager.Save();
+        return true;
+    }
+    
+    public bool TrySpendResource(ResourceType type, int price)
+    {
+        if (type == null || price < 0)
+            return false;
+
+        if (!resourceAmountDict.TryGetValue(type, out int balance) || balance < price)
+            return false;
+
+        resourceAmountDict[type] = balance - price;
+        OnResourceAmountChanged?.Invoke();
+        return true;
     }
 
     public void AddResource(ResourceType resourceType, int amount)
@@ -87,7 +112,6 @@ public class ResourceManager : MonoBehaviour, ISaveable
         foreach (var entry in resourceAmountDict)
             data.Set(entry.Key.MainBalanceSaveKey, entry.Value);
     }
-
 
     public void Load(SaveData data)
     {

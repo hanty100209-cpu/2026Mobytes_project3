@@ -1,5 +1,8 @@
-﻿using System.Collections;
-using _JHY.Scripts;
+﻿using _JHY.Scripts;
+using _KTH._02_Scripts.CoreLib.Effect;
+using _KTH._02_Scripts.CoreLib.Pool;
+using System;
+using System.Collections;
 using UnityEngine;
 using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
 
@@ -12,9 +15,8 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         protected int attackDamage;
 
         private bool initialized;
-        
+        private PoolItemSO attackEffect;
         [SerializeField] private LayerMask whatIsEnemy;
-
         private Unit _owner;
         
         public void Initialize(UnitData data, Unit unit)
@@ -22,6 +24,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
             _owner = unit;
             
             var stats = data.Combat.GetStats(data.CurrentLevel);
+            attackEffect = data.Visual.AttackEffect;
             attackCoolTime = stats.cooldown;
             attackRange = stats.range;
             attackDamage = stats.damage;
@@ -47,11 +50,22 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
                 var dir = transform.root.position - target.transform.position;
                 _owner.RendererCompo.FlipController(dir.x);
                 _owner.RendererCompo.PlayAttack();
-                
+                PlaySlash(target.transform.position);
+
                 target.GetDamage(gameObject, attackDamage);
             }
         }
+        private void PlaySlash(Vector3 targetPos)
+        {
+            if (attackEffect == null) return;
 
+            var fx = PoolManager.Instance.Pop(attackEffect.ItemName) as EffectPlayer;
+            if (fx == null) return;
+
+            bool targetIsLeft = targetPos.x < transform.position.x;
+            fx.transform.rotation = Quaternion.Euler(0, targetIsLeft ? 180 : 0, 0);
+            fx.SetPositionAndPlay(transform.position);
+        }
         public JHY_HealthModule CheckRange()
         {
             var hits = Physics2D.OverlapCircleAll(transform.position, attackRange, whatIsEnemy);

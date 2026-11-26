@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 2283650353502651910}
   - component: {fileID: 2444314034219151869}
   - component: {fileID: 2819217183995008368}
+  - component: {fileID: 3680209243003065368}
+  - component: {fileID: 2631217847010404729}
   m_Layer: 7
   m_Name: Renderer
   m_TagString: Untagged
@@ -33,43 +35,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6501681516030899943}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2517805242081704862
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6501681516030899943}
-  - component: {fileID: 1648370462083969833}
-  - component: {fileID: 3967572430797672397}
-  - component: {fileID: -7498432460923955240}
-  - component: {fileID: -7399970865662960525}
-  - component: {fileID: 8416824739964287479}
-  m_Layer: 7
-  m_Name: Enemy_1004
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6501681516030899943
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2517805242081704862}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4354126587773449160}
-  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2283650353502651910
 SpriteRenderer:
@@ -152,6 +117,83 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &2819217183995008368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 178471883638435547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f85e74a6fd642c49ede3d59bb93d2b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.BlinkFeedback
+  targetRenderer: {fileID: 2283650353502651910}
+  blinkDuration: 0.15
+--- !u!114 &3680209243003065368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 178471883638435547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7cc3a47650f4132a3399a870a5cbd4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.FeedbackPlayer
+--- !u!114 &2631217847010404729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 178471883638435547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6778b7f30ede45d2af0fa19d5b6dc2ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.PlayEffectFeedback
+  effect: {fileID: 11400000, guid: 4c22fac2260d215418a802bc63250f7e, type: 2}
+--- !u!1 &2517805242081704862
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6501681516030899943}
+  - component: {fileID: 1648370462083969833}
+  - component: {fileID: 3967572430797672397}
+  - component: {fileID: -7498432460923955240}
+  - component: {fileID: -7399970865662960525}
+  - component: {fileID: 8416824739964287479}
+  - component: {fileID: -6437227769214306632}
+  m_Layer: 7
+  m_Name: Enemy_1004
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6501681516030899943
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2517805242081704862}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_ConstrainProportionsScale: 1
+  m_Children:
+  - {fileID: 4354126587773449160}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!195 &1648370462083969833
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -270,17 +312,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_JHY.Scripts.JHY_HealthModule
   _health: 60
---- !u!114 &2819217183995008368
+--- !u!114 &-6437227769214306632
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 178471883638435547}
+  m_GameObject: {fileID: 2517805242081704862}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9f85e74a6fd642c49ede3d59bb93d2b4, type: 3}
+  m_Script: {fileID: 11500000, guid: c35a6c72f4644834aae21299ebccc3cd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.BlinkFeedback
-  targetRenderer: {fileID: 2283650353502651910}
-  blinkDuration: 0.15
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFeedback

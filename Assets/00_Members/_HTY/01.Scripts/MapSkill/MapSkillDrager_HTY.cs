@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public class MapSKillDrager_HTY : MonoBehaviour, IDragHandler, IPointerDownHandler, IPointerUpHandler
+public class MapSkillDrager_HTY : MonoBehaviour, IDragHandler, IPointerDownHandler, IPointerUpHandler
 {
     private Vector2Int _skillPos;
     private Vector2Int _currentPos;

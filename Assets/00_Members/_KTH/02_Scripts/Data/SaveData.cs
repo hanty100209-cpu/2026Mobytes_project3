@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using csiimnida.CSILib.SoundManager.RunTime;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -18,10 +19,12 @@ namespace _KTH._02_Scripts.Data
 
         public T Get<T>(string key, T defaultValue = default)
         {
-            return dataMap.TryGetValue(key, out var value) ? value.ToObject<T>() : defaultValue;
+            return dataMap.TryGetValue(key, out var token) ? token.ToObject<T>() : defaultValue;
         }
 
-        // 데이터 존재 여부 확인
         public bool Has(string key) => dataMap.ContainsKey(key);
+
+        public string ToJson() => JsonConvert.SerializeObject(this);
+        public static SaveData FromJson(string json) => JsonConvert.DeserializeObject<SaveData>(json);
     }
 }

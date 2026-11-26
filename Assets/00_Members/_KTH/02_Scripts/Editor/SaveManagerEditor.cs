@@ -19,6 +19,6 @@ public class SaveManagerEditor : Editor
             "취소");
 
         if (confirmed)
-            ((SaveManager)target).ResetSaveData();
+            ((SaveManager)target).ResetData();
     }
 }

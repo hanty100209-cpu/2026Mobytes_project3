@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 4364759682261910225}
   - component: {fileID: 3257083173524449817}
   - component: {fileID: 552153430700034949}
+  - component: {fileID: 8402407937964083842}
+  - component: {fileID: 5693735657068525144}
   m_Layer: 0
   m_Name: Renderer
   m_TagString: Untagged
@@ -129,6 +131,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.BlinkFeedback
   targetRenderer: {fileID: 4364759682261910225}
   blinkDuration: 0.15
+--- !u!114 &8402407937964083842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1286991770175287943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7cc3a47650f4132a3399a870a5cbd4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.FeedbackPlayer
+--- !u!114 &5693735657068525144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1286991770175287943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6778b7f30ede45d2af0fa19d5b6dc2ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.PlayEffectFeedback
+  effect: {fileID: 11400000, guid: 4c22fac2260d215418a802bc63250f7e, type: 2}
 --- !u!1 &3760692274742708543
 GameObject:
   m_ObjectHideFlags: 0
@@ -222,6 +249,7 @@ MonoBehaviour:
     m_Bits: 32768
   data: {fileID: 11400000, guid: b74df00990fa0cf4ba8391e1bc40e32c, type: 2}
   poolItem: {fileID: 11400000, guid: 5f2cf30d55c32ff4fb2e97e72dd83884, type: 2}
+  deathDelay: 0.7
 --- !u!70 &6876024221398470044
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
