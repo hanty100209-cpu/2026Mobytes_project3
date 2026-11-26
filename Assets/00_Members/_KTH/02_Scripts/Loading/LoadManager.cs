@@ -14,6 +14,7 @@ namespace _KTH._02_Scripts.Loading
         [Header("Scenes")]
         [SerializeField] private string _loadingSceneName = "LoadingScene";
         [SerializeField] private string _combatSceneName = "CombatScene";
+        
 
         public int CurrentStageNum { get; private set; }
         public StageData CurrentStageData { get; private set; }

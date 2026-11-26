@@ -11,7 +11,7 @@ public class PointReward : Reward
     public override void Give(Quest quest)
     {
         if (quest.CodeName == "Attendance" && quest.CurrentReward != this) return;
-        ResourceManager.Lobby.TryAddAndSaveResource(resourceType, Quantity);
+        ResourceManager.Instance.TryAddAndSaveResource(resourceType, Quantity);
         PlayerPrefs.SetInt("bonusScore", Quantity);
         PlayerPrefs.Save();
     }

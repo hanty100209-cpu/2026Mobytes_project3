@@ -10,6 +10,7 @@ namespace _KTH._02_Scripts.Shop
         [SerializeField] private Button clickBtn;
         [SerializeField] private TextMeshProUGUI nameText;
         [SerializeField] private Image iconImage;
+        [SerializeField] private Image iconFrame;
         [SerializeField] private TextMeshProUGUI priceText;
 
         private ShopItemData itemData;
@@ -29,6 +30,12 @@ namespace _KTH._02_Scripts.Shop
 
             if (priceText != null)
                 priceText.SetText(data.buyPrice.ToString("N0"));
+
+            if (iconFrame != null)
+            {
+                iconFrame.sprite = data.iconFrame;
+                iconFrame.enabled = data.iconFrame != null && data.iconImage != null;
+            }
 
             if (clickBtn != null)
             {
