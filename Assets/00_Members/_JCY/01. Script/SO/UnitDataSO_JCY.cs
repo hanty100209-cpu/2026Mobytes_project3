@@ -17,7 +17,7 @@ public enum Role
 
 
 [CreateAssetMenu(fileName = "UnitDataSO", menuName = "UnitSO/UnitDataSO")]
-public class UnitDataSO : ScriptableObject
+public class UnitDataSO_JCY : ScriptableObject
 {
     //유닛 아이딩
     [field:SerializeField]
