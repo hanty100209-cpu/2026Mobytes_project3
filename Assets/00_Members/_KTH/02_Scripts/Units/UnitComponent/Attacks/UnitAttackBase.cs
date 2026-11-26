@@ -62,8 +62,11 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
             var fx = PoolManager.Instance.Pop(attackEffect.ItemName) as EffectPlayer;
             if (fx == null) return;
 
-            bool targetIsLeft = targetPos.x < transform.position.x;
-            fx.transform.rotation = Quaternion.Euler(0, targetIsLeft ? 180 : 0, 0);
+            Vector2 dir = targetPos - transform.position;
+            bool targetIsLeft = dir.x < 0f;
+
+            float angle = Mathf.Atan2(dir.y, targetIsLeft ? -dir.x : dir.x) * Mathf.Rad2Deg;
+            fx.transform.rotation = Quaternion.Euler(0f, targetIsLeft ? 180f : 0f, angle);
             fx.SetPositionAndPlay(transform.position);
         }
         public JHY_HealthModule CheckRange()
