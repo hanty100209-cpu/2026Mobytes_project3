@@ -13,14 +13,14 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
     public StageData _stageData;
 
     [Header("타워 스포너")]
-    [SerializeField] private List<MapSKillDrager_HTY> _skillDrager;
+    [SerializeField] private List<MapSkillDrager_HTY> _skillDrager;
     [SerializeField] private TowerGhost_HTY _towerGhost;
     [SerializeField] private TileHighlights_HTY _highlight;
 
     public MapSkillSO_HTY _currentTower { get; private set; }
-    public TileCheckSpawn_HTY _checkTile;
+    public CanUseSkill_HTY _checkTile;
 
-    public bool _canSpawn;
+    private bool _canSpawn;
 
     private void Start()
     {
@@ -34,7 +34,7 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
         foreach (var skill in _skillList)
         {
             GameObject drager = Instantiate(_unitPrefab, _dragerParent);
-            MapSKillDrager_HTY dragCompo = drager.GetComponent<MapSKillDrager_HTY>();
+            MapSkillDrager_HTY dragCompo = drager.GetComponent<MapSkillDrager_HTY>();
             dragCompo._currentSkill = skill;
             _skillDrager.Add(dragCompo);
             ActionSetup(dragCompo);
@@ -43,7 +43,7 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
         _skillDrager.ForEach(ActionSetup);
     }
 
-    public void ActionSetup(MapSKillDrager_HTY tower)
+    public void ActionSetup(MapSkillDrager_HTY tower)
     {
         tower.OnSelec += SelectEnter;
         tower.OnChangePo += MoveRange;
@@ -66,7 +66,7 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
 
     public void SelectExit(MapSkillSO_HTY skill)
     {
-        //_checkTile.SelectEnd(skill, _canSpawn);
+        _checkTile.SelectEnd(skill, _canSpawn);
         _towerGhost.HideGhost();
         _currentTower = null;
         _canSpawn = false;

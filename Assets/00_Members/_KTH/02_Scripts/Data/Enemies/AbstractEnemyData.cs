@@ -17,7 +17,7 @@ namespace _KTH._02_Scripts.Data
         public int Stage;
         public int Damage;
         public float AttackCool;
-        public int AttackRange;
+        public float AttackRange;
         public EnemyType Type;
     }
 

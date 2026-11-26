@@ -41,7 +41,7 @@ namespace _KTH._02_Scripts.Shop
         private void OnBuyClicked()
         {
             if (currentData == null) return;
-            if (ResourceManager.Lobby.TrySpendResource(currentData.type, currentData.buyPrice))
+            if (ResourceManager.Instance.TrySpendResource(currentData.type, currentData.buyPrice))
             {
                 Debug.Log("성공");
             }

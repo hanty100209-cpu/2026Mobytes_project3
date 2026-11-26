@@ -41,7 +41,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void ShowInfo(UnitData unit)
         {
-            characterInfo.ShowInfo(unit, InitialEnhancementStage);
+            characterInfo.ShowInfo(unitList, unit, InitialEnhancementStage);
         }
     }
 }

@@ -48,7 +48,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
     {
         if (tower._towerPrefab == null)
         {
-            Debug.LogError($"{tower.name}에 배치할 프리팹이 연결되지 않았습니다.", tower);
+            Debug.LogError($"{tower.name}에 배치할 프리팹이 없음.", tower);
             return;
         }
 

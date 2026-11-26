@@ -18,7 +18,8 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private TextMeshProUGUI nameText;
         [SerializeField] private TextMeshProUGUI enhancementStageText;
         [SerializeField] private TextMeshProUGUI rankText;
-        [SerializeField] private TextMeshProUGUI rangeText;
+        [SerializeField] private Image rankImage;
+        [SerializeField] private TextMeshProUGUI keywordText;
         [SerializeField] private TextMeshProUGUI damageText;
         [SerializeField] private TextMeshProUGUI attackSpeedText;
         [SerializeField] private Image skillIcon;
@@ -39,7 +40,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             upgradeButton.onClick.RemoveListener(LogUpgrade);
         }
 
-        public void ShowInfo(UnitData unit, int enhancementStage)
+        public void ShowInfo(UnitDataListSO unitList, UnitData unit, int enhancementStage)
         {
             selectedUnit = unit;
             portraitBackground.sprite = unit.Rank switch
@@ -55,11 +56,13 @@ namespace _00_Members._KTH._02_Scripts.UI
             enhancementStageText.SetText("+{0}", enhancementStage);
             rankText.SetText(unit.Rank.ToString());
 
+            rankImage.sprite = unitList.UnitFrame(unit);
+            keywordText.SetText(unitList.UnitPosition(unit));
+
             UnitLevelStats? stats = unit.Combat?.GetStats(unit.CurrentLevel);
-            rangeText.SetText(stats.HasValue ? stats.Value.range.ToString("0.##") : "—");
             damageText.SetText(stats.HasValue ? stats.Value.damage.ToString("N0") : "—");
             attackSpeedText.SetText(stats.HasValue && stats.Value.cooldown > 0f
-                ? $"{1f / stats.Value.cooldown:0.##}회/초"
+                ? $"{1f / stats.Value.cooldown:0.##}"
                 : "—");
             BindSkill(unit.Combat?.Skill);
 
