@@ -26,8 +26,12 @@ namespace _00_Members._JCY._01._Script.Gacha
 
         public void TenGachaStart()
         {
-            if(isGacha)
+            if (isGacha)
+            {
+                Debug.Log("가챠 진행중");
                 return;
+            }
+            
             GachaStart();
             
             for (int i = 0; i < 10; i++)
@@ -41,8 +45,11 @@ namespace _00_Members._JCY._01._Script.Gacha
 
         public void OneGachaStart()
         {
-            if(isGacha)
+            if (isGacha)
+            {
+                Debug.Log("가챠 진행중");
                 return;
+            }
             GachaStart();
             
             data = allUnitSO.RandomUnit();
