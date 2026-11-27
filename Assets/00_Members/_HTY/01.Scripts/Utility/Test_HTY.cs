@@ -16,4 +16,11 @@ public class Test_HTY : MonoBehaviour
         tileMap.Init(_stageData);
         //spawnManager.Init(_towerSoList);
     }
+
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.aliceBlue;
+        Gizmos.DrawWireCube(transform.position,new Vector3(2,2));
+    }
 }
