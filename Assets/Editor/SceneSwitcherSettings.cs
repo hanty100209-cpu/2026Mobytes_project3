@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-[FilePath("UserSettings/SceneSwitcher.asset", FilePathAttribute.Location.ProjectFolder)]
+[FilePath("ProjectSettings/SceneSwitcher.asset", FilePathAttribute.Location.ProjectFolder)]
 internal sealed class SceneSwitcherSettings : ScriptableSingleton<SceneSwitcherSettings>
 {
     [SerializeField] private List<string> sceneGuids = new();

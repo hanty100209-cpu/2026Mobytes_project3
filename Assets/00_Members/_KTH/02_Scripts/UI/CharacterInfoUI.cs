@@ -65,21 +65,40 @@ namespace _00_Members._KTH._02_Scripts.UI
                 ? $"{1f / stats.Value.cooldown:0.##}"
                 : "—");
             BindSkill(unit.Combat?.Skill);
+            if (TryGetComponent(out CharacterDetailExtras extras))
+                extras.Bind(stats, unit.Combat?.Skill, unit.Enhancement, enhancementStage);
 
-            gameObject.SetActive(true);
+            Panels panels = GetComponentInParent<Panels>(true);
+            if (panels != null)
+                panels.Open((int)PopupType.CharacterInfo);
+            else
+                gameObject.SetActive(true);
         }
 
         public void CloseInfo()
         {
             selectedUnit = null;
-            gameObject.SetActive(false);
+            Panels panels = GetComponentInParent<Panels>(true);
+            if (panels != null)
+                panels.Close(gameObject);
+            else
+                gameObject.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
+            selectedUnit = null;
         }
 
         private void BindSkill(SkillDataSO skill)
         {
             skillNameText.SetText(skill == null ? "등록된 스킬 없음"
                 : string.IsNullOrWhiteSpace(skill.DisplayName) ? skill.name : skill.DisplayName);
-            skillDescriptionText.SetText(skill == null ? string.Empty : skill.Description);
+            if (skillDescriptionText != null)
+            {
+                skillDescriptionText.SetText(skill == null ? string.Empty : skill.Description);
+                skillDescriptionText.gameObject.SetActive(!TryGetComponent<CharacterDetailExtras>(out _));
+            }
             skillIcon.sprite = skill == null ? null : skill.Icon;
             skillIcon.enabled = skillIcon.sprite != null;
         }

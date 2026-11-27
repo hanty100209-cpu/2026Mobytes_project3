@@ -9,7 +9,7 @@ public class SnowFieldSkill1_HTY : MapSkillAbs_HTY
         Vector2 pointerPos = Utility_HTY.Instance._pointerPos;
         var towerObj = Instantiate(SkillUtilityManager_HTY.Instance._iceTower, new Vector3Int((int)pointerPos.x, (int)pointerPos.y), Quaternion.identity);
         foreach (var cell in skillRange)
-        SkillUtilityManager_HTY.Instance._tileMap.GetCellData(cell).currentState = CellState.NotSpawn;
+        TileMap_HTY.Instance.GetCellData(cell).currentState = CellState.NotSpawn;
         //얼음 벽은 특수하게 일정시간 지나면 돌아가게만들어야함
     }
 }
