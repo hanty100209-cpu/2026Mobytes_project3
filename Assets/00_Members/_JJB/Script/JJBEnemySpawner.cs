@@ -55,7 +55,7 @@ namespace _00_Members._JJB.Script
             enemy.transform.position = spawnPoint.position;
             agent.enabled = true;
 
-            enemy.Setup(tower);
+            enemy.Setup(tower, waveManager.NotifyEnemyRemoved);
         }
     }
 }

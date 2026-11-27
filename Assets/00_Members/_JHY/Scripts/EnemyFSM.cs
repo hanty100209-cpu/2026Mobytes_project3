@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using _JHY.Scripts;
@@ -20,13 +21,15 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     public JHY_AttackModule AttackCompo { get; private set; }
     public JHY_HealthModule HealthCompo { get; private set; }
     
-    private Transform target;
+    private Transform _target;
     private NavMeshAgent navMeshAgent;
     private Vector3 targetPosition;
     
     private SpriteRenderer visual;
     private Animator animator;
     private bool isDead;
+    
+    private Action onDeadCallback;
     
 
     private void OnEnable() => StartCoroutine(CheckTarget());
@@ -63,9 +66,11 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     }
 
 
-    public void Setup(Transform target)
+    public void Setup(Transform target, Action onDead)
     {
-        this.target = target;
+        _target = target;
+        onDeadCallback = onDead;
+        
         AfterInitialize();
 
         navMeshAgent.updateRotation = false;
@@ -104,12 +109,20 @@ public class EnemyFSM : MonoBehaviour, IPoolable
 
     private void HandleDead()
     {
+        if (isDead)
+        {
+            return;
+        }
+        
+        isDead = true;
+        onDeadCallback?.Invoke();
+        onDeadCallback = null;
+        
         StartCoroutine(DeadRoutine());
     }
 
     private IEnumerator DeadRoutine()
     {
-        isDead = true;
         navMeshAgent.isStopped = true;
 
         Collider2D col = GetComponent<Collider2D>();
