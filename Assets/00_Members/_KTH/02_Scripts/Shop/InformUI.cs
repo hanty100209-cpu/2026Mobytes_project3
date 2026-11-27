@@ -1,3 +1,4 @@
+using _00_Members._KTH._02_Scripts.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,11 +32,16 @@ namespace _KTH._02_Scripts.Shop
         {
             if (data == null) return;
             currentData = data;
-            panelRoot.SetActive(true);
             nameText.SetText(data.itemName);
             descText.SetText(data.description);
             priceText.SetText($"Buy({data.buyPrice:N0}G)");
             iconImage.sprite = data.iconImage;
+
+            Panels panels = panelRoot.GetComponentInParent<Panels>(true);
+            if (panels != null)
+                panels.Open((int)PopupType.Shop);
+            else
+                panelRoot.SetActive(true);
         }
 
         private void OnBuyClicked()
@@ -54,7 +60,19 @@ namespace _KTH._02_Scripts.Shop
 
         public void CloseInfo()
         {
-            panelRoot?.SetActive(false);
+            currentData = null;
+            if (panelRoot == null)
+                return;
+
+            Panels panels = panelRoot.GetComponentInParent<Panels>(true);
+            if (panels != null)
+                panels.Close(panelRoot);
+            else
+                panelRoot.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
             currentData = null;
         }
     }

@@ -66,13 +66,26 @@ namespace _00_Members._KTH._02_Scripts.UI
                 : "—");
             BindSkill(unit.Combat?.Skill);
 
-            gameObject.SetActive(true);
+            Panels panels = GetComponentInParent<Panels>(true);
+            if (panels != null)
+                panels.Open((int)PopupType.CharacterInfo);
+            else
+                gameObject.SetActive(true);
         }
 
         public void CloseInfo()
         {
             selectedUnit = null;
-            gameObject.SetActive(false);
+            Panels panels = GetComponentInParent<Panels>(true);
+            if (panels != null)
+                panels.Close(gameObject);
+            else
+                gameObject.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
+            selectedUnit = null;
         }
 
         private void BindSkill(SkillDataSO skill)
