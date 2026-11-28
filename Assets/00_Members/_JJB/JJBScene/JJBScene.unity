@@ -401,7 +401,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ca75931565e7944ea5d450e3f0069cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerSpawn_HTY
-  _currentUnit: {fileID: 0}
+  _currentUnit: {fileID: 11400000, guid: 9bb3a982d11bcbb4aa66a91f9297a419, type: 2}
   cardIcon: {fileID: 6099999999720493311}
   cardName: {fileID: 675422954020236795}
   rankText: {fileID: 930713584437961766}
@@ -4076,6 +4076,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9072f194d2e12243adf9ec97c14a292, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TileCheckSpawn_HTY
+  _unitPrefab: {fileID: 7495514164098280965, guid: fe76cd1dd4f62ff49b2748040222bbde, type: 3}
 --- !u!1 &1390118367
 GameObject:
   m_ObjectHideFlags: 0
@@ -5528,7 +5529,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 914396142}
   m_Direction: 2
   m_Value: 0
-  m_Size: 0.9999986
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
