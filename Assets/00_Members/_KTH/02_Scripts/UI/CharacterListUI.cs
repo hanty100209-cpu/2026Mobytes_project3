@@ -35,6 +35,12 @@ namespace _00_Members._KTH._02_Scripts.UI
                 
                 _charactorCollector.allCharactors.Add(card);
             }
+            
+            unitList.unitList.ForEach(unit =>
+            {
+                if (unit.IsInitialCharacter)
+                    _charactorCollector.Collect(unit);
+            });
         }
 
         private void OnDisable()

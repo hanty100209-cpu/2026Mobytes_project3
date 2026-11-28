@@ -6,6 +6,8 @@ using static TileMap_HTY;
 
 public class TileCheckSpawn_HTY : MonoBehaviour
 {
+    [SerializeField] private GameObject _unitPrefab;
+
     private TileMap_HTY _tileMap;
     private TileHighlights_HTY _highlighter;
 
@@ -47,7 +49,11 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 
     public void SpawnSomething(UnitDataSO unitData, CellState state)
     {
-        if (unitData.Visual.Prefab == null)
+        GameObject prefab = unitData.Visual.Prefab;
+        if (unitData.IsUnit && (prefab == null || !prefab.TryGetComponent<Unit>(out _)))
+            prefab = _unitPrefab;
+
+        if (prefab == null)
         {
             Debug.LogError($"{unitData.name}에 배치할 프리팹이 없음.", unitData);
             return;
@@ -57,9 +63,17 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         Vector2Int targetCell = _highlighter._selectCellList[0];
         Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
 
-        var towerObj = Instantiate(unitData.Visual.Prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y + 0.5f) , Quaternion.identity);
+        var towerObj = Instantiate(prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y + 0.5f) , Quaternion.identity);
 
-        if (towerObj.TryGetComponent(out Unit unit) && !unit.Initialize(unitData))
+        bool hasUnit = towerObj.TryGetComponent(out Unit unit);
+        if (unitData.IsUnit && !hasUnit)
+        {
+            Debug.LogError("공통 Unit 프리팹에 Unit 컴포넌트가 없습니다.", towerObj);
+            Destroy(towerObj);
+            return;
+        }
+
+        if (hasUnit && !unit.Initialize(unitData))
         {
             Destroy(towerObj);
             return;

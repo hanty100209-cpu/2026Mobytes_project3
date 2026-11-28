@@ -19,6 +19,7 @@ namespace _KTH._02_Scripts.Deck
         [SerializeField] private Image selectedPortrait;
         [SerializeField] private TMP_Text selectedName;
         [SerializeField] private TMP_Text selectedRank;
+        [SerializeField] private UnitDataListSO formationUnitList;
 
         private UnitDataSO pendingUnit;
         private Deck replacementSlot;
@@ -74,6 +75,11 @@ namespace _KTH._02_Scripts.Deck
         private void ApplySlot(Deck slot)
         {
             slot.SetDeck(pendingUnit);
+
+            formationUnitList.unitList.Clear();
+            foreach (var deck in deckList)
+                formationUnitList.unitList.Add(deck.CurrentUnit);
+
             foreach (var card in roster.GetComponentsInChildren<CharacterCardUI>(true))
                 card.SetInDeck(card.unit != null && deckList.Any(deck =>
                     deck.IsBuildDeck && deck.CurrentUnit.ID == card.unit.ID));
