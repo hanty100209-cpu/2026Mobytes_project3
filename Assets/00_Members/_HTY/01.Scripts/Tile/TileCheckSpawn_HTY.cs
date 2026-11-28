@@ -6,8 +6,6 @@ using static TileMap_HTY;
 
 public class TileCheckSpawn_HTY : MonoBehaviour
 {
-    [SerializeField] private GameObject _unitPrefab;
-
     private TileMap_HTY _tileMap;
     private TileHighlights_HTY _highlighter;
 
@@ -50,8 +48,6 @@ public class TileCheckSpawn_HTY : MonoBehaviour
     public void SpawnSomething(UnitDataSO unitData, CellState state)
     {
         GameObject prefab = unitData.Visual.Prefab;
-        if (unitData.IsUnit && (prefab == null || !prefab.TryGetComponent<Unit>(out _)))
-            prefab = _unitPrefab;
 
         if (prefab == null)
         {
@@ -68,7 +64,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         bool hasUnit = towerObj.TryGetComponent(out Unit unit);
         if (unitData.IsUnit && !hasUnit)
         {
-            Debug.LogError("공통 Unit 프리팹에 Unit 컴포넌트가 없습니다.", towerObj);
+            Debug.LogError($"{prefab.name} 프리팹에 Unit 컴포넌트가 없습니다.", towerObj);
             Destroy(towerObj);
             return;
         }
