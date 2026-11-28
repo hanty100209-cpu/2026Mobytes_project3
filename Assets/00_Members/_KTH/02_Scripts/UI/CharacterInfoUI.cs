@@ -32,6 +32,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private TextMeshProUGUI skillDescriptionText;
 
         private UnitData selectedUnit;
+        public UnitData SelectedUnit => selectedUnit;
 
         private void Awake()
         {
