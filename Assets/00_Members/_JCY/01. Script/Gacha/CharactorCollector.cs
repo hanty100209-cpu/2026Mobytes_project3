@@ -99,6 +99,8 @@ public class CharactorCollector : MonoBehaviour
         var progress = ownedUnits[unit.ID];
         progress.duplicationCount -= requiredDuplicates;
         progress.enhancementStage++;
+        if (unit.IsUnit)
+            unit.SetEnhancementStage(progress.enhancementStage);
         RefreshOwnedCard(unit);
         return true;
     }

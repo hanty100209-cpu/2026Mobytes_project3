@@ -26,5 +26,10 @@ namespace _00_Members._KTH._02_Scripts.Data
         [field: SerializeField] public UnitVisualData Visual { get; private set; } = new();
         [field: SerializeField] public UnitCombatData Combat { get; private set; } = new();
         [field: SerializeField] public UnitEnhancementDataSO Enhancement { get; private set; }
+
+        public void SetEnhancementStage(int stage)
+        {
+            CurrentLevel = stage;
+        }
     }
 }

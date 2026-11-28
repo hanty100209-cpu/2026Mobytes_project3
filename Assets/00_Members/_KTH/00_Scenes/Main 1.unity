@@ -13734,6 +13734,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharactorCollector
   _characterListUI: {fileID: 883441960234112580}
   allCharactors: []
+  requiredDuplicates: 1
 --- !u!114 &1700347676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22357,10 +22358,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1850021162}
     m_Modifications:
-    - target: {fileID: 627327944156146936, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
-      propertyPath: characterCollector
-      value:
-      objectReference: {fileID: 1700347675}
     - target: {fileID: 2100270030, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -22459,7 +22456,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 601093887853366921, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 627327944156146936, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: conditionCheck
@@ -22469,6 +22466,10 @@ PrefabInstance:
       propertyPath: ownedRequiredText
       value: 
       objectReference: {fileID: 253525836397964690}
+    - target: {fileID: 627327944156146936, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
+      propertyPath: characterCollector
+      value: 
+      objectReference: {fileID: 1700347675}
     - target: {fileID: 627327944156146936, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: skillDescriptionText
       value: 
