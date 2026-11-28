@@ -18,6 +18,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private Image iconImage;
         [SerializeField] private TextMeshProUGUI enhancementStageText;
         [SerializeField] private int enhancementStageLevel;
+        [SerializeField] private GameObject upgradeAvailable;
 
         private bool isCollect;
         private bool isInDeck;
@@ -62,6 +63,18 @@ namespace _00_Members._KTH._02_Scripts.UI
             ChangeImageAlpha(1);
             button.interactable = true;
             stageLabel = $"{enhancementStageLevel} 단계";
+            RefreshLabel();
+        }
+
+        public void SetEnhancementState(int stage, bool canEnhance)
+        {
+            enhancementStageLevel = stage;
+            if (isCollect)
+                stageLabel = $"{stage} 단계";
+
+            if (upgradeAvailable != null)
+                upgradeAvailable.SetActive(isCollect && canEnhance);
+
             RefreshLabel();
         }
 
