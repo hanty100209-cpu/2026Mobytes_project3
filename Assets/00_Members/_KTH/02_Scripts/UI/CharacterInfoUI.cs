@@ -100,10 +100,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             skillNameText.SetText(combat?.SkillName ?? "등록된 스킬 없음");
             if (skillDescriptionText != null)
-            {
                 skillDescriptionText.SetText(combat?.SkillDescription ?? string.Empty);
-                skillDescriptionText.gameObject.SetActive(!TryGetComponent<CharacterDetailExtras>(out _));
-            }
             skillIcon.sprite = combat?.Skill?.Icon;
             skillIcon.enabled = skillIcon.sprite != null;
         }
