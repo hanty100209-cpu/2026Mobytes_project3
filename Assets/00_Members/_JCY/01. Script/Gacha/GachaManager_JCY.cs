@@ -1,3 +1,4 @@
+using System;
 using _00_Members._KTH._02_Scripts.Data;
 using _KTH._02_Scripts.CoreLib;
 using DG.Tweening;
@@ -23,7 +24,12 @@ namespace _00_Members._JCY._01._Script.Gacha
         [SerializeField] private CharactorCollector _charactorCollector;
         private UnitDataSO data;
         private bool isGacha;
-    
+
+
+        private void Start()
+        {
+            GachaEned();
+        }
 
         public void TenGachaStart()
         {
@@ -40,6 +46,7 @@ namespace _00_Members._JCY._01._Script.Gacha
                 data = allUnitSO.RandomUnit();
                 currentUnitSO.AddUnit(data);
                 
+                _charactorCollector.Collect(data);
                 GachaDisplay(displayRTfs[i]);
             }
         }
@@ -54,19 +61,21 @@ namespace _00_Members._JCY._01._Script.Gacha
             GachaStart();
             
             data = allUnitSO.RandomUnit();
-            currentUnitSO.AddUnit(data);
-            
+            currentUnitSO.AddUnit(data); 
+            _charactorCollector.Collect(data);
             GachaDisplay(displayRTf);
         }
 
         public void GachaStart()
         {
             isGacha = true;
+            gachaPanel.SetActive(true);
         }
 
         public void GachaEned()
         {
             isGacha = false;
+            gachaPanel.SetActive(false);
         }
 
         public void GachaDisplay(RectTransform rect)
