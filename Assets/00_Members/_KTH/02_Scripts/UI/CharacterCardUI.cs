@@ -17,15 +17,18 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         [SerializeField] private Image iconImage;
         [SerializeField] private TextMeshProUGUI enhancementStageText;
+        [SerializeField] private int enhancementStageLevel;
 
+        private bool isCollect;
         private Button button;
-        private UnitData unit;
+        public UnitData unit;
         private Action<UnitData> onSelected;
 
         private void Awake()
         {
             button = GetComponent<Button>();
             button.onClick.AddListener(Select);
+            button.interactable = false; 
         }
 
         private void OnDestroy()
@@ -42,7 +45,21 @@ namespace _00_Members._KTH._02_Scripts.UI
             Sprite icon = data.Visual?.Icon ?? data.Visual?.VisualSprite;
             iconImage.sprite = icon;
             iconImage.enabled = icon != null;
-            enhancementStageText.SetText("+{0}", enhancementStage);
+            ChangeImageAlpha(0.5f);
+
+            enhancementStageLevel = enhancementStage;
+            enhancementStageText.SetText("미보유");
+        }
+
+        public void Collect()
+        {
+            if(isCollect)
+                return;
+            
+            isCollect = true;
+            ChangeImageAlpha(1);
+            button.interactable = true;
+            enhancementStageText.SetText($"{enhancementStageLevel} 단계" );
         }
 
         private Color GetRankColor(UnitRank rank)
@@ -59,6 +76,19 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             if (unit != null)
                 onSelected?.Invoke(unit);
+        }
+
+        public void ChangeImageAlpha(float amount)
+        {
+            Color c = iconImage.color;
+            c.a = amount;
+            iconImage.color = c;
+        }
+
+        public void Upgrade()
+        {
+            enhancementStageLevel++;
+            enhancementStageText.SetText($"{enhancementStageLevel}+ 단계" );
         }
     }
 }

@@ -16,10 +16,11 @@ namespace _00_Members._JCY._01._Script.Gacha
         [SerializeField] private GameObject gachaPanel;
         [SerializeField] private RectTransform[] displayRTfs = new RectTransform[10];
         [SerializeField] private RectTransform displayRTf;
-        [SerializeField] private RectTransform showRTf;
-        [SerializeField] private Image baseImage;
+        [SerializeField] private GachaVisual _gachaVisual; 
         [SerializeField] private float moveDuration;
 
+
+        [SerializeField] private CharactorCollector _charactorCollector;
         private UnitDataSO data;
         private bool isGacha;
     
@@ -39,7 +40,7 @@ namespace _00_Members._JCY._01._Script.Gacha
                 data = allUnitSO.RandomUnit();
                 currentUnitSO.AddUnit(data);
                 
-                GachaVisual();
+                GachaDisplay(displayRTfs[i]);
             }
         }
 
@@ -55,7 +56,7 @@ namespace _00_Members._JCY._01._Script.Gacha
             data = allUnitSO.RandomUnit();
             currentUnitSO.AddUnit(data);
             
-            GachaVisual();
+            GachaDisplay(displayRTf);
         }
 
         public void GachaStart()
@@ -68,12 +69,13 @@ namespace _00_Members._JCY._01._Script.Gacha
             isGacha = false;
         }
 
-        public void GachaVisual()
+        public void GachaDisplay(RectTransform rect)
         {
-            Image image = Instantiate(baseImage, showRTf);
-            image.sprite = data.Visual.VisualSprite;
-            RectTransform currRect = image.GetComponent<RectTransform>();
-            currRect.DOAnchorPos(displayRTf.position , 1f).SetEase(Ease.InOutQuad);
+            GachaVisual visual = Instantiate(_gachaVisual, displayRTf);
+            visual.VisualSet(data);
+
+            RectTransform currRect = visual.GetComponent<RectTransform>();
+            currRect.DOMove(rect.position, 1f).SetEase(Ease.InOutQuad);
         }
     }
 }
