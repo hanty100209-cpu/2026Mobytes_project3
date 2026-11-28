@@ -1,3 +1,4 @@
+using _00_Members._KTH._02_Scripts.Data;
 using _00_Members._KTH._02_Scripts.Units;
 using UnityEngine;
 
@@ -15,7 +16,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
     }
 
 
-    public bool CheckRange(TowerSO_HTY tower,bool canSpawn)
+    public bool CheckRange(UnitDataSO unit,bool canSpawn)
     {
         if (!canSpawn) return false;
 
@@ -25,7 +26,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             if (_tileMap.GetCellData(cell).currentState == CellState.NotSpawn || _tileMap.GetCellData(cell).currentState == CellState.Unit)
                 return false;
 
-            CellState whatState = tower._isTower ? CellState.Empty : CellState.Tower;
+            CellState whatState = !unit.IsUnit ? CellState.Empty : CellState.Tower;
 
             if (_tileMap.GetCellData(cell).currentState != whatState)
                 return false;
@@ -34,21 +35,21 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         return true;
     }//현재 범위에서 설치 가능여부 확인
 
-    public void SelectEnd(TowerSO_HTY tower,bool canSpawn)
+    public void SelectEnd(UnitDataSO unit,bool canSpawn)
     {
-        if (CheckRange(tower, canSpawn))
+        if (CheckRange(unit, canSpawn))
         {
-            CellState changeState = tower._isTower ? CellState.Tower : CellState.Unit;
-            SpawnSomething(tower, changeState);
+            CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
+            SpawnSomething(unit, changeState);
         }
         _highlighter.TilesReset();
     }//선택 끝내기(드롭 단계)
 
-    public void SpawnSomething(TowerSO_HTY tower, CellState state)
+    public void SpawnSomething(UnitDataSO unitData, CellState state)
     {
-        if (tower._towerPrefab == null)
+        if (unitData.Visual.Prefab == null)
         {
-            Debug.LogError($"{tower.name}에 배치할 프리팹이 없음.", tower);
+            Debug.LogError($"{unitData.name}에 배치할 프리팹이 없음.", unitData);
             return;
         }
 
@@ -56,9 +57,9 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         Vector2Int targetCell = _highlighter._selectCellList[0];
         Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
 
-        var towerObj = Instantiate(tower._towerPrefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y + 0.5f) , Quaternion.identity);
+        var towerObj = Instantiate(unitData.Visual.Prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y + 0.5f) , Quaternion.identity);
 
-        if (towerObj.TryGetComponent(out Unit unit) && !unit.Initialize(tower.data))
+        if (towerObj.TryGetComponent(out Unit unit) && !unit.Initialize(unitData))
         {
             Destroy(towerObj);
             return;
@@ -67,5 +68,5 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             _tileMap.GetCellData(cell).currentState = state;
 
         Utility_HTY.Instance.BakeNav();
-    }//타워가 설치될 때 설치 상태변환
+    }
 }

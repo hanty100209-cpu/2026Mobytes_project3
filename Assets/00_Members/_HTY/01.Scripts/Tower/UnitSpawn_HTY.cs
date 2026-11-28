@@ -4,17 +4,18 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using TMPro;
+using _00_Members._KTH._02_Scripts.Data;
 
-public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IPointerUpHandler
+public class UnitSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IPointerUpHandler
 {
-    private Vector2Int _towerPos;
+    private Vector2Int _unitPos;
     private Vector2Int _currentPos;
     
     public Action<Vector2Int> OnChangePos;
-    public Action<TowerSO_HTY> OnSelect;
-    public Action<TowerSO_HTY> OffSelect;
+    public Action<UnitDataSO> OnSelect;
+    public Action<UnitDataSO> OffSelect;
 
-    public TowerSO_HTY _currentTower;
+    public UnitDataSO _currentUnit;
     
     [SerializeField] private Image cardIcon;
     [SerializeField] private TMP_Text cardName;
@@ -24,9 +25,9 @@ public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IP
 
     public void Init()
     {
-        if (_currentTower == null) return;
+        if (_currentUnit == null) return;
 
-        var unit = _currentTower.data;
+        var unit = _currentUnit;
         cardIcon.sprite = unit.Visual?.Icon;
 
         cardName.text = unit.Name;
@@ -40,20 +41,20 @@ public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IP
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        OnSelect?.Invoke(_currentTower);
+        OnSelect?.Invoke(_currentUnit);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        _towerPos = new Vector2Int((int)Utility_HTY.Instance._pointerPos.x, (int)Utility_HTY.Instance._pointerPos.y);
-        Utility_HTY.Instance._ghost.position = (Vector3Int)_towerPos;
-        _currentPos = _towerPos;
+        _unitPos = new Vector2Int((int)Utility_HTY.Instance._pointerPos.x, (int)Utility_HTY.Instance._pointerPos.y);
+        Utility_HTY.Instance._ghost.position = (Vector3Int)_unitPos;
+        _currentPos = _unitPos;
         OnChangePos?.Invoke(_currentPos);
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        OffSelect?.Invoke(_currentTower);
+        OffSelect?.Invoke(_currentUnit);
         InputSystem.ResetDevice(Pointer.current, true);
     }
 }

@@ -17,12 +17,12 @@ public class TileHighlights_HTY : MonoBehaviour
         _tileMap = TileMap_HTY.Instance;
     }
 
-    public bool ShowTowerHighlight(Vector2Int _towerPos, Vector2Int _towerSize, bool _isTower)
+    public bool ShowTowerHighlight(Vector2Int _unitPos, Vector2Int _unitSize, bool _isUnit)
     {
         TilesReset();
-        for (int x = 0; _towerSize.x > x; x++)
+        for (int x = 0; _unitSize.x > x; x++)
         {
-            for (int y = 0; _towerSize.y > y; y++)
+            for (int y = 0; _unitSize.y > y; y++)
             {
                 int tileX = (int)Utility_HTY.Instance._pointerPos.x + x - 1;
                 int tileY = (int)Utility_HTY.Instance._pointerPos.y + y - 1;
@@ -36,13 +36,13 @@ public class TileHighlights_HTY : MonoBehaviour
                     return false;
                 }
 
-                CellState whatState = _isTower ? CellState.Empty : CellState.Tower;
+                CellState whatState = _isUnit ? CellState.Empty : CellState.Tower;
                 _tileMap.ChangeTile(tilePos, cellData.currentState == whatState ? _canSpawnTile : _notSpawnTile);
                 _selectCellList.Add(tilePos);
             }
         }
 
-        return _selectCellList.Count == _towerSize.x * _towerSize.y;
+        return _selectCellList.Count == _unitSize.x * _unitSize.y;
     }
 
     /*public bool ShowSkillHighlight(Vector2Int skillSize)

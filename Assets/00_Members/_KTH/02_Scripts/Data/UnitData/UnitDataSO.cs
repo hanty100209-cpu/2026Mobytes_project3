@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Unity.VisualScripting;
+using UnityEngine;
 
 namespace _00_Members._KTH._02_Scripts.Data
 {
@@ -13,6 +14,7 @@ namespace _00_Members._KTH._02_Scripts.Data
         [field: SerializeField] public Role Role { get; private set; }
         [field: SerializeField] public UnitObtainType ObtainType { get; private set; }
         [field: SerializeField] public bool AlsoAvailableInGacha { get; private set; }
+        [field: SerializeField] public bool IsUnit { get; private set; } = true;
 
         public bool CanAppearInGacha => AlsoAvailableInGacha ||
             ObtainType is UnitObtainType.Gacha or UnitObtainType.Unspecified;

@@ -21,7 +21,7 @@ namespace _JJB.Script
             if (loader != null && loader.CurrentStageData != null)
                 return;
 
-            placement.Init(standaloneStage.unitDataList);
+            placement.Init(standaloneStage.unitDataList.unitList);
         }
 
         public void Select(int index)
