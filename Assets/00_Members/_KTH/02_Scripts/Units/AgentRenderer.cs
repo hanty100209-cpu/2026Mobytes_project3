@@ -5,6 +5,7 @@ namespace _00_Members._KTH._02_Scripts.Units
     public class AgentRenderer : MonoBehaviour
     {
         private static readonly int AttackTrigger = Animator.StringToHash("Attack");
+        private static readonly int SkillTrigger = Animator.StringToHash("Skill");
         private Animator animator;
 
         public void Init(GameObject visualPrefab, SpriteRenderer fallbackRenderer, Sprite fallbackSprite)
@@ -28,6 +29,12 @@ namespace _00_Members._KTH._02_Scripts.Units
         {
             if (animator != null)
                 animator.SetTrigger(AttackTrigger);
+        }
+
+        public void PlaySkill()
+        {
+            if (animator != null)
+                animator.SetTrigger(SkillTrigger);
         }
         
         public void FlipController(float xMove)

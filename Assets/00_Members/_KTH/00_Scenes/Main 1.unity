@@ -1545,6 +1545,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4345554471402104596, guid: 97315607582c845438e7a759f4dc5928, type: 3}
   m_PrefabInstance: {fileID: 713557199}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &243225734 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2100150001, guid: 97315607582c845438e7a759f4dc5928, type: 3}
+  m_PrefabInstance: {fileID: 713557199}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e73482bb967b4144af2d76e1d224675f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.UI.CharacterInfoUI
 --- !u!1 &255315876
 GameObject:
   m_ObjectHideFlags: 0
@@ -2273,11 +2284,11 @@ RectTransform:
   - {fileID: 2100130041}
   m_Father: {fileID: 1710223218}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.115, y: 0.193}
-  m_AnchorMax: {x: 0.885, y: 0.29}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 567}
+  m_SizeDelta: {x: 606.02, y: 250}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &408462955
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3259,8 +3270,8 @@ MonoBehaviour:
     selectImage: {fileID: 2002170453}
   activeColor: {r: 1, g: 1, b: 1, a: 1}
   inactiveColor: {r: 1, g: 1, b: 1, a: 1}
-  activeSprite: {fileID: 0}
-  inactiveSprite: {fileID: 0}
+  activeSprite: {fileID: 21300000, guid: 6bbcba4e267be464998897741b81d508, type: 3}
+  inactiveSprite: {fileID: 21300000, guid: 23d2f9d15f15a43c5bf2c57de1a27879, type: 3}
 --- !u!1 &630084929
 GameObject:
   m_ObjectHideFlags: 0
@@ -4190,7 +4201,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 97
+  m_fontSize: 67.5
   m_fontSizeBase: 97
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -13103,7 +13114,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.UI.CharacterListUI
   unitList: {fileID: 11400000, guid: 02bf76ef6c6eceb40bc5740a5af70861, type: 2}
   characterTemplate: {fileID: 7941771403546498371, guid: 065d07d0f12e42b6a3c22d6ac16a0ef2, type: 3}
-  characterInfo: {fileID: 0}
+  characterInfo: {fileID: 243225734}
 --- !u!114 &883441960234112581
 MonoBehaviour:
   m_ObjectHideFlags: 0

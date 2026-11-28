@@ -13,16 +13,18 @@ MonoBehaviour:
   m_Name: Character_2015
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.Data.UnitDataSO
   <ID>k__BackingField: 2015
-  <CurrentLevel>k__BackingField: 0
   <Name>k__BackingField: 
   <Description>k__BackingField: 
   <Rank>k__BackingField: 2
   <Role>k__BackingField: 2
   <ObtainType>k__BackingField: 1
+  <Cost>k__BackingField: 
+  <CurrentLevel>k__BackingField: 0
   <Visual>k__BackingField:
     <Prefab>k__BackingField: {fileID: 2494807477827121617, guid: 4dda74ee0d83e6c4697c3e0db9644d0d, type: 3}
     <VisualSprite>k__BackingField: {fileID: 1699298244, guid: 2924b6f912da9904bb739a175e55029c, type: 3}
     <Icon>k__BackingField: {fileID: 21300000, guid: 1a0dc0050b63463997a8a935db6a01f1, type: 3}
+    <AttackEffect>k__BackingField: {fileID: 11400000, guid: fcf5b178c9267794f8082d9415622c9c, type: 2}
   <Combat>k__BackingField:
     statsByLevel:
     - damage: 26
@@ -41,4 +43,4 @@ MonoBehaviour:
       skillDamage: 0
       range: 5
       cooldown: 1.5
-    <Skill>k__BackingField: {fileID: 0}
+    <Skill>k__BackingField: {fileID: 11400000, guid: 4951bf5153d61a24090514e962ab1218, type: 2}
