@@ -13873,54 +13873,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3487187619632695651, guid: 68ab274731694345bca10fbf5fb7b035, type: 3}
   m_PrefabInstance: {fileID: 7269047238371767545}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &8020000000001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8020000000002}
-  - component: {fileID: 8020000000003}
-  m_Layer: 0
-  m_Name: AttendanceReporter
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8020000000002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8020000000001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8020000000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8020000000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2eadf8345c243ed8a5b4c9490810e4d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AttendanceReporter
-  category: {fileID: 11400000, guid: b8e25a0f5de94afba3c18e4c1bfd365c, type: 2}
-  target: {fileID: 11400000, guid: 9a69cd85446841b78b00da0952d4c1c9, type: 2}
-  testOnEveryPlay: 0
-  attendanceAchievement: {fileID: 11400000, guid: fa6777a3ee3524c418471940991450ac, type: 2}
 --- !u!114 &11252669713767447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14166,6 +14118,22 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2100280101, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -309.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 2100280101, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: -1341.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2100280101, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 272.17
+      objectReference: {fileID: 0}
+    - target: {fileID: 2100280101, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 487
+      objectReference: {fileID: 0}
     - target: {fileID: 2100280103, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -14183,12 +14151,20 @@ PrefabInstance:
       value: 0.8742138
       objectReference: {fileID: 0}
     - target: {fileID: 2100280105, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 20.3771
+      objectReference: {fileID: 0}
+    - target: {fileID: 2100280105, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: m_SizeDelta.y
-      value: -33.3631
+      value: -83.1248
+      objectReference: {fileID: 0}
+    - target: {fileID: 2100280105, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -10.188599
       objectReference: {fileID: 0}
     - target: {fileID: 2100280105, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 25.9487
+      value: 50.829605
       objectReference: {fileID: 0}
     - target: {fileID: 2100280107, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: m_text
@@ -14196,7 +14172,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2100280107, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: m_fontSize
-      value: 30
+      value: 63
       objectReference: {fileID: 0}
     - target: {fileID: 2100280107, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: m_fontSizeMax
@@ -25067,5 +25043,4 @@ SceneRoots:
   - {fileID: 1845204427}
   - {fileID: 5022058026285324284}
   - {fileID: 574441279}
-  - {fileID: 8020000000002}
   - {fileID: 1675542305}
