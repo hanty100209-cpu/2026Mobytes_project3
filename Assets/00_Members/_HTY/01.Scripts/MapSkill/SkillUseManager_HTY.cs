@@ -33,7 +33,7 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
     public void OnSelectMode(MapSkillSO_HTY skillSo)
     {
         Debug.Log(skillSo._useType);
-        _selectedMode.OnSelectMode(skillSo._useType);
+        _selectedMode.OnSelectMode(skillSo);
 
     }
 }
