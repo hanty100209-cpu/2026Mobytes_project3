@@ -13,9 +13,6 @@ public class MapSkillSO_HTY : ScriptableObject
     public string _skillName;
     [TextArea] public string _skillDes;
     public Sprite _icon;
-    public float _coolTime;
-    public Vector2 _rangeSize;
-    public float _effectDur;
     public SkillCanUse _canState;
     public MapSkillAbs_HTY _mySkill;
 }

@@ -45,7 +45,7 @@ public class TileHighlights_HTY : MonoBehaviour
         return _selectCellList.Count == _towerSize.x * _towerSize.y;
     }//가능 불가능을 타일로 보여주기
 
-    public bool ShowSkillHighlight(Vector2Int _towerPos, MapSkillSO_HTY _skillSO)
+    /*public bool ShowSkillHighlight(Vector2Int _towerPos, MapSkillSO_HTY _skillSO)
     {
         TilesReset();
 
@@ -79,7 +79,7 @@ public class TileHighlights_HTY : MonoBehaviour
         }
 
         return _selectCellList.Count == _skillSO._rangeSize.x * _skillSO._rangeSize.y;
-    }
+    }*/
 
     public void TilesReset()
     {
