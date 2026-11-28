@@ -1,3 +1,4 @@
+using System;
 using _00_Members._KTH._02_Scripts.Data;
 using UnityEngine;
 using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
@@ -9,6 +10,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private UnitDataListSO unitList;
         [SerializeField] private Transform characterTemplate;
         [SerializeField] private CharacterInfoUI characterInfo;
+        [SerializeField] private CharactorCollector _charactorCollector;
 
         private const int InitialEnhancementStage = 0;
 
@@ -28,8 +30,10 @@ namespace _00_Members._KTH._02_Scripts.UI
                     continue;
 
                 Transform instance = Instantiate(characterTemplate, transform);
-                instance.GetComponent<CharacterCardUI>()
-                    .SetUp(unit, InitialEnhancementStage, ShowInfo);
+                var card = instance.GetComponent<CharacterCardUI>();
+                card.SetUp(unit, InitialEnhancementStage, ShowInfo);
+                
+                _charactorCollector.allCharactors.Add(card);
             }
         }
 
