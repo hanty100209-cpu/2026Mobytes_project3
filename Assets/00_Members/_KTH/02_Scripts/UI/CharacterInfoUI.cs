@@ -6,6 +6,11 @@ using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
 
 namespace _00_Members._KTH._02_Scripts.UI
 {
+    // AI 사용 부분
+    // 사용한 이유
+    // 1. 계속되는 반복 작업을 진행 중이었기에 AI한테 제가 했던 방식을 그대로 알려줘 그 방식대로 작업해달라고 함
+    // 2. 정확성 (덕분에 디버깅 시간과 작업 시간이 크게 줄어든다.)
+    // 3. AI를 사용하더라도 충분히 내용을 이해할 수 있는 범위이기 때문이다.
     public sealed class CharacterInfoUI : MonoBehaviour
     {
         [SerializeField] private Button closeButton;
@@ -64,23 +69,41 @@ namespace _00_Members._KTH._02_Scripts.UI
             attackSpeedText.SetText(stats.HasValue && stats.Value.cooldown > 0f
                 ? $"{1f / stats.Value.cooldown:0.##}"
                 : "—");
-            BindSkill(unit.Combat?.Skill);
+            BindSkill(unit.Combat);
+            if (TryGetComponent(out CharacterDetailExtras extras))
+                extras.Bind(stats, unit.Enhancement, enhancementStage, unit.Combat);
 
-            gameObject.SetActive(true);
+            Panels panels = GetComponentInParent<Panels>(true);
+            if (panels != null)
+                panels.Open((int)PopupType.CharacterInfo);
+            else
+                gameObject.SetActive(true);
         }
 
         public void CloseInfo()
         {
             selectedUnit = null;
-            gameObject.SetActive(false);
+            Panels panels = GetComponentInParent<Panels>(true);
+            if (panels != null)
+                panels.Close(gameObject);
+            else
+                gameObject.SetActive(false);
         }
 
-        private void BindSkill(SkillDataSO skill)
+        private void OnDisable()
         {
-            skillNameText.SetText(skill == null ? "등록된 스킬 없음"
-                : string.IsNullOrWhiteSpace(skill.DisplayName) ? skill.name : skill.DisplayName);
-            skillDescriptionText.SetText(skill == null ? string.Empty : skill.Description);
-            skillIcon.sprite = skill == null ? null : skill.Icon;
+            selectedUnit = null;
+        }
+
+        private void BindSkill(UnitCombatData combat)
+        {
+            skillNameText.SetText(combat?.SkillName ?? "등록된 스킬 없음");
+            if (skillDescriptionText != null)
+            {
+                skillDescriptionText.SetText(combat?.SkillDescription ?? string.Empty);
+                skillDescriptionText.gameObject.SetActive(!TryGetComponent<CharacterDetailExtras>(out _));
+            }
+            skillIcon.sprite = combat?.Skill?.Icon;
             skillIcon.enabled = skillIcon.sprite != null;
         }
 

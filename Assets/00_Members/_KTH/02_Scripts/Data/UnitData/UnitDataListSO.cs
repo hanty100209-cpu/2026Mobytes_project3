@@ -12,48 +12,16 @@ namespace _00_Members._KTH._02_Scripts.Data
 
         public Sprite[] frameImages;
         
-        [SerializeField] private List<UnitDataSO> R;
-        [SerializeField] private List<UnitDataSO> SR;
-        [SerializeField] private List<UnitDataSO> SSR;
-
         public UnitDataSO RandomUnit()
         {
-            UnitDataSO data;
-            int num = Random.Range(0, 100);
-            
-            if (num >= 30)
-            {
-                data = R[Random.Range(0, R.Count)];
-            }
-            else if(num >= 8)
-            {
-                data = SR[Random.Range(0, SR.Count)];
-            }
-            else
-            {
-                data = SSR[Random.Range(0, SSR.Count)];
-            }
+            int roll = Random.Range(0, 100);
+            UnitRank rank = roll < 7 ? UnitRank.SSR : roll < 30 ? UnitRank.SR : UnitRank.R;
+            var candidates = unitList.FindAll(unit => unit != null && unit.CanAppearInGacha && unit.Rank == rank);
 
-            return data;
-        }
-        
-        private void OnValidate()
-        {
-            foreach (var unit in unitList)
-            {
-                if (unit.Rank == UnitRank.R)
-                {
-                    R.Add(unit);
-                }
-                if (unit.Rank == UnitRank.SR)
-                {
-                    SR.Add(unit);
-                }
-                if (unit.Rank == UnitRank.SSR)
-                {
-                    SSR.Add(unit);
-                }
-            }
+            if (candidates.Count == 0)
+                throw new InvalidOperationException($"No gacha units configured for rank {rank}.");
+
+            return candidates[Random.Range(0, candidates.Count)];
         }
 
         public Sprite UnitFrame(UnitDataSO data)

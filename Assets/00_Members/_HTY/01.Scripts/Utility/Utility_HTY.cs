@@ -1,3 +1,4 @@
+using _00_Members._KTH._02_Scripts.Data;
 using CSILib.SoundManager.RunTime;
 using NavMeshPlus.Components;
 using UnityEngine;
@@ -7,6 +8,7 @@ using UnityEngine.UIElements;
 public class Utility_HTY : MonoSingleton<Utility_HTY>
 {
     private Camera _mainCam;
+    public UnitDataListSO unitList;
     public Vector2 _pointerPos { get; private set; }
     public Transform _ghost;
     private Pointer pointer;

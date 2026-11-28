@@ -16,13 +16,6 @@ namespace _KTH._02_Scripts.Quests
         [SerializeField] private Image cardBackground;
         [SerializeField] private Image claimBackground;
 
-        private static readonly Color32 InProgressBackground = new Color32(246, 221, 190, 255);
-        private static readonly Color32 ClaimableBackground = new Color32(255, 211, 75, 255);
-        private static readonly Color32 ClaimedBackground = new Color32(232, 225, 214, 255);
-        private static readonly Color32 InProgressFill = new Color32(117, 179, 72, 255);
-        private static readonly Color32 ClaimedFill = new Color32(148, 168, 117, 255);
-        private static readonly Color32 DarkText = new Color32(69, 41, 30, 255);
-
         private Quest target;
         private Quest nextAchievement;
         private string claimedLabel;
@@ -47,7 +40,7 @@ namespace _KTH._02_Scripts.Quests
             resourceIconImage.sprite = reward.Icon;
             
             var task = achievement.CurrentTaskGroup.Tasks[0];
-            questNameText.text = task.Description;
+            questNameText.text = task.DisplayName;
             target = achievement;
             RefreshStatus();
         }
@@ -64,19 +57,14 @@ namespace _KTH._02_Scripts.Quests
             bool canClaim = !claimed && (target.CanAdvanceTaskGroup || target.IsComplatable);
             claimBtn.gameObject.SetActive(canClaim);
             claimBackground.enabled = canClaim;
-            progressText.color = canClaim ? Color.white : (Color)DarkText;
 
             if (claimed)
             {
-                cardBackground.color = ClaimedBackground;
-                processBar.color = ClaimedFill;
                 processBar.fillAmount = 1f;
                 progressText.text = claimedLabel;
+                claimBackground.enabled = true;
                 return;
             }
-
-            cardBackground.color = canClaim ? ClaimableBackground : InProgressBackground;
-            processBar.color = InProgressFill;
 
             var task = target.CurrentTaskGroup.Tasks[0];
             processBar.fillAmount = task.NeedSuccessToComplete > 0
@@ -90,7 +78,7 @@ namespace _KTH._02_Scripts.Quests
 
         private void OnClaimClicked()
         {
-            if (target == null)
+            if (target == null || (!target.CanAdvanceTaskGroup && !target.IsComplatable))
                 return;
 
             if (target.CanAdvanceTaskGroup)

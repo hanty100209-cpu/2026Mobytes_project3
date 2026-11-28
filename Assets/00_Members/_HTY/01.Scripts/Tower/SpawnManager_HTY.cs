@@ -27,6 +27,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
             GameObject drager = Instantiate(_unitPrefab, _dragerParent);
             TowerSpawn_HTY dragCompo = drager.GetComponent<TowerSpawn_HTY>();
             dragCompo._currentTower = tower;
+            dragCompo.Init();
             _towerDrager.Add(dragCompo);
         }
 

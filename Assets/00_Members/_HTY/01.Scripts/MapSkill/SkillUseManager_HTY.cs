@@ -61,7 +61,7 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
 
     public void MoveRange(Vector2Int skillPos)
     {
-        _canSpawn = _highlight.ShowSkillHighlight(skillPos, _currentTower);
+        //_canSpawn = _highlight.ShowSkillHighlight(skillPos, _currentTower);
     }
 
     public void SelectExit(MapSkillSO_HTY skill)
