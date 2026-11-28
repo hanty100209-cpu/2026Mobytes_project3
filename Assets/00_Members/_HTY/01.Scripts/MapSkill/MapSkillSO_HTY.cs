@@ -24,4 +24,7 @@ public class MapSkillSO_HTY : ScriptableObject
     public SkillCanUse _canState;
     public SkillUseType _useType;
     public MapSkillAbs_HTY _mySkill;
+    [Header("설치 스킬")]
+    public Vector2Int _spawnSize;
+    public GameObject _spawnPrefab;
 }
