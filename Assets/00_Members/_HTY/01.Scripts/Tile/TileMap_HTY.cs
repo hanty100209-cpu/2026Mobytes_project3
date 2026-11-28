@@ -35,18 +35,14 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     private Tilemap _tilemap;
     private Grid _grid;
     private CellData[,] _boardData;
-    
-
-    private void Awake()
-    {
-        _grid = GetComponent<Grid>();
-        _tilemap = GetComponentInChildren<Tilemap>();
-        _boardData = new CellData[_width, _height];
-    }
 
 
     public void Init(StageData data)
     {
+        _grid = GetComponent<Grid>();
+        _tilemap = GetComponentInChildren<Tilemap>();
+        _boardData = new CellData[_width, _height];
+
         _offsetX = _width / 2;
         _offsetY = _height / 2;
 

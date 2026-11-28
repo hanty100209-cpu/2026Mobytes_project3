@@ -93,7 +93,7 @@ public class SkillSelectMode_HTY : MonoBehaviour
 
             if (_currentSkill._spawnPrefab != null)
             {
-                Instantiate(_currentSkill._spawnPrefab, spawnWorldPos, Quaternion.identity);
+                Instantiate(_currentSkill._spawnPrefab, new Vector2(spawnWorldPos.x +0.5f, spawnWorldPos.y + 0.5f), Quaternion.identity);
             }
         }
 

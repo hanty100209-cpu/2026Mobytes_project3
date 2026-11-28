@@ -27,7 +27,6 @@ public class Utility_HTY : MonoSingleton<Utility_HTY>
 
     public void BakeNav()
     {
-        Debug.Log("bake");
         _surface.RemoveData();
         _surface.BuildNavMesh();
     }
