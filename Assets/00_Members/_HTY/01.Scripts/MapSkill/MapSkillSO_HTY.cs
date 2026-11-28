@@ -7,6 +7,14 @@ public enum SkillCanUse
     Unit//유닛에만
 }
 
+public enum SkillUseType 
+{ 
+    Unit,
+    Spawn,
+    CheckUse
+}
+
+
 [CreateAssetMenu(fileName = "MapSkillSO_HTY", menuName = "SO_HTY/MapSkillSO_HTY")]
 public class MapSkillSO_HTY : ScriptableObject
 {
@@ -14,5 +22,6 @@ public class MapSkillSO_HTY : ScriptableObject
     [TextArea] public string _skillDes;
     public Sprite _icon;
     public SkillCanUse _canState;
+    public SkillUseType _useType;
     public MapSkillAbs_HTY _mySkill;
 }

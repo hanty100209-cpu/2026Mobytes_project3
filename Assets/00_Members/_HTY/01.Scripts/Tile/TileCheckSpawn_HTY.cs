@@ -52,14 +52,17 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             return;
         }
 
-        Vector2 pointerPos = Utility_HTY.Instance._pointerPos;
-        var towerObj = Instantiate(tower._towerPrefab, new Vector3Int((int)pointerPos.x, (int)pointerPos.y), Quaternion.identity);
+        if (_highlighter._selectCellList.Count == 0) return;
+        Vector2Int targetCell = _highlighter._selectCellList[0];
+        Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
+
+        var towerObj = Instantiate(tower._towerPrefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y + 0.5f) , Quaternion.identity);
+
         if (towerObj.TryGetComponent(out Unit unit) && !unit.Initialize(tower.data))
         {
             Destroy(towerObj);
             return;
         }
-
         foreach (var cell in _highlighter._selectCellList)
             _tileMap.GetCellData(cell).currentState = state;
 
