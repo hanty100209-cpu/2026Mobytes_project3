@@ -6,6 +6,6 @@ public abstract class MapSkill_HTY : MonoBehaviour
 
     public void CanUse()
     {
-        //_skillSO.
+
     }
 }
