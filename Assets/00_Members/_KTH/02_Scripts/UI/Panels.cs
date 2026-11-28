@@ -9,11 +9,14 @@ namespace _00_Members._KTH._02_Scripts.UI
         Quest = 0,
         CharacterInfo = 1,
         Shop = 2,
-        Profile = 3
+        Profile = 3,
+        Pause = 4
     }
 
     public class Panels : MonoBehaviour
     {
+        public event System.Action<GameObject> PopupChanged;
+
         [SerializeField] private GameObject[] popups;
         [SerializeField] private Button questCloseButton;
 
@@ -55,12 +58,14 @@ namespace _00_Members._KTH._02_Scripts.UI
             currentPopup.SetActive(true);
             gameObject.SetActive(true);
             entrance = StartCoroutine(PlayEntrance(popupRect, slideDistance));
+            PopupChanged?.Invoke(currentPopup);
         }
 
         public void Close()
         {
             HideCurrentPopup();
             gameObject.SetActive(false);
+            PopupChanged?.Invoke(null);
         }
 
         public void Close(GameObject popup)

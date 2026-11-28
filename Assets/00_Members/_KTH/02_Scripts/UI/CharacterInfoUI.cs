@@ -6,6 +6,11 @@ using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
 
 namespace _00_Members._KTH._02_Scripts.UI
 {
+    // AI 사용 부분
+    // 사용한 이유
+    // 1. 계속되는 반복 작업을 진행 중이었기에 AI한테 제가 했던 방식을 그대로 알려줘 그 방식대로 작업해달라고 함
+    // 2. 정확성 (덕분에 디버깅 시간과 작업 시간이 크게 줄어든다.)
+    // 3. AI를 사용하더라도 충분히 내용을 이해할 수 있는 범위이기 때문이다.
     public sealed class CharacterInfoUI : MonoBehaviour
     {
         [SerializeField] private Button closeButton;
