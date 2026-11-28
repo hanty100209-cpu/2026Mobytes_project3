@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using TMPro;
 
 public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IPointerUpHandler
 {
@@ -14,19 +15,27 @@ public class TowerSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IP
     public Action<TowerSO_HTY> OffSelect;
 
     public TowerSO_HTY _currentTower;
-
-    private void Start()
-    {
-        Init();
-    }
+    
+    [SerializeField] private Image cardIcon;
+    [SerializeField] private TMP_Text cardName;
+    [SerializeField] private TMP_Text rankText;
+    [SerializeField] private Image rankBadge;
+    [SerializeField] private Image cardFrame;
 
     public void Init()
     {
-        Image image = transform.GetChild(0).GetComponent<Image>();
-        Sprite icon = _currentTower.data != null ? _currentTower.data.Visual?.Icon : null;
-        image.sprite = icon != null ? icon : _currentTower._towerSprite;
-        if (icon != null)
-            image.preserveAspect = true;
+        if (_currentTower == null) return;
+
+        var unit = _currentTower.data;
+        cardIcon.sprite = unit.Visual?.Icon;
+
+        cardName.text = unit.Name;
+        rankText.text = unit.Rank.ToString();
+
+        var sprite = Utility_HTY.Instance.unitList.UnitFrame(unit);
+        rankBadge.sprite = sprite;
+        cardFrame.sprite = sprite;
+        rankBadge.gameObject.SetActive(unit != null);
     }
 
     public void OnPointerDown(PointerEventData eventData)

@@ -12,6 +12,10 @@ namespace _00_Members._KTH._02_Scripts.Data
         [field: SerializeField] public UnitRank Rank { get; private set; }
         [field: SerializeField] public Role Role { get; private set; }
         [field: SerializeField] public UnitObtainType ObtainType { get; private set; }
+        [field: SerializeField] public bool AlsoAvailableInGacha { get; private set; }
+
+        public bool CanAppearInGacha => AlsoAvailableInGacha ||
+            ObtainType is UnitObtainType.Gacha or UnitObtainType.Unspecified;
         
         [field: SerializeField] public string Cost { get; private set; }
         [field: SerializeField] public int CurrentLevel { get; private set; }

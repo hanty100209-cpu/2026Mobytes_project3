@@ -64,9 +64,9 @@ namespace _00_Members._KTH._02_Scripts.UI
             attackSpeedText.SetText(stats.HasValue && stats.Value.cooldown > 0f
                 ? $"{1f / stats.Value.cooldown:0.##}"
                 : "—");
-            BindSkill(unit.Combat?.Skill);
+            BindSkill(unit.Combat);
             if (TryGetComponent(out CharacterDetailExtras extras))
-                extras.Bind(stats, unit.Combat?.Skill, unit.Enhancement, enhancementStage);
+                extras.Bind(stats, unit.Enhancement, enhancementStage, unit.Combat);
 
             Panels panels = GetComponentInParent<Panels>(true);
             if (panels != null)
@@ -90,16 +90,15 @@ namespace _00_Members._KTH._02_Scripts.UI
             selectedUnit = null;
         }
 
-        private void BindSkill(SkillDataSO skill)
+        private void BindSkill(UnitCombatData combat)
         {
-            skillNameText.SetText(skill == null ? "등록된 스킬 없음"
-                : string.IsNullOrWhiteSpace(skill.DisplayName) ? skill.name : skill.DisplayName);
+            skillNameText.SetText(combat?.SkillName ?? "등록된 스킬 없음");
             if (skillDescriptionText != null)
             {
-                skillDescriptionText.SetText(skill == null ? string.Empty : skill.Description);
+                skillDescriptionText.SetText(combat?.SkillDescription ?? string.Empty);
                 skillDescriptionText.gameObject.SetActive(!TryGetComponent<CharacterDetailExtras>(out _));
             }
-            skillIcon.sprite = skill == null ? null : skill.Icon;
+            skillIcon.sprite = combat?.Skill?.Icon;
             skillIcon.enabled = skillIcon.sprite != null;
         }
 

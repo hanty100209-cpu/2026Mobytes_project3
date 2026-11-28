@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 using UnityEngine.UI;
 
@@ -8,7 +8,8 @@ namespace _00_Members._KTH._02_Scripts.UI
     {
         Quest = 0,
         CharacterInfo = 1,
-        Shop = 2
+        Shop = 2,
+        Profile = 3
     }
 
     public class Panels : MonoBehaviour
@@ -22,7 +23,8 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void Awake()
         {
-            questCloseButton.onClick.AddListener(Close);
+            if (questCloseButton != null)
+                questCloseButton.onClick.AddListener(Close);
         }
 
         private void OnDestroy()

@@ -7,6 +7,16 @@ namespace _00_Members._KTH._02_Scripts.Data
     public sealed class UnitCombatData
     {
         [SerializeField] private UnitLevelStats[] statsByLevel;
+        [SerializeField] private string skillName;
+        [SerializeField, TextArea] private string skillDescription;
+
+        public string SkillName => !string.IsNullOrWhiteSpace(skillName)
+            ? skillName
+            : Skill == null ? null
+            : string.IsNullOrWhiteSpace(Skill.DisplayName) ? Skill.name : Skill.DisplayName;
+
+        public string SkillDescription => !string.IsNullOrWhiteSpace(skillDescription)
+            ? skillDescription : Skill?.Description;
 
         [field: SerializeField] public SkillDataSO Skill { get; private set; }
 

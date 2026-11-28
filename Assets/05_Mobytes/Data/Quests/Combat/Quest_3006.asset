@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34c0cb1f4715414980810f475af64822, type: 3}
+  m_Name: Quest_3006
+  m_EditorClassIdentifier: Assembly-CSharp::Achievement
+  category: {fileID: 11400000, guid: 8e93edf7ab564ce5b9acba27fbd6227d, type: 2}
+  icon: {fileID: 21300000, guid: 3fb23bf6552b44aafb168ed0584e1641, type: 3}
+  codeName: 3006
+  displayName: "\uccab \uac15\ud654"
+  description: "\uce90\ub9ad\ud130 1\uba85\uc744 1\uac15 \uc774\uc0c1\uc73c\ub85c \ub9cc\ub4dc\uc138\uc694."
+  taskGroups:
+  - tasks:
+    - {fileID: 11400000, guid: 4a9f3bdc275941c29b2b474a1d424864, type: 2}
+  - tasks:
+    - {fileID: 11400000, guid: 8233d10fd9434190b8af60e13261bfc6, type: 2}
+  - tasks:
+    - {fileID: 11400000, guid: c33b6ddee8b446d8acab2da6ce76642a, type: 2}
+  rewards:
+  - {fileID: 11400000, guid: d52f020f433e42d99d089ae0b004440b, type: 2}
+  - {fileID: 11400000, guid: 0daa071734b64169bfcd13704bd51a3d, type: 2}
+  - {fileID: 11400000, guid: f4c4fecc756a475abb4522529db7a00d, type: 2}
+  useAutoComplete: 0
+  advanceGroupOnClick: 1
+  useCumulativeGroupProgress: 1
+  isCancelable: 0
+  isSavable: 1
+  acceptionConditions: []
+  cancelConditions: []
