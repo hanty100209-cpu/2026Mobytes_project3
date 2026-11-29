@@ -1616,6 +1616,7 @@ GameObject:
   - component: {fileID: 582003377}
   - component: {fileID: 582003380}
   - component: {fileID: 582003381}
+  - component: {fileID: 582003382}
   m_Layer: 15
   m_Name: Tower
   m_TagString: Untagged
@@ -1770,6 +1771,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_JHY.Scripts.Tower
   maxHealth: 150
+--- !u!114 &582003382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 582003375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a63494027589964a8278046e2a82f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Vol_Skill2_HTY
+  _fireballSpanwTiem: 5
+  _damage: 10
+  _fireCount: 2
+  _fireballPrefab: {fileID: 3857910271234173440, guid: 5a82b1aeae83ca54d814eebbd3f4151e, type: 3}
+  _coreSrCompo: {fileID: 0}
+  _fireIcon: {fileID: 0}
 --- !u!1 &608508293
 GameObject:
   m_ObjectHideFlags: 0
@@ -3888,7 +3907,6 @@ MonoBehaviour:
   _width: 16
   _height: 32
   <_wantTileMap>k__BackingField: {fileID: 0}
-  _useTiles: []
   surface: {fileID: 2093492070}
 --- !u!156049354 &1387218337
 Grid:
@@ -3944,6 +3962,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9072f194d2e12243adf9ec97c14a292, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TileCheckSpawn_HTY
+  _unitPrefab: {fileID: 0}
 --- !u!1 &1390118367
 GameObject:
   m_ObjectHideFlags: 0
@@ -6097,7 +6116,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillUseManager_HTY
   _skillList:
   - {fileID: 11400000, guid: 6ebeb110ec0e2354199f290ab962032c, type: 2}
-  - {fileID: 11400000, guid: 59f69759e9299b147b4f85d2b026bede, type: 2}
+  - {fileID: 11400000, guid: d0209de86be4f884ebfde9bcb19026a2, type: 2}
   _uiPrefab: {fileID: 532389369261976744, guid: 7ac60b0323bd9e547a78d5905ce356db, type: 3}
   _uiParent: {fileID: 1240598559}
 --- !u!114 &3730957650579864977
@@ -6216,8 +6235,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2627558871452378835}
   - component: {fileID: 3524727341579430051}
-  - component: {fileID: 7785688169686252132}
   - component: {fileID: 7785688169686252133}
+  - component: {fileID: 7785688169686252134}
   m_Layer: 0
   m_Name: SkillManager
   m_TagString: Untagged
@@ -7484,19 +7503,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &7785688169686252132
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4818233425172386585}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f71f4eb4fdcbca846b501bffcb668456, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SkillUtilityManager_HTY
-  _iceTower: {fileID: 3933898727344362543, guid: 7e3469ea2a525b643bcead8331490fa8, type: 3}
 --- !u!114 &7785688169686252133
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7516,8 +7522,22 @@ MonoBehaviour:
   - {fileID: 6043212501493721010}
   _filter: {fileID: 1173939764}
   _highlighter: {fileID: 1387218339}
-  _towerGhost: {fileID: 0}
+  _towerGhost: {fileID: 1337846670}
   _tileMap: {fileID: 1387218336}
+--- !u!114 &7785688169686252134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4818233425172386585}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc60e9cf8e60a974dabeac8b65f45e9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Vol_Skill1_HTY
+  _damageTime: 10
+  _damageAmount: 20
 --- !u!50 &7820577620052049342
 Rigidbody2D:
   serializedVersion: 5
