@@ -30,7 +30,7 @@ namespace _KTH._02_Scripts.Shop
 
         private void MakeItem(ShopItemData data)
         {
-            if (data == null) return;
+            if (data == null || _shopItemDict.ContainsKey(data)) return;
             var slot = Instantiate(shopItemTemplate, contentTrm);
             slot?.SetUp(data, OnItemSlotClicked);
             slot?.RefreshStock(shopItemList.GetCount(data));
