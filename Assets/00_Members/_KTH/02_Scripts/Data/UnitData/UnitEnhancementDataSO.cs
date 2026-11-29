@@ -11,6 +11,7 @@ namespace _00_Members._KTH._02_Scripts.Data
         public struct Stage
         {
             [Min(1)] public int number;
+            public int requiredDuplicates;
             [TextArea] public string effectDescription;
         }
 

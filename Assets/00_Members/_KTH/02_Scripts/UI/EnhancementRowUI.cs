@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using _00_Members._KTH._02_Scripts.Data;
 using TMPro;
 using UnityEngine;
@@ -25,7 +26,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             stageText.SetText("+{0}", stage.number);
             effectText.SetText(string.IsNullOrWhiteSpace(stage.effectDescription)
                 ? "효과 미정"
-                : FormatEffectDescription(stage.effectDescription, effectText.font));
+                : FormatEffectDescription(stage.effectDescription));
 
             Color stageColor = StageColors[Mathf.Clamp(stage.number - 1, 0, StageColors.Length - 1)];
             bool isNext = stage.number == currentStage + 1;
@@ -34,13 +35,12 @@ namespace _00_Members._KTH._02_Scripts.UI
             effectText.color = isLocked ? new Color32(205, 213, 222, 255) : Color.white;
         }
 
-        internal static string FormatEffectDescription(string description, TMP_FontAsset font)
+        internal static string FormatEffectDescription(string description)
         {
-            if (description == null || !description.Contains('→') ||
-                (font != null && font.HasCharacter('→', searchFallbacks: true)))
+            if (string.IsNullOrEmpty(description))
                 return description;
 
-            return description.Replace("→", "->");
+            return Regex.Replace(description, @"[ 	]*(?:→|->)[ 	]*[0-9]+(?:\.[0-9]+)?(?:회|초|칸|%)?", "");
         }
     }
 }

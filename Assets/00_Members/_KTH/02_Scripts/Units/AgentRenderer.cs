@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace _00_Members._KTH._02_Scripts.Units
 {
@@ -9,6 +9,9 @@ namespace _00_Members._KTH._02_Scripts.Units
 
         public void Init(GameObject visualPrefab, SpriteRenderer fallbackRenderer, Sprite fallbackSprite)
         {
+            if (fallbackRenderer.TryGetComponent(out animator))
+                return;
+
             if (visualPrefab == null)
             {
                 if (fallbackSprite != null)
@@ -17,7 +20,11 @@ namespace _00_Members._KTH._02_Scripts.Units
             }
 
             var visual = Instantiate(visualPrefab, transform, false);
-            var characterRenderer = visual.GetComponent<SpriteRenderer>();
+            if (!visual.TryGetComponent(out SpriteRenderer characterRenderer))
+            {
+                Destroy(visual);
+                return;
+            }
             characterRenderer.sortingLayerID = fallbackRenderer.sortingLayerID;
             characterRenderer.sortingOrder = fallbackRenderer.sortingOrder;
             fallbackRenderer.enabled = false;
