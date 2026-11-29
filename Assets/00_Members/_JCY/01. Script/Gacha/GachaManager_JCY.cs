@@ -46,7 +46,8 @@ namespace _00_Members._JCY._01._Script.Gacha
                 data = allUnitSO.RandomUnit();
                 currentUnitSO.AddUnit(data);
                 
-                _charactorCollector.Collect(data);
+                if(_charactorCollector != null)
+                   _charactorCollector.Collect(data);
                 GachaDisplay(displayRTfs[i]);
             }
         }
@@ -62,7 +63,8 @@ namespace _00_Members._JCY._01._Script.Gacha
             
             data = allUnitSO.RandomUnit();
             currentUnitSO.AddUnit(data); 
-            _charactorCollector.Collect(data);
+            if(_charactorCollector != null)
+                _charactorCollector.Collect(data);
             GachaDisplay(displayRTf);
         }
 
