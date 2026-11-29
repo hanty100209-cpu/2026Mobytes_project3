@@ -13,16 +13,21 @@ MonoBehaviour:
   m_Name: Character_2016
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.Data.UnitDataSO
   <ID>k__BackingField: 2016
-  <CurrentLevel>k__BackingField: 0
-  <Name>k__BackingField: "\uc544\uc2a4\ud2b8\ub77c"
+  <Name>k__BackingField: "\uC544\uC2A4\uD2B8\uB77C"
   <Description>k__BackingField: 
   <Rank>k__BackingField: 2
   <Role>k__BackingField: 3
   <ObtainType>k__BackingField: 1
+  <AlsoAvailableInGacha>k__BackingField: 0
+  <IsInitialCharacter>k__BackingField: 0
+  <IsUnit>k__BackingField: 1
+  <Cost>k__BackingField: 
+  <CurrentLevel>k__BackingField: 0
   <Visual>k__BackingField:
     <Prefab>k__BackingField: {fileID: 9063089048319117423, guid: b1b363ec938cf9c4f8818b73f2f53051, type: 3}
     <VisualSprite>k__BackingField: {fileID: 1052033443, guid: 3984bbe8e4b28d64e913b96f71054374, type: 3}
     <Icon>k__BackingField: {fileID: 21300000, guid: cad14120df844661bf94fc568e75bd03, type: 3}
+    <AttackEffect>k__BackingField: {fileID: 11400000, guid: 32bb4a5d8358f0c4d8664e875553038a, type: 2}
   <Combat>k__BackingField:
     statsByLevel:
     - damage: 14
@@ -30,26 +35,36 @@ MonoBehaviour:
       range: 4
       cooldown: 1.6
       attackPattern: 8
-      skillEffectDescription: "\uc544\uad70 \ub51c\ub7ec \ucd5c\ub300 2\uba85\uc5d0\uac8c \ud3c9\ud0c0 \uacf5\uaca9\ub825 +8%(3\ucd08), \ub2e4\uc74c \uc2a4\ud0ac \ud53c\ud574 +8%, \ub0a8\uc740 \ud3c9\ud0c0 1\ud68c \uac10\uc18c"
+      skillEffectDescription: "\uC544\uAD70 \uB51C\uB7EC \uCD5C\uB300 2\uBA85\uC5D0\uAC8C
+        \uD3C9\uD0C0 \uACF5\uACA9\uB825 +8%(3\uCD08), \uB2E4\uC74C \uC2A4\uD0AC \uD53C\uD574
+        +8%, \uB0A8\uC740 \uD3C9\uD0C0 1\uD68C \uAC10\uC18C"
     - damage: 17
       skillDamage: 0
       range: 4
       cooldown: 1.6
       attackPattern: 7
-      skillEffectDescription: "\uc544\uad70 \ub51c\ub7ec \ucd5c\ub300 2\uba85\uc5d0\uac8c \ud3c9\ud0c0 \uacf5\uaca9\ub825 +10%(3\ucd08), \ub2e4\uc74c \uc2a4\ud0ac \ud53c\ud574 +10%, \ub0a8\uc740 \ud3c9\ud0c0 1\ud68c \uac10\uc18c"
+      skillEffectDescription: "\uC544\uAD70 \uB51C\uB7EC \uCD5C\uB300 2\uBA85\uC5D0\uAC8C
+        \uD3C9\uD0C0 \uACF5\uACA9\uB825 +10%(3\uCD08), \uB2E4\uC74C \uC2A4\uD0AC
+        \uD53C\uD574 +10%, \uB0A8\uC740 \uD3C9\uD0C0 1\uD68C \uAC10\uC18C"
     - damage: 20
       skillDamage: 0
       range: 4
       cooldown: 1.6
       attackPattern: 6
-      skillEffectDescription: "\uc544\uad70 \ub51c\ub7ec \ucd5c\ub300 3\uba85\uc5d0\uac8c \ud3c9\ud0c0 \uacf5\uaca9\ub825 +10%(3\ucd08), \ub2e4\uc74c \uc2a4\ud0ac \ud53c\ud574 +10%, \ub0a8\uc740 \ud3c9\ud0c0 1\ud68c \uac10\uc18c"
+      skillEffectDescription: "\uC544\uAD70 \uB51C\uB7EC \uCD5C\uB300 3\uBA85\uC5D0\uAC8C
+        \uD3C9\uD0C0 \uACF5\uACA9\uB825 +10%(3\uCD08), \uB2E4\uC74C \uC2A4\uD0AC
+        \uD53C\uD574 +10%, \uB0A8\uC740 \uD3C9\uD0C0 1\uD68C \uAC10\uC18C"
     - damage: 25
       skillDamage: 0
       range: 4
       cooldown: 1.6
       attackPattern: 5
-      skillEffectDescription: "\uc544\uad70 \ub51c\ub7ec \ucd5c\ub300 3\uba85\uc5d0\uac8c \ud3c9\ud0c0 \uacf5\uaca9\ub825 +12%(3\ucd08), \ub2e4\uc74c \uc2a4\ud0ac \ud53c\ud574 +12%, \ub0a8\uc740 \ud3c9\ud0c0 1\ud68c \uac10\uc18c"
-    <Skill>k__BackingField: {fileID: 0}
-    skillName: "\ubcc4\uc758 \uacc4\uc2dc"
-    skillDescription: "\uc8fc\ubcc0 \uc544\uad70 \ub51c\ub7ec\uc758 \ud3c9\ud0c0\uc640 \ub2e4\uc74c \uacf5\uaca9 \uc2a4\ud0ac \ud53c\ud574\ub97c \ub192\uc774\uace0 \uc2a4\ud0ac \ubc1c\ub3d9\uc744 \uc55e\ub2f9\uae34\ub2e4."
+      skillEffectDescription: "\uC544\uAD70 \uB51C\uB7EC \uCD5C\uB300 3\uBA85\uC5D0\uAC8C
+        \uD3C9\uD0C0 \uACF5\uACA9\uB825 +12%(3\uCD08), \uB2E4\uC74C \uC2A4\uD0AC
+        \uD53C\uD574 +12%, \uB0A8\uC740 \uD3C9\uD0C0 1\uD68C \uAC10\uC18C"
+    skillName: "\uBCC4\uC758 \uACC4\uC2DC"
+    skillDescription: "\uC8FC\uBCC0 \uC544\uAD70 \uB51C\uB7EC\uC758 \uD3C9\uD0C0\uC640
+      \uB2E4\uC74C \uACF5\uACA9 \uC2A4\uD0AC \uD53C\uD574\uB97C \uB192\uC774\uACE0
+      \uC2A4\uD0AC \uBC1C\uB3D9\uC744 \uC55E\uB2F9\uAE34\uB2E4."
+    <Skill>k__BackingField: {fileID: 11400000, guid: 1a426b30999108449a85f01baa25ce6d, type: 2}
   <Enhancement>k__BackingField: {fileID: 11400000, guid: 3438e67f5faa42a3b03f344e2d064c9a, type: 2}

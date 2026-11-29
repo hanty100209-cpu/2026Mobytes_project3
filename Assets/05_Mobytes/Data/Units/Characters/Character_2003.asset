@@ -13,17 +13,21 @@ MonoBehaviour:
   m_Name: Character_2003
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.Data.UnitDataSO
   <ID>k__BackingField: 2003
-  <CurrentLevel>k__BackingField: 0
-  <Name>k__BackingField: "\ud30c\uc778"
+  <Name>k__BackingField: "\uD30C\uC778"
   <Description>k__BackingField: 
   <Rank>k__BackingField: 0
   <Role>k__BackingField: 2
   <ObtainType>k__BackingField: 2
   <AlsoAvailableInGacha>k__BackingField: 1
+  <IsInitialCharacter>k__BackingField: 0
+  <IsUnit>k__BackingField: 1
+  <Cost>k__BackingField: 
+  <CurrentLevel>k__BackingField: 0
   <Visual>k__BackingField:
     <Prefab>k__BackingField: {fileID: 4954387344422047966, guid: fa27553d097071946966b628d7f36cc0, type: 3}
     <VisualSprite>k__BackingField: {fileID: 675979400, guid: 4da96dd1305327c4886e7d0d2f236cb5, type: 3}
     <Icon>k__BackingField: {fileID: 21300000, guid: d5ac34551df4463e9be83560d57e1d56, type: 3}
+    <AttackEffect>k__BackingField: {fileID: 11400000, guid: 469cf8ce77b239540806d2f7908455dc, type: 2}
   <Combat>k__BackingField:
     statsByLevel:
     - damage: 15
@@ -31,22 +35,26 @@ MonoBehaviour:
       range: 5
       cooldown: 1.5
       attackPattern: 6
+      skillEffectDescription: 
     - damage: 18
       skillDamage: 32
       range: 5
       cooldown: 1.5
       attackPattern: 5
+      skillEffectDescription: 
     - damage: 22
       skillDamage: 40
       range: 5
       cooldown: 1.5
       attackPattern: 4
+      skillEffectDescription: 
     - damage: 26
       skillDamage: 47
       range: 5
       cooldown: 1.5
       attackPattern: 3
-    <Skill>k__BackingField: {fileID: 0}
-    skillName: "\uc0bc\uc5f0\uc0ac"
-    skillDescription: "\uc801 1\uba85\uc5d0\uac8c \ud654\uc0b4 3\ubc1c\uc744 \uc3dc\ub2e4."
+      skillEffectDescription: 
+    skillName: "\uC0BC\uC5F0\uC0AC"
+    skillDescription: "\uC801 1\uBA85\uC5D0\uAC8C \uD654\uC0B4 3\uBC1C\uC744 \uC3DC\uB2E4."
+    <Skill>k__BackingField: {fileID: 11400000, guid: 9e77c273bcc24ed44a0d8ea77e2c7f38, type: 2}
   <Enhancement>k__BackingField: {fileID: 11400000, guid: c2aa1c37e2954357a6e5cfc6f784f17e, type: 2}

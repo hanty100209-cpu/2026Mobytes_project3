@@ -10,7 +10,8 @@ namespace _00_Members._KTH._02_Scripts.UI
         CharacterInfo = 1,
         Shop = 2,
         Profile = 3,
-        Pause = 4
+        Pause = 4,
+        Inform
     }
 
     public class Panels : MonoBehaviour

@@ -11,6 +11,8 @@ namespace _KTH._02_Scripts.Shop
         [SerializeField] private TextMeshProUGUI nameText;
         [SerializeField] private Image iconImage;
         [SerializeField] private TextMeshProUGUI priceText;
+        [SerializeField] private GameObject checkSell;
+        [SerializeField] private TextMeshProUGUI countText;
 
         private ShopItemData itemData;
         private Action<ShopItemData> onSelectCallback;
@@ -36,6 +38,20 @@ namespace _KTH._02_Scripts.Shop
                 clickBtn.onClick.RemoveAllListeners();
                 clickBtn.onClick.AddListener(() => onSelectCallback?.Invoke(itemData));
             }
+        }
+        
+        public void RefreshStock(int remaining)
+        {
+            countText.SetText($"x{remaining}");
+
+            if (remaining == 0)
+                Check();
+        }
+
+        public void Check()
+        {
+            clickBtn.interactable = false;
+            checkSell.SetActive(true);
         }
     }
 }

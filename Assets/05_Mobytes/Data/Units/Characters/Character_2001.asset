@@ -13,18 +13,21 @@ MonoBehaviour:
   m_Name: Character_2001
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.Data.UnitDataSO
   <ID>k__BackingField: 2001
-  <Name>k__BackingField: "\ub85c\uc6ec"
+  <Name>k__BackingField: "\uB85C\uC6EC"
   <Description>k__BackingField: 
   <Rank>k__BackingField: 0
   <Role>k__BackingField: 0
   <ObtainType>k__BackingField: 1
+  <AlsoAvailableInGacha>k__BackingField: 0
+  <IsInitialCharacter>k__BackingField: 1
+  <IsUnit>k__BackingField: 1
   <Cost>k__BackingField: 
   <CurrentLevel>k__BackingField: 0
   <Visual>k__BackingField:
     <Prefab>k__BackingField: {fileID: 3464807955920748588, guid: 3cdbf6c4993f769458884654c9df29a8, type: 3}
     <VisualSprite>k__BackingField: {fileID: -976720846, guid: 5afbf0e59b8db744284cbdbda6562d02, type: 3}
     <Icon>k__BackingField: {fileID: 21300000, guid: e4ad69ab7ea9452fb155829c96397b95, type: 3}
-    <AttackEffect>k__BackingField: {fileID: 11400000, guid: 6209fabeeb0c60e4d93699da8f8511ed, type: 2}
+    <AttackEffect>k__BackingField: {fileID: 11400000, guid: f1e5742472cb5df46a6e1a42d3f15433, type: 2}
   <Combat>k__BackingField:
     statsByLevel:
     - damage: 12
@@ -32,26 +35,30 @@ MonoBehaviour:
       range: 2
       cooldown: 1.5
       attackPattern: 5
-      skillEffectDescription: "\uac00\uc7a5 \uac00\uae4c\uc6b4 \uc801 1\uba85\uc744 0.5\uce78 \ubc00\uccd0\ub0c4"
+      skillEffectDescription: "\uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801 1\uBA85\uC744
+        0.5\uCE78 \uBC00\uCCD0\uB0C4"
     - damage: 14
       skillDamage: 0
       range: 2
       cooldown: 1.5
       attackPattern: 4
-      skillEffectDescription: "\uac00\uc7a5 \uac00\uae4c\uc6b4 \uc801 1\uba85\uc744 0.6\uce78 \ubc00\uccd0\ub0c4"
+      skillEffectDescription: "\uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801 1\uBA85\uC744
+        0.6\uCE78 \uBC00\uCCD0\uB0C4"
     - damage: 17
       skillDamage: 0
       range: 2
       cooldown: 1.5
       attackPattern: 3
-      skillEffectDescription: "\uac00\uc7a5 \uac00\uae4c\uc6b4 \uc801 1\uba85\uc744 0.7\uce78 \ubc00\uccd0\ub0c4"
+      skillEffectDescription: "\uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801 1\uBA85\uC744
+        0.7\uCE78 \uBC00\uCCD0\uB0C4"
     - damage: 21
       skillDamage: 0
       range: 2
       cooldown: 1.5
       attackPattern: 2
-      skillEffectDescription: "\uac00\uc7a5 \uac00\uae4c\uc6b4 \uc801 1\uba85\uc744 0.8\uce78 \ubc00\uccd0\ub0c4"
-    <Skill>k__BackingField: {fileID: 0}
-    skillName: "\ubc29\ud328 \ubc00\uce58\uae30"
-    skillDescription: "\uac00\uc7a5 \uac00\uae4c\uc6b4 \uc801 1\uba85\uc744 \ubc00\uccd0\ub0b8\ub2e4."
+      skillEffectDescription: "\uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801 1\uBA85\uC744
+        0.8\uCE78 \uBC00\uCCD0\uB0C4"
+    skillName: "\uBC29\uD328 \uBC00\uCE58\uAE30"
+    skillDescription: "\uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801 1\uBA85\uC744 \uBC00\uCCD0\uB0B8\uB2E4."
+    <Skill>k__BackingField: {fileID: 11400000, guid: 0a90a9bd8d4aaaf4da8e889f822e0069, type: 2}
   <Enhancement>k__BackingField: {fileID: 11400000, guid: f09035454ad64905981de1f1ee886c9e, type: 2}

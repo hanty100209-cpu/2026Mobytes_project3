@@ -35,6 +35,12 @@ namespace _00_Members._KTH._02_Scripts.UI
                 
                 _charactorCollector.allCharactors.Add(card);
             }
+            
+            unitList.unitList.ForEach(unit =>
+            {
+                if (unit.IsInitialCharacter)
+                    _charactorCollector.RegisterOwnedUnit(unit);
+            });
         }
 
         private void OnDisable()
@@ -45,7 +51,11 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void ShowInfo(UnitData unit)
         {
-            characterInfo.ShowInfo(unitList, unit, InitialEnhancementStage);
+            const int requiredCount = 1;
+            int ownedCount = _charactorCollector.GetDuplicateCount(unit.ID);
+
+            characterInfo.SetEnhancementRequirement(unit, ownedCount, requiredCount);
+            characterInfo.ShowInfo(unitList, unit, _charactorCollector.GetEnhancementStage(unit.ID));
         }
     }
 }

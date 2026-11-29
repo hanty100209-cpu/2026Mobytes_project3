@@ -111,7 +111,7 @@ namespace _00_Members._KTH._02_Scripts.UI
                 effect = $"스킬 피해 {stats.Value.skillDamage:N0}";
 
             string detail = string.IsNullOrWhiteSpace(effect) ? string.Empty : $"\n{effect}";
-            string description = EnhancementRowUI.FormatEffectDescription(stage.effectDescription, tooltipText.font);
+            string description = EnhancementRowUI.FormatEffectDescription(stage.effectDescription);
             ShowTooltip((RectTransform)rows[rowIndex].transform, $"+{stage.number}\n{description}{detail}");
         }
 

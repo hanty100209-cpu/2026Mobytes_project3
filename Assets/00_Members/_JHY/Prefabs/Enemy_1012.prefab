@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: -2730881615546971709}
   - component: {fileID: -6961536677421360732}
   - component: {fileID: 644573874270439616}
+  - component: {fileID: -6477066334473082050}
   m_Layer: 7
   m_Name: Enemy_1012
   m_TagString: Untagged
@@ -168,6 +169,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c35a6c72f4644834aae21299ebccc3cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFeedback
+--- !u!114 &-6477066334473082050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016490381578299375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06a58140095ccb947b4c8092bac4c232, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KnockbackReceiver
 --- !u!1 &7890809717570578846
 GameObject:
   m_ObjectHideFlags: 0

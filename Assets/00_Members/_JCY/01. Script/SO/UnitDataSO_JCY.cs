@@ -13,6 +13,7 @@ public enum Role
     MeleeDealer,
     RangedDealer,
     Support,
+    Wall
 }
 
 

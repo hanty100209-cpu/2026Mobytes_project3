@@ -18,8 +18,11 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private Image iconImage;
         [SerializeField] private TextMeshProUGUI enhancementStageText;
         [SerializeField] private int enhancementStageLevel;
+        [SerializeField] private GameObject upgradeAvailable;
 
         private bool isCollect;
+        private bool isInDeck;
+        private string stageLabel = "미보유";
         private Button button;
         public UnitData unit;
         private Action<UnitData> onSelected;
@@ -48,7 +51,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             ChangeImageAlpha(0.5f);
 
             enhancementStageLevel = enhancementStage;
-            enhancementStageText.SetText("미보유");
+            RefreshLabel();
         }
 
         public void Collect()
@@ -59,7 +62,37 @@ namespace _00_Members._KTH._02_Scripts.UI
             isCollect = true;
             ChangeImageAlpha(1);
             button.interactable = true;
-            enhancementStageText.SetText($"{enhancementStageLevel} 단계" );
+            stageLabel = $"{enhancementStageLevel} 단계";
+            RefreshLabel();
+        }
+
+        public void SetEnhancementState(int stage, bool canEnhance)
+        {
+            enhancementStageLevel = stage;
+            if (isCollect)
+                stageLabel = $"{stage} 단계";
+
+            if (upgradeAvailable != null)
+                upgradeAvailable.SetActive(isCollect && canEnhance);
+
+            RefreshLabel();
+        }
+
+        public void SetInDeck(bool value)
+        {
+            isInDeck = value;
+            RefreshLabel();
+        }
+
+        private void RefreshLabel()
+        {
+            if (isInDeck)
+            {
+                enhancementStageText.SetText("편성 중");
+                return;
+            }
+
+            enhancementStageText.SetText(stageLabel);
         }
 
         private Color GetRankColor(UnitRank rank)
@@ -88,7 +121,8 @@ namespace _00_Members._KTH._02_Scripts.UI
         public void Upgrade()
         {
             enhancementStageLevel++;
-            enhancementStageText.SetText($"{enhancementStageLevel}+ 단계" );
+            stageLabel = $"{enhancementStageLevel}+ 단계";
+            RefreshLabel();
         }
     }
 }
