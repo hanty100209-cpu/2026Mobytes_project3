@@ -1,0 +1,203 @@
+{
+  "Stage04_Volcano_Detailed.unity": {
+    "uniqueDocumentIDs": true,
+    "unresolvedLocalRefs": [],
+    "gameObjects": [
+      "Main Camera",
+      "Stage04",
+      "Background",
+      "tree",
+      "Core"
+    ],
+    "tilemaps": [
+      {
+        "id": "9900012",
+        "tiles": 375,
+        "uniqueCells": 375,
+        "allTileSpriteMatrixColorResolved": true
+      },
+      {
+        "id": "9900022",
+        "tiles": 82,
+        "uniqueCells": 82,
+        "allTileSpriteMatrixColorResolved": true
+      },
+      {
+        "id": "9900032",
+        "tiles": 1,
+        "uniqueCells": 1,
+        "allTileSpriteMatrixColorResolved": true
+      }
+    ]
+  },
+  "Stage04_Volcano_Detailed.prefab": {
+    "uniqueDocumentIDs": true,
+    "unresolvedLocalRefs": [],
+    "gameObjects": [
+      "Stage04",
+      "Background",
+      "tree",
+      "Core"
+    ],
+    "tilemaps": [
+      {
+        "id": "9900012",
+        "tiles": 375,
+        "uniqueCells": 375,
+        "allTileSpriteMatrixColorResolved": true
+      },
+      {
+        "id": "9900022",
+        "tiles": 82,
+        "uniqueCells": 82,
+        "allTileSpriteMatrixColorResolved": true
+      },
+      {
+        "id": "9900032",
+        "tiles": 1,
+        "uniqueCells": 1,
+        "allTileSpriteMatrixColorResolved": true
+      }
+    ]
+  },
+  "04 Volcano Expansion All.prefab": {
+    "uniqueDocumentIDs": true,
+    "unresolvedLocalRefs": [],
+    "gameObjects": [
+      "04 Volcano Expansion All",
+      "All"
+    ],
+    "tilemaps": [
+      {
+        "id": "40002",
+        "tiles": 136,
+        "uniqueCells": 136,
+        "allTileSpriteMatrixColorResolved": true
+      }
+    ]
+  },
+  "04 Volcano Landforms 64.prefab": {
+    "uniqueDocumentIDs": true,
+    "unresolvedLocalRefs": [],
+    "gameObjects": [
+      "04 Volcano Landforms 64",
+      "Floors"
+    ],
+    "tilemaps": [
+      {
+        "id": "40002",
+        "tiles": 44,
+        "uniqueCells": 44,
+        "allTileSpriteMatrixColorResolved": true
+      }
+    ]
+  },
+  "04 Fresh Lava 64.prefab": {
+    "uniqueDocumentIDs": true,
+    "unresolvedLocalRefs": [],
+    "gameObjects": [
+      "04 Fresh Lava 64",
+      "Rift"
+    ],
+    "tilemaps": [
+      {
+        "id": "40002",
+        "tiles": 96,
+        "uniqueCells": 96,
+        "allTileSpriteMatrixColorResolved": true
+      }
+    ]
+  },
+  "coreAndUIUnchanged": {
+    "core": true,
+    "ui": true
+  },
+  "originalSceneObservations": [
+    {
+      "path": "C:/Users/USER/2026Mobytes_project3/Assets/00_Members/_LYW/Stage01_Forest.unity",
+      "exists": true,
+      "sameAsInitialSnapshot": true,
+      "writtenByThisMapOperation": false
+    },
+    {
+      "path": "C:/Users/USER/2026Mobytes_project3/Assets/00_Members/_LYW/Stage02_Snowfield.unity",
+      "exists": true,
+      "sameAsInitialSnapshot": false,
+      "writtenByThisMapOperation": false
+    },
+    {
+      "path": "C:/Users/USER/2026Mobytes_project3/Assets/00_Members/_LYW/Stage03_Ruins.unity",
+      "exists": true,
+      "sameAsInitialSnapshot": false,
+      "writtenByThisMapOperation": false
+    },
+    {
+      "path": "C:/Users/USER/2026Mobytes_project3/Assets/00_Members/_LYW/Stage04_VolcanicIsland.unity",
+      "exists": false,
+      "sameAsInitialSnapshot": null,
+      "writtenByThisMapOperation": false
+    }
+  ],
+  "authoredColliders": {
+    "count": 13,
+    "matchDesign": true
+  },
+  "validStrategiesCheckedAgainstAuthoredColliders": 144,
+  "minStaticClearanceWorld": 0.36055512754639907,
+  "staticClearancePassed": true,
+  "validation": {
+    "radiusCells": 0.85,
+    "radiusWorld": 0.34,
+    "stepCells": 0.25,
+    "combinations": 256,
+    "connectedCombinations": 144,
+    "sealedCombinations": 112,
+    "fourDirectionalChoicesValid": true,
+    "fourDefensePlatformsPlusEachChoiceValid": true,
+    "UnityPlay": false,
+    "NavMeshBake": false,
+    "runtimePlacementEnforced": false
+  },
+  "landformImages": [
+    {
+      "name": "North",
+      "grid": [
+        2,
+        5
+      ],
+      "sourceSize": [
+        793,
+        1983
+      ],
+      "atlasSize": [
+        128,
+        320
+      ],
+      "pixelExactReconstruction": true
+    },
+    {
+      "name": "Lower",
+      "grid": [
+        4,
+        3
+      ],
+      "sourceSize": [
+        1448,
+        1086
+      ],
+      "atlasSize": [
+        256,
+        192
+      ],
+      "pixelExactReconstruction": true
+    }
+  ],
+  "newTiles": 22,
+  "totalTiles": 136,
+  "newScriptFiles": 0,
+  "newLandformTiles64AndPPU160": {
+    "count": 22,
+    "issues": []
+  },
+  "sceneMatchesWrittenVersion": true
+}
