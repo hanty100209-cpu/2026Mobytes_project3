@@ -9,6 +9,8 @@ namespace _KTH._02_Scripts.Loading
     [CreateAssetMenu(fileName = "StageData", menuName = "SO/Stage/Data")]
     public class StageData : ScriptableObject
     {
+        public string stageName;
+        public Sprite previewSprite;
         public Tilemap stage;
         public List<WaveData> waveList = new();
         public UnitDataListSO unitDataList;

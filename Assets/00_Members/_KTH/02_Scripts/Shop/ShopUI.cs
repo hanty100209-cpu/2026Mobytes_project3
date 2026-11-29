@@ -13,6 +13,7 @@ namespace _KTH._02_Scripts.Shop
         [SerializeField] private Transform contentTrm;
         [SerializeField] private ShopItem shopItemTemplate;
         [SerializeField] private InformUI informUI;
+        [SerializeField] private CharactorCollector characterCollector;
 
         private readonly Dictionary<ShopItemData, ShopItem> _shopItemDict = new();
 
@@ -40,14 +41,18 @@ namespace _KTH._02_Scripts.Shop
 
         public bool TryBuy(ShopItemData data)
         {
-            if (!shopItemList.CanBuy(data))
+            if (data == null || !_shopItemDict.TryGetValue(data, out var card) ||
+                !shopItemList.CanBuy(data) || (data.character != null && characterCollector == null))
                 return false;
 
             if (!ResourceManager.Instance.TrySpendResource(data.type, data.buyPrice))
                 return false;
 
             int remaining = shopItemList.SubtractCount(data);
-            _shopItemDict[data].RefreshStock(remaining);
+            if (data.character != null)
+                characterCollector.Collect(data.character);
+
+            card.RefreshStock(remaining);
             return true;
         }
         private void OnItemSlotClicked(ShopItemData selectedData)
