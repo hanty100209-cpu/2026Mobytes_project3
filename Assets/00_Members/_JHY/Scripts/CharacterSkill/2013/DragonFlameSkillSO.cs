@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "DragonFlameSkill", menuName = "SO/Skill/2013 DragonFlame")]
@@ -16,11 +18,13 @@ namespace _00_Members._KTH._02_Scripts.Data
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
             int burnDamage = GetSkillDamage(caster, tickDamageScale);
+            List<JHY_HealthModule> enemies = FindEnemies(caster, target.transform.position, radius, maxTargets, target);
 
-            var enemies = FindEnemies(caster, target.transform.position, radius, maxTargets, target);
-            foreach (var enemy in enemies)
+            foreach (JHY_HealthModule enemy in enemies)
             {
-                DealDamage(caster, enemy, GetSkillDamage(caster, damageScale));
+                int damage = GetSkillDamage(caster, damageScale);
+                DealDamage(caster, enemy, damage);
+
                 EnemyStatusReceiver.Get(enemy).Dot(caster.gameObject, burnDamage, tickInterval, burnDuration);
             }
         }

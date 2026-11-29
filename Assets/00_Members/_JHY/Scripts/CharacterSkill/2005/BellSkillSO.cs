@@ -1,6 +1,9 @@
+using System.Collections.Generic;
+using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "BellSkill", menuName = "SO/Skill/2005 Bell")]
@@ -11,12 +14,19 @@ namespace _00_Members._KTH._02_Scripts.Data
 
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
-            foreach (var ally in FindAllyDealers(caster, searchRadius))
+            List<UnitAttackBase> allies = FindAllyDealers(caster, searchRadius);
+
+            foreach (UnitAttackBase ally in allies)
             {
                 if (ally.RemainingAttacksToSkill <= 0) continue;
 
                 ally.ReduceRemainingAttacks(reduceCount);
-                PlaySkillEffect(ally.transform.position, Vector2.right);
+
+                Vector3 effectPos = ally.transform.position;
+                if (ally.Owner != null)
+                    effectPos = ally.Owner.CenterPosition;
+
+                PlaySkillEffect(effectPos, Vector2.right);
                 return;
             }
         }

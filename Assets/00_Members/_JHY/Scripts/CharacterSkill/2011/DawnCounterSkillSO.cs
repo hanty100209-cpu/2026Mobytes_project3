@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "DawnCounterSkill", menuName = "SO/Skill/2011 DawnCounter")]
@@ -13,12 +15,16 @@ namespace _00_Members._KTH._02_Scripts.Data
 
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
-            foreach (var enemy in FindAllEnemies())
+            List<JHY_HealthModule> enemies = FindAllEnemies();
+
+            foreach (JHY_HealthModule enemy in enemies)
             {
-                DealDamage(caster, enemy, GetSkillDamage(caster, damageScale));
+                int damage = GetSkillDamage(caster, damageScale);
+                DealDamage(caster, enemy, damage);
 
                 Vector2 dir = enemy.transform.position - caster.transform.position;
-                var status = EnemyStatusReceiver.Get(enemy);
+                EnemyStatusReceiver status = EnemyStatusReceiver.Get(enemy);
+
                 status.Knockback(dir, knockbackDistance, knockbackDuration);
                 status.Root(knockbackDuration + rootDuration);
             }
