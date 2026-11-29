@@ -153,9 +153,8 @@ namespace _00_Members._KTH._02_Scripts.UI
             if (!collector.TryEnhance(unit)) return;
             
             int ownedCount = collector.GetDuplicateCount(unit.ID);
-            int requiredCount = collector.GetRequiredDuplicates(unit);
             
-            SetEnhancementRequirement(unit, ownedCount, requiredCount);
+            SetEnhancementRequirement(unit, ownedCount, CharactorCollector.RequiredDuplicates);
             int currentStage = collector.GetEnhancementStage(unit.ID);
             ShowInfo(selectedUnitList, unit, currentStage);
 

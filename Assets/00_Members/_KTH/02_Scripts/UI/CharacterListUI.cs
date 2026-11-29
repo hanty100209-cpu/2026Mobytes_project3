@@ -51,10 +51,9 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void ShowInfo(UnitData unit)
         {
-            const int requiredCount = 1;
             int ownedCount = _charactorCollector.GetDuplicateCount(unit.ID);
 
-            characterInfo.SetEnhancementRequirement(unit, ownedCount, requiredCount);
+            characterInfo.SetEnhancementRequirement(unit, ownedCount, CharactorCollector.RequiredDuplicates);
             characterInfo.ShowInfo(unitList, unit, _charactorCollector.GetEnhancementStage(unit.ID));
         }
     }
