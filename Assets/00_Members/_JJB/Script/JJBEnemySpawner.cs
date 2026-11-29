@@ -1,8 +1,7 @@
-﻿using _00_Members._KTH._02_Scripts.CoreLib.Pool;
+using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using _JJB.Script;
 using _KTH._02_Scripts.CoreLib.Pool;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace _00_Members._JJB.Script
 {
@@ -42,7 +41,7 @@ namespace _00_Members._JJB.Script
             }
             
             Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
-            EnemyFSM enemy = PoolManager.Instance.Pop(group.PoolItemName) as EnemyFSM;
+            EnemyFSM enemy = PoolManager.Instance.Pop(group.PoolItemName, spawnPoint.position) as EnemyFSM;
             
             if (enemy == null)
             {
@@ -50,12 +49,7 @@ namespace _00_Members._JJB.Script
                    return;
             }
 
-            var agent = enemy.GetComponent<NavMeshAgent>();
-            agent.enabled = false;
-            enemy.transform.position = spawnPoint.position;
-            agent.enabled = true;
-
-            enemy.Setup(tower);
+            enemy.Setup(tower, waveManager.NotifyEnemyRemoved);
         }
     }
 }

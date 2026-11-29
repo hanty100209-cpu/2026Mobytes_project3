@@ -17,15 +17,21 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         [SerializeField] private Image iconImage;
         [SerializeField] private TextMeshProUGUI enhancementStageText;
+        [SerializeField] private int enhancementStageLevel;
+        [SerializeField] private GameObject upgradeAvailable;
 
+        private bool isCollect;
+        private bool isInDeck;
+        private string stageLabel = "미보유";
         private Button button;
-        private UnitData unit;
+        public UnitData unit;
         private Action<UnitData> onSelected;
 
         private void Awake()
         {
             button = GetComponent<Button>();
             button.onClick.AddListener(Select);
+            button.interactable = false; 
         }
 
         private void OnDestroy()
@@ -42,7 +48,51 @@ namespace _00_Members._KTH._02_Scripts.UI
             Sprite icon = data.Visual?.Icon ?? data.Visual?.VisualSprite;
             iconImage.sprite = icon;
             iconImage.enabled = icon != null;
-            enhancementStageText.SetText("+{0}", enhancementStage);
+            ChangeImageAlpha(0.5f);
+
+            enhancementStageLevel = enhancementStage;
+            RefreshLabel();
+        }
+
+        public void Collect()
+        {
+            if(isCollect)
+                return;
+            
+            isCollect = true;
+            ChangeImageAlpha(1);
+            button.interactable = true;
+            stageLabel = $"{enhancementStageLevel} 단계";
+            RefreshLabel();
+        }
+
+        public void SetEnhancementState(int stage, bool canEnhance)
+        {
+            enhancementStageLevel = stage;
+            if (isCollect)
+                stageLabel = $"{stage} 단계";
+
+            if (upgradeAvailable != null)
+                upgradeAvailable.SetActive(isCollect && canEnhance);
+
+            RefreshLabel();
+        }
+
+        public void SetInDeck(bool value)
+        {
+            isInDeck = value;
+            RefreshLabel();
+        }
+
+        private void RefreshLabel()
+        {
+            if (isInDeck)
+            {
+                enhancementStageText.SetText("편성 중");
+                return;
+            }
+
+            enhancementStageText.SetText(stageLabel);
         }
 
         private Color GetRankColor(UnitRank rank)
@@ -59,6 +109,20 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             if (unit != null)
                 onSelected?.Invoke(unit);
+        }
+
+        public void ChangeImageAlpha(float amount)
+        {
+            Color c = iconImage.color;
+            c.a = amount;
+            iconImage.color = c;
+        }
+
+        public void Upgrade()
+        {
+            enhancementStageLevel++;
+            stageLabel = $"{enhancementStageLevel}+ 단계";
+            RefreshLabel();
         }
     }
 }

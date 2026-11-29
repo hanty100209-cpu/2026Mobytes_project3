@@ -14,15 +14,15 @@ public class TileHighlights_HTY : MonoBehaviour
 
     private void Awake()
     {
-        _tileMap = GetComponent<TileMap_HTY>();
+        _tileMap = TileMap_HTY.Instance;
     }
 
-    public bool ShowTowerHighlight(Vector2Int _towerPos, Vector2Int _towerSize, bool _isTower)
+    public bool ShowTowerHighlight(Vector2Int _unitPos, Vector2Int _unitSize, bool _isUnit)
     {
         TilesReset();
-        for (int x = 0; _towerSize.x > x; x++)
+        for (int x = 0; _unitSize.x > x; x++)
         {
-            for (int y = 0; _towerSize.y > y; y++)
+            for (int y = 0; _unitSize.y > y; y++)
             {
                 int tileX = (int)Utility_HTY.Instance._pointerPos.x + x - 1;
                 int tileY = (int)Utility_HTY.Instance._pointerPos.y + y - 1;
@@ -30,28 +30,27 @@ public class TileHighlights_HTY : MonoBehaviour
 
                 CellData cellData = _tileMap.GetCellData(tilePos);
 
-                if (cellData == null)//정보를 못갖고 오면 전체 표시 X
+                if (cellData == null)
                 {
                     TilesReset();
                     return false;
                 }
 
-                CellState whatState = _isTower ? CellState.Empty : CellState.Tower;
+                CellState whatState = _isUnit ? CellState.Empty : CellState.Tower;
                 _tileMap.ChangeTile(tilePos, cellData.currentState == whatState ? _canSpawnTile : _notSpawnTile);
-                _selectCellList.Add(tilePos);//표시가 된다면 이곳에 추가
+                _selectCellList.Add(tilePos);
             }
         }
 
-        return _selectCellList.Count == _towerSize.x * _towerSize.y;
-    }//가능 불가능을 타일로 보여주기
+        return _selectCellList.Count == _unitSize.x * _unitSize.y;
+    }
 
-    public bool ShowSkillHighlight(Vector2Int _towerPos, MapSkillSO_HTY _skillSO)
+    /*public bool ShowSkillHighlight(Vector2Int skillSize)
     {
         TilesReset();
-
-        for (int x = 0; _skillSO._rangeSize.x > x; x++)
+        for (int x = 0; x < skillSize.x; x++)
         {
-            for (int y = 0; _skillSO._rangeSize.y > y; y++)
+            for (int y = 0; y < skillSize.y; y++)
             {
                 int tileX = (int)Utility_HTY.Instance._pointerPos.x + x - 1;
                 int tileY = (int)Utility_HTY.Instance._pointerPos.y + y - 1;
@@ -59,27 +58,19 @@ public class TileHighlights_HTY : MonoBehaviour
 
                 CellData cellData = _tileMap.GetCellData(tilePos);
 
-                if (cellData == null)//정보를 못갖고 오면 전체 표시 X
+                if (cellData == null)
                 {
                     TilesReset();
                     return false;
                 }
-
-                CellState whatState = _skillSO._canState==SkillCanUse.Empty1 ? CellState.Empty : _skillSO._canState == SkillCanUse.Unit?CellState.Unit:CellState.NotSpawn;
-
-                if (whatState == CellState.NotSpawn)//상관 없으면 이걸로 표시
-                {
-                    _tileMap.ChangeTile(tilePos, _canSpawnTile);
-                    _selectCellList.Add(tilePos);//표시가 된다면 이곳에 추가
-                    return true;
-                }
-                _tileMap.ChangeTile(tilePos, cellData.currentState == whatState ? _canSpawnTile : _notSpawnTile);
-                _selectCellList.Add(tilePos);//표시가 된다면 이곳에 추가
+                bool canInstall = (cellData.currentState == CellState.Empty);
+                _tileMap.ChangeTile(tilePos, canInstall ? _canSpawnTile : _notSpawnTile);
+                _selectCellList.Add(tilePos);
             }
         }
 
-        return _selectCellList.Count == _skillSO._rangeSize.x * _skillSO._rangeSize.y;
-    }
+        return _selectCellList.Count == skillSize.x * skillSize.y;
+    }*/
 
     public void TilesReset()
     {
@@ -90,5 +81,5 @@ public class TileHighlights_HTY : MonoBehaviour
             _tileMap.ResetTile(cell);
         });
         _selectCellList.Clear();
-    }//여러 타일 초기화
+    }
 }
