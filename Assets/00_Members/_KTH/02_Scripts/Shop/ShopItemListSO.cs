@@ -13,13 +13,21 @@ namespace _KTH._02_Scripts.Shop
         
         public void Register()
         {
-            if (isRegister) return;
-            itemList.ForEach(d => _itemDict.Add(d, d.count));
-            isRegister = true;
+            foreach (var data in itemList)
+            {
+                if (data != null && !_itemDict.ContainsKey(data))
+                    _itemDict.Add(data, data.count);
+            }
         }
-
-        public bool CanBuy(ShopItemData data) => _itemDict[data] > 0;
+        
+        public bool CanBuy(ShopItemData data) => GetCount(data) > 0;
         public int SubtractCount(ShopItemData data) => --_itemDict[data];
-        public int GetCount(ShopItemData data) => _itemDict[data];
+        public int GetCount(ShopItemData data)
+        {
+            if (data != null && _itemDict.TryGetValue(data, out int count))
+                return count;
+        
+            return 0;
+        }
     }
 }
