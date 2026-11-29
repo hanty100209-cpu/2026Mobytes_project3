@@ -4,8 +4,8 @@
 //  - 좌표: 쿼드 UV → 월드 유닛 좌표(w). 적 위치가 (0,0), +x 가 공격 대상(타워) 방향.
 //    QUAD 크기/오프셋은 프리팹 파티클 크기·자식 위치와 반드시 같아야 한다.
 //  - 진행도 t: 파티클 AgePercent(TEXCOORD0.z). _ManualProgress >= 0 이면 그 값(머티리얼 미리보기).
-//  - 평타 문법: 짧은 길이(0.36~0.6초), 곡선 위주 실루엣(초승달·발톱·송곳니·화염),
-//    적 생김새의 재질(포자, 잎, 바위, 얼음, 모래, 용암, 불꽃)을 형태로 표현.
+//  - v2 (적 에셋 교체 대응): Franuka 몬스터 팩 기반 신규 적 16종에 맞춰 평타를 전부 새로 설계.
+//    평타 문법은 유지 — 짧은 길이(0.36~0.7초), 곡선 위주 실루엣, 적의 무기/신체/재질을 형태로 표현.
 // =====================================================================================
 #ifndef KTH_ENEMYFX_LIBRARY_INCLUDED
 #define KTH_ENEMYFX_LIBRARY_INCLUDED
@@ -222,415 +222,703 @@ float4 EfxCompose(float body, float hot, float rim, float dark, float4 colA, flo
     return float4(c, a);
 }
 
-// =====================================================================================
-//  1001 버섯 · 포자 박치기  "Spore Bonk"   QUAD 1.8 x 1.4  OFFSET (0.55, 0)
-//  머리 박치기 초승달 → 충돌 링 → 빨간 갓 색 포자 6개가 부풀었다 사그라듦
-// =====================================================================================
-float4 FX_1001(float2 uv, float t, float4 colA, float4 colB)
+// ---------------------------------------------------------------- v2 추가 헬퍼
+// 부드러운 합집합 (끈적한 액체 덩어리)
+float EfxSmin(float a, float b, float k)
 {
-    float2 w = (uv - 0.5) * float2(1.8, 1.4) + float2(0.55, 0.0);
-    float head = EfxEaseOut(EfxPhase(t, 0.0, 0.28));
-    float tail = EfxEaseIn(EfxPhase(t, 0.18, 0.6));
-    float arc = EfxArc(w, float2(0.12, 0.0), 0.5, -1.05, 1.05, 0.08, head, tail);
-    float arcHot = EfxArc(w, float2(0.12, 0.0), 0.5, -1.05, 1.05, 0.03, head, tail);
-    float arcRim = EfxArc(w, float2(0.12, 0.0), 0.5, -1.05, 1.05, 0.11, head, tail);
-    float ring = EfxRing(w, float2(0.66, 0.0), 0.06, 0.4, 0.04, EfxPhase(t, 0.22, 0.62));
-    float s = EfxPhase(t, 0.24, 0.95);
-    float2 o = float2(0.62, 0.0);
-    float sp = max(max(EfxBit(w, o, 0.0, 6.0, 2.0, 0.5, 0.075, s, 1.0), EfxBit(w, o, 1.0, 6.0, 2.0, 0.5, 0.075, s, 1.0)), max(EfxBit(w, o, 2.0, 6.0, 2.0, 0.5, 0.075, s, 1.0), EfxBit(w, o, 3.0, 6.0, 2.0, 0.5, 0.075, s, 1.0)));
-    sp = max(sp, max(EfxBit(w, o, 4.0, 6.0, 2.0, 0.5, 0.075, s, 1.0), EfxBit(w, o, 5.0, 6.0, 2.0, 0.5, 0.075, s, 1.0)));
-    float spHot = max(max(EfxBit(w, o, 0.0, 6.0, 2.0, 0.5, 0.075, s, 0.45), EfxBit(w, o, 2.0, 6.0, 2.0, 0.5, 0.075, s, 0.45)), EfxBit(w, o, 4.0, 6.0, 2.0, 0.5, 0.075, s, 0.45));
-    float flash = EfxPulse(t, 0.26, 0.05) * EfxFill(EfxSdCircle(w - o, 0.17));
-    return EfxCompose(max(arc, max(ring, sp)), max(max(arcHot, spHot), flash), arcRim, 0.0, colA, colB);
+    float h = saturate(0.5 + 0.5 * (b - a) / k);
+    return lerp(b, a, h) - k * h * (1.0 - h);
+}
+
+// 타원 근사 SDF
+float EfxSdEllipse(float2 p, float2 r)
+{
+    r = max(r, float2(0.001, 0.001));
+    return (length(p / r) - 1.0) * min(r.x, r.y);
+}
+
+// 1D 값 노이즈 (0~1)
+float EfxNoise(float x)
+{
+    float i = floor(x);
+    float f = frac(x);
+    float u = f * f * (3.0 - 2.0 * f);
+    return lerp(EfxHash11(i), EfxHash11(i + 1.0), u);
+}
+
+// 2D 셀 해시 (0~1)
+float EfxHash21(float2 c)
+{
+    return EfxHash11(c.x * 17.13 + c.y * 31.71);
+}
+
+// 사인 물결 리본: x0 → x1 구간, 진폭 amp, 주파수 freq, 위상 ph, 굵기 w (양끝이 가늘어짐)
+float EfxWave(float2 p, float x0, float x1, float amp, float freq, float ph, float w)
+{
+    float y = amp * sin(p.x * freq + ph);
+    float g = amp * freq * cos(p.x * freq + ph);
+    float d = abs(p.y - y) / sqrt(1.0 + g * g);
+    float u = saturate((p.x - x0) / max(x1 - x0, 0.001));
+    float taper = sin(u * EFX_PI);
+    float m = saturate((p.x - x0) / 0.02 + 0.5) * saturate((x1 - p.x) / 0.02 + 0.5) * step(0.01, x1 - x0);
+    return EfxFill(d - w * (0.15 + 0.85 * taper)) * m;
+}
+
+// 앞으로 찌르는 잔상 줄기 (꼬리 → 머리, 머리가 뾰족) : 고블린 단검
+float EfxJab(float2 p, float y, float t, float t0, float w)
+{
+    float k = EfxPhase(t, t0, t0 + 0.42);
+    float head = EfxEaseOut(saturate(k * 2.4));
+    float tail = EfxEaseIn(k);
+    float xs = lerp(0.12, 0.84, tail);
+    float xe = max(lerp(0.12, 0.84, head), xs + 0.002);
+    float on = step(0.001, k) * step(k, 0.999) * step(0.02, xe - xs);
+    return EfxFill(EfxSdSpike(p, float2(xs, y), float2(xe, y), w)) * on;
+}
+
+// 결정 다발: 중심 c 에서 n 갈래 결정이 자라고(grow) 조각 단위로 깨짐(shatter)
+float EfxCrystal(float2 p, float2 c, float n, float wid, float len, float grow, float shatter, float seed)
+{
+    float2 q = p - c;
+    float alive = EfxAlive(EfxSectorId(q, n, seed), shatter, seed) * (1.0 - shatter);
+    return EfxFill(EfxSdRays(q, n, wid, 0.03 + len * grow, seed)) * alive * step(0.001, grow);
+}
+
+// 즉시 켜지고 빠르게 꺼지는 임팩트 섬광 (c 이전에는 0 → 미리 번지는 회색 원 방지)
+float EfxHit(float t, float c, float w)
+{
+    float x = (t - c) / w;
+    return step(c, t) * exp(-x * x);
 }
 
 // =====================================================================================
-//  1002 새싹 · 잎 채찍  "Leaf Whip"   QUAD 1.8 x 1.4  OFFSET (0.55, 0)
-//  가는 덩굴 채찍이 위→앞으로 휘감고, 잎 2장이 회전하며 날아간다
+//  1001 슬라임 · 끈적 몸통박치기  "Goo Splat"   QUAD 1.8 x 1.5  OFFSET (0.55, 0)
+//  늘어난 젤리 덩어리가 튀어나가 → 꽃잎 모양으로 철퍼덕 퍼지고 → 가운데부터 말라 사라짐 + 점액 방울
+// =====================================================================================
+float4 FX_1001(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = (uv - 0.5) * float2(1.8, 1.5) + float2(0.55, 0.0);
+    float2 o = float2(0.68, 0.0);
+    float fly = EfxPhase(t, 0.0, 0.22);
+    float bx = lerp(0.1, 0.6, EfxEaseIn(fly));
+    float sq = sin(fly * EFX_PI);
+    float blobOn = step(0.001, t) * (1.0 - step(0.22, t));
+    float2 br = float2(0.16 * (1.0 + 0.7 * sq), 0.16 * (1.0 - 0.3 * sq));
+    float2 bp = w - float2(bx, 0.0);
+    float tailBlob = EfxSdCircle(bp + float2(br.x * 1.1, 0.0), br.y * 0.55);
+    float blobD = EfxSmin(EfxSdEllipse(bp, br), tailBlob, 0.06);
+    float blob = EfxFill(blobD) * blobOn;
+    float blobRim = EfxFill(blobD - 0.035) * blobOn;
+    float blobHot = EfxFill(EfxSdEllipse(bp - float2(br.x * 0.3, br.y * 0.35), br * float2(0.3, 0.22))) * blobOn;
+    float s = EfxPhase(t, 0.2, 1.0);
+    float2 q = w - o;
+    float a = atan2(q.y, q.x);
+    float grow = EfxEaseOutBack(saturate(s * 3.2));
+    float R = 0.29 * grow * (1.0 + 0.22 * sin(a * 5.0 + 1.3) + 0.12 * sin(a * 9.0 - 0.4)) * (1.0 - 0.3 * s);
+    float hole = R * EfxEaseIn(EfxPhase(s, 0.3, 1.0)) * 1.05;
+    float splatOn = step(0.001, s) * step(s, 0.999);
+    float splat = EfxFill(length(q) - R) * (1.0 - EfxFill(length(q) - hole)) * splatOn;
+    float splatRim = EfxFill(length(q) - R - 0.035) * (1.0 - EfxFill(length(q) - hole + 0.035)) * splatOn;
+    float sheen = EfxFill(EfxSdEllipse(q - float2(-0.04, 0.07) * grow, float2(0.1, 0.04) * grow)) * splatOn * (1.0 - EfxPhase(s, 0.15, 0.4));
+    float s2 = EfxPhase(t, 0.21, 0.9);
+    float drops = 0.0;
+    for (int i = 0; i < 7; i++)
+    {
+        drops = max(drops, EfxBit(w, o, i, 7.0, 2.7, 0.62, 0.065, s2, 1.0));
+    }
+    float flash = EfxHit(t, 0.21, 0.04) * EfxFill(EfxSdCircle(q, 0.22));
+    float body = max(max(blob, splat), drops);
+    float hot = max(max(blobHot, sheen), flash);
+    return EfxCompose(body, hot, max(max(blobRim, splatRim), drops), 0.0, colA, colB);
+}
+
+// =====================================================================================
+//  1002 고블린 · 녹슨 단검 난도질  "Rusty Shank"   QUAD 1.8 x 1.4  OFFSET (0.55, 0)
+//  위·아래 번갈아 단검 두 번 쿡쿡 → 칼끝마다 작은 4각 섬광, 마지막에 짧은 X 긁힘
 // =====================================================================================
 float4 FX_1002(float2 uv, float t, float4 colA, float4 colB)
 {
     float2 w = (uv - 0.5) * float2(1.8, 1.4) + float2(0.55, 0.0);
-    float head = EfxEaseOut(EfxPhase(t, 0.0, 0.3));
-    float tail = EfxEaseIn(EfxPhase(t, 0.15, 0.55));
-    float whip = EfxArc(w, float2(0.08, 0.08), 0.6, 1.3, -1.0, 0.05, head, tail);
-    float whipHot = EfxArc(w, float2(0.08, 0.08), 0.6, 1.3, -1.0, 0.018, head, tail);
-    float whipRim = EfxArc(w, float2(0.08, 0.08), 0.6, 1.3, -1.0, 0.075, head, tail);
-    float s = EfxPhase(t, 0.18, 0.85);
-    float m = EfxEaseOut(s);
-    float lv = step(0.001, s) * step(s, 0.999);
-    float sz = 1.0 - s * 0.7;
-    float l1 = EfxFill(EfxSdLeaf(w, float2(0.45 + 0.55 * m, 0.02 + 0.2 * m), 0.4 + s * 5.0, 0.15 * sz, 0.06 * sz)) * lv;
-    float l2 = EfxFill(EfxSdLeaf(w, float2(0.45 + 0.5 * m, -0.02 - 0.18 * m), -0.5 - s * 4.0, 0.13 * sz, 0.05 * sz)) * lv;
-    float vein1 = EfxStroke(EfxRot(w - float2(0.45 + 0.55 * m, 0.02 + 0.2 * m), -(0.4 + s * 5.0)).y, 0.008) * l1;
-    float vein2 = EfxStroke(EfxRot(w - float2(0.45 + 0.5 * m, -0.02 - 0.18 * m), 0.5 + s * 4.0).y, 0.008) * l2;
-    float flash = EfxPulse(t, 0.27, 0.05) * EfxFill(EfxSdCircle(w - float2(0.63, -0.1), 0.12));
-    return EfxCompose(max(whip, max(l1, l2)), max(max(whipHot, max(vein1, vein2)), flash), whipRim, 0.0, colA, colB);
+    float j1 = EfxJab(w, 0.12, t, 0.0, 0.065);
+    float j2 = EfxJab(w, -0.11, t, 0.26, 0.065);
+    float k1 = EfxJab(w, 0.12, t, 0.0, 0.024);
+    float k2 = EfxJab(w, -0.11, t, 0.26, 0.024);
+    float r1 = EfxJab(w, 0.12, t, 0.0, 0.09);
+    float r2 = EfxJab(w, -0.11, t, 0.26, 0.09);
+    float g1 = EfxPhase(t, 0.12, 0.42);
+    float g2 = EfxPhase(t, 0.38, 0.68);
+    float star1 = EfxFill(EfxSdRays(w - float2(0.82, 0.12), 4.0, 0.04, 0.04 + 0.17 * sin(g1 * EFX_PI), 0.0)) * step(0.001, g1) * step(g1, 0.999);
+    float star2 = EfxFill(EfxSdRays(w - float2(0.82, -0.11), 4.0, 0.04, 0.04 + 0.17 * sin(g2 * EFX_PI), 0.785)) * step(0.001, g2) * step(g2, 0.999);
+    float xs = EfxPhase(t, 0.45, 0.9);
+    float xh = EfxEaseOut(saturate(xs * 2.5));
+    float xt = EfxEaseIn(xs);
+    float sc1 = EfxClaw(w, float2(0.56, 0.2), float2(0.86, -0.18), 0.04, xh, xt);
+    float sc2 = EfxClaw(w, float2(0.56, -0.2), float2(0.86, 0.18), 0.04, EfxEaseOut(saturate(xs * 2.5 - 0.25)), xt);
+    float body = max(max(j1, j2), max(sc1, sc2));
+    float hot = max(max(k1, k2), max(star1, star2));
+    return EfxCompose(max(body, max(star1, star2) * 0.6), hot, max(max(r1, r2), max(sc1, sc2)), 0.0, colA, colB);
 }
 
 // =====================================================================================
-//  1003 이끼 골렘 · 바위 내려치기  "Boulder Smash"   QUAD 2.2 x 2.0  OFFSET (0.7, 0)
-//  묵직한 주먹 궤적 → 충격 섬광 + 두꺼운 링 → 바위 파편 5개와 균열 4줄
+//  1003 메두사 · 독사 화살  "Viper Arrow"   QUAD 2.0 x 1.2  OFFSET (0.65, 0)
+//  화살이 뱀처럼 꿈틀대는 독 궤적을 끌며 날아가 꽂히고 → 독 고리 + 석화 균열(어두운 면) + 독 방울
 // =====================================================================================
 float4 FX_1003(float2 uv, float t, float4 colA, float4 colB)
 {
-    float2 w = (uv - 0.5) * float2(2.2, 2.0) + float2(0.7, 0.0);
-    float2 o = float2(0.8, 0.0);
-    float head = EfxEaseOut(EfxPhase(t, 0.0, 0.22));
-    float tail = EfxEaseIn(EfxPhase(t, 0.14, 0.42));
-    float fist = EfxArc(w, float2(0.05, -0.1), 0.78, 1.45, -0.05, 0.1, head, tail);
-    float fistHot = EfxArc(w, float2(0.05, -0.1), 0.78, 1.45, -0.05, 0.035, head, tail);
-    float fistRim = EfxArc(w, float2(0.05, -0.1), 0.78, 1.45, -0.05, 0.14, head, tail);
-    float hit = EfxPhase(t, 0.2, 0.7);
-    float ring = EfxRing(w, o, 0.12, 0.58, 0.075, hit);
-    float flash = EfxPulse(t, 0.23, 0.05) * EfxFill(EfxSdCircle(w - o, 0.26));
+    float2 w = (uv - 0.5) * float2(2.0, 1.2) + float2(0.65, 0.0);
+    float2 o = float2(0.92, 0.0);
+    float fl = EfxPhase(t, 0.0, 0.26);
+    float hx = lerp(0.12, 0.92, EfxEaseOut(fl));
+    float stuck = 1.0 - EfxPhase(t, 0.55, 0.75);
+    float arrowOn = step(0.001, t) * stuck;
+    float shaft = EfxFill(EfxSdSegment(w, float2(hx - 0.42, 0.0), float2(hx - 0.08, 0.0)) - 0.02) * arrowOn;
+    float tip = EfxFill(EfxSdRhombus(w - float2(hx - 0.04, 0.0), float2(0.11, 0.055))) * arrowOn;
+    float tipRim = EfxFill(EfxSdRhombus(w - float2(hx - 0.04, 0.0), float2(0.14, 0.075))) * arrowOn;
+    float2 fq = float2(w.x - (hx - 0.42), abs(w.y));
+    float fletch = EfxFill(EfxSdSpike(fq, float2(0.12, 0.0), float2(-0.03, 0.08), 0.04)) * arrowOn;
+    float tail = lerp(0.1, 0.86, EfxEaseIn(EfxPhase(t, 0.12, 0.55)));
+    float trailHead = hx - 0.4;
+    float ph = -t * 40.0;
+    float trail = EfxWave(w, tail, trailHead, 0.06, 20.0, ph, 0.045);
+    float trailHot = EfxWave(w, tail, trailHead, 0.06, 20.0, ph, 0.016);
+    float s = EfxPhase(t, 0.25, 0.95);
     float2 q = w - o;
-    float crackDraw = EfxEaseOut(EfxPhase(t, 0.21, 0.32));
-    float crackFade = EfxPhase(t, 0.5, 0.85);
-    float2 cq = EfxFoldSector(q, 5.0, 0.3);
-    float crack = EfxFill(max(abs(cq.y) - 0.022 * saturate(1.0 - cq.x / 0.55), max(cq.x - 0.55 * crackDraw, 0.12 - cq.x))) * (1.0 - crackFade) * step(0.001, crackDraw);
-    float s = EfxPhase(t, 0.22, 0.9);
-    float rk = 0.0;
-    float2 c0 = o + EfxRot(float2(0.55 * EfxEaseOut(s), 0.0), 1.25);
-    float2 c1 = o + EfxRot(float2(0.5 * EfxEaseOut(s), 0.0), 0.45);
-    float2 c2 = o + EfxRot(float2(0.6 * EfxEaseOut(s), 0.0), -0.3);
-    float2 c3 = o + EfxRot(float2(0.45 * EfxEaseOut(s), 0.0), -1.1);
-    float2 c4 = o + EfxRot(float2(0.5 * EfxEaseOut(s), 0.0), 2.3);
-    float rs = 0.075 * (1.0 - s * 0.6);
-    rk = max(rk, EfxFill(EfxSdRhombus(EfxRot(w - c0, s * 6.0), float2(rs, rs * 0.75))));
-    rk = max(rk, EfxFill(EfxSdRhombus(EfxRot(w - c1, -s * 5.0), float2(rs * 0.8, rs * 0.6))));
-    rk = max(rk, EfxFill(EfxSdRhombus(EfxRot(w - c2, s * 7.0), float2(rs * 1.1, rs * 0.8))));
-    rk = max(rk, EfxFill(EfxSdRhombus(EfxRot(w - c3, -s * 6.0), float2(rs * 0.9, rs * 0.7))));
-    rk = max(rk, EfxFill(EfxSdRhombus(EfxRot(w - c4, s * 4.0), float2(rs * 0.7, rs * 0.55))));
-    rk = rk * step(0.001, s) * step(s, 0.999);
-    float body = max(max(fist, ring), max(crack, rk));
-    return EfxCompose(body, max(flash, fistHot), max(fistRim, rk), 0.0, colA, colB);
+    float ring = EfxRing(w, o, 0.06, 0.44, 0.05, s);
+    float crackDraw = EfxEaseOut(EfxPhase(t, 0.26, 0.4));
+    float crackFade = EfxPhase(t, 0.6, 0.95);
+    float2 cq = EfxFoldSector(q, 6.0, 0.5);
+    float cw = cq.y + 0.025 * sin(cq.x * 40.0);
+    float crack = EfxFill(max(abs(cw) - 0.024 * saturate(1.0 - cq.x / 0.38), max(cq.x - 0.38 * crackDraw, 0.04 - cq.x))) * (1.0 - crackFade) * step(0.001, crackDraw);
+    float stone = EfxFill(EfxSdCircle(q, 0.17 * EfxEaseOut(saturate(s * 3.0)))) * (1.0 - EfxPhase(s, 0.4, 0.9)) * step(0.001, s);
+    float drops = 0.0;
+    for (int i = 0; i < 5; i++)
+    {
+        drops = max(drops, EfxBit(w, o, i, 5.0, 2.2, 0.4, 0.05, s, 1.0));
+    }
+    float flash = EfxHit(t, 0.25, 0.04) * EfxFill(EfxSdCircle(q, 0.15));
+    float body = max(max(max(shaft, tip), max(fletch, trail)), max(ring, drops));
+    float hot = max(max(trailHot, tip * 0.55), flash);
+    return EfxCompose(body, hot, max(tipRim, fletch), max(stone, crack), colA, colB);
 }
 
 // =====================================================================================
-//  1004 서리 늑대 · 서리 발톱  "Frost Claw"   QUAD 1.8 x 1.5  OFFSET (0.55, 0)
-//  세 줄 발톱 자국이 대각선으로 차례로 그어지고 끝에 얼음 반짝임
-// =====================================================================================
-float4 FX_1004(float2 uv, float t, float4 colA, float4 colB)
-{
-    float2 w = (uv - 0.5) * float2(1.8, 1.5) + float2(0.55, 0.0);
-    float2 a = float2(0.32, 0.42);
-    float2 b = float2(0.88, -0.38);
-    float2 n = float2(0.16, 0.11);
-    float tail0 = EfxEaseIn(EfxPhase(t, 0.3, 0.75));
-    float h0 = EfxEaseOut(EfxPhase(t, 0.0, 0.2));
-    float h1 = EfxEaseOut(EfxPhase(t, 0.05, 0.25));
-    float h2 = EfxEaseOut(EfxPhase(t, 0.1, 0.3));
-    float c0 = EfxClaw(w, a - n, b - n, 0.05, h0, tail0);
-    float c1 = EfxClaw(w, a, b, 0.06, h1, tail0);
-    float c2 = EfxClaw(w, a + n, b + n, 0.05, h2, tail0);
-    float k0 = EfxClaw(w, a - n, b - n, 0.017, h0, tail0);
-    float k1 = EfxClaw(w, a, b, 0.02, h1, tail0);
-    float k2 = EfxClaw(w, a + n, b + n, 0.017, h2, tail0);
-    float r0 = EfxClaw(w, a - n, b - n, 0.075, h0, tail0);
-    float r1 = EfxClaw(w, a, b, 0.085, h1, tail0);
-    float r2 = EfxClaw(w, a + n, b + n, 0.075, h2, tail0);
-    float sp = EfxPhase(t, 0.22, 0.65);
-    float star = EfxFill(EfxSdRays(w - float2(0.66, 0.0), 4.0, 0.05, 0.08 + 0.2 * sin(sp * EFX_PI), 0.785)) * step(0.001, sp) * step(sp, 0.999);
-    float flash = EfxPulse(t, 0.25, 0.05) * EfxFill(EfxSdCircle(w - float2(0.62, 0.0), 0.13));
-    float body = max(max(c0, c1), max(c2, star));
-    float hot = max(max(k0, k1), max(k2, max(flash, star * 0.7)));
-    return EfxCompose(body, hot, max(max(r0, r1), r2), 0.0, colA, colB);
-}
-
-// =====================================================================================
-//  1005 서리 토끼 · 깡총 발차기  "Hop Kick"   QUAD 1.6 x 1.3  OFFSET (0.5, 0)
-//  작은 초승달 발차기 → 4각 눈송이 반짝임 + 눈가루 3개
-// =====================================================================================
-float4 FX_1005(float2 uv, float t, float4 colA, float4 colB)
-{
-    float2 w = (uv - 0.5) * float2(1.6, 1.3) + float2(0.5, 0.0);
-    float head = EfxEaseOut(EfxPhase(t, 0.0, 0.25));
-    float tail = EfxEaseIn(EfxPhase(t, 0.15, 0.55));
-    float kick = EfxArc(w, float2(0.12, 0.0), 0.36, -1.3, 1.15, 0.06, head, tail);
-    float kickHot = EfxArc(w, float2(0.12, 0.0), 0.36, -1.3, 1.15, 0.022, head, tail);
-    float kickRim = EfxArc(w, float2(0.12, 0.0), 0.36, -1.3, 1.15, 0.085, head, tail);
-    float sp = EfxPhase(t, 0.18, 0.7);
-    float2 sc = float2(0.55, 0.02);
-    float star = EfxFill(EfxSdRays(w - sc, 4.0, 0.045, 0.06 + 0.2 * sin(sp * EFX_PI), 0.0)) * step(0.001, sp) * step(sp, 0.999);
-    float star2 = EfxFill(EfxSdRays(w - sc, 4.0, 0.03, 0.04 + 0.11 * sin(sp * EFX_PI), 0.785)) * step(0.001, sp) * step(sp, 0.999);
-    float s = EfxPhase(t, 0.22, 0.9);
-    float snow = max(max(EfxBit(w, sc, 0.0, 3.0, 1.0, 0.35, 0.04, s, 1.0), EfxBit(w, sc, 1.0, 3.0, 1.0, 0.35, 0.04, s, 1.0)), EfxBit(w, sc, 2.0, 3.0, 1.0, 0.35, 0.04, s, 1.0));
-    return EfxCompose(max(max(kick, star2), snow), max(max(kickHot, star), snow * 0.6), kickRim, 0.0, colA, colB);
-}
-
-// 1006 보조: 얼음 주먹 한 방 (섬광 + 링 + 얼음 가시 6개가 자라났다 조각나며 사라짐)
-float EfxIcePunchBody(float2 p, float2 c, float s, float seed)
-{
-    float2 q = p - c;
-    float ring = EfxRing(p, c, 0.05, 0.34, 0.045, s);
-    float grow = EfxEaseOut(saturate(s * 2.5));
-    float fade = EfxPhase(s, 0.45, 1.0);
-    float shards = EfxFill(EfxSdRays(q, 6.0, 0.05, 0.1 + 0.24 * grow, seed)) * EfxAlive(EfxSectorId(q, 6.0, seed), fade, seed) * (1.0 - fade) * step(0.001, s) * step(s, 0.999);
-    return max(ring, shards);
-}
-
-float EfxIcePunchHot(float2 p, float2 c, float s)
-{
-    return EfxPulse(s, 0.08, 0.1) * EfxFill(EfxSdCircle(p - c, 0.16)) * step(0.001, s);
-}
-
-// =====================================================================================
-//  1006 예티 · 빙하 주먹  "Glacier Punch"   QUAD 2.2 x 2.0  OFFSET (0.7, 0)
-//  얼음 주먹이 위·아래로 번갈아 두 번 꽂히고, 각각 얼음 가시가 방사형으로 솟는다
-// =====================================================================================
-float4 FX_1006(float2 uv, float t, float4 colA, float4 colB)
-{
-    float2 w = (uv - 0.5) * float2(2.2, 2.0) + float2(0.7, 0.0);
-    float2 p1 = float2(0.78, 0.3);
-    float2 p2 = float2(0.78, -0.3);
-    float s1 = EfxPhase(t, 0.04, 0.56);
-    float s2 = EfxPhase(t, 0.28, 0.82);
-    float trail1 = EfxClaw(w, float2(0.2, 0.42), p1, 0.07, EfxEaseOut(EfxPhase(t, 0.0, 0.1)), EfxEaseIn(EfxPhase(t, 0.08, 0.25)));
-    float trail2 = EfxClaw(w, float2(0.2, -0.42), p2, 0.07, EfxEaseOut(EfxPhase(t, 0.26, 0.36)), EfxEaseIn(EfxPhase(t, 0.34, 0.5)));
-    float body = max(max(EfxIcePunchBody(w, p1, s1, 0.2), EfxIcePunchBody(w, p2, s2, 0.7)), max(trail1, trail2));
-    float hot = max(EfxIcePunchHot(w, p1, s1), EfxIcePunchHot(w, p2, s2));
-    return EfxCompose(body, hot, 0.0, 0.0, colA, colB);
-}
-
-// =====================================================================================
-//  1007 사막 창병 · 태양 창  "Sun Spear"   QUAD 2.2 x 1.2  OFFSET (0.75, 0)
-//  창이 튀어나가 찌르고(창날 마름모), 창끝에 금빛 충격 초승달이 퍼진 뒤 창대가 뒤에서부터 걷힌다
-// =====================================================================================
-float4 FX_1007(float2 uv, float t, float4 colA, float4 colB)
-{
-    float2 w = (uv - 0.5) * float2(2.2, 1.2) + float2(0.75, 0.0);
-    float thrust = EfxEaseOutBack(EfxPhase(t, 0.0, 0.24));
-    float tipX = 0.15 + 0.72 * thrust;
-    float backX = lerp(tipX - 0.65, tipX - 0.05, EfxEaseIn(EfxPhase(t, 0.42, 0.85)));
-    float alive = step(0.001, t) * (1.0 - EfxPhase(t, 0.8, 0.95));
-    float shaft = EfxFill(EfxSdSegment(w, float2(backX, 0.0), float2(tipX - 0.08, 0.0)) - 0.022) * alive;
-    float shaftHot = EfxFill(EfxSdSegment(w, float2(backX, 0.0), float2(tipX - 0.08, 0.0)) - 0.008) * alive;
-    float blade = EfxFill(EfxSdRhombus(w - float2(tipX - 0.04, 0.0), float2(0.15, 0.06))) * alive;
-    float bladeRim = EfxFill(EfxSdRhombus(w - float2(tipX - 0.04, 0.0), float2(0.19, 0.085))) * alive;
-    float sh = EfxPhase(t, 0.2, 0.62);
-    float shock = EfxArc(w, float2(0.62 + 0.1 * EfxEaseOut(sh), 0.0), 0.18 + 0.16 * EfxEaseOut(sh), -1.25, 1.25, 0.05 * (1.0 - sh), step(0.001, sh), 0.0) * step(sh, 0.999);
-    float flash = EfxPulse(t, 0.23, 0.05) * EfxFill(EfxSdCircle(w - float2(0.9, 0.0), 0.15));
-    return EfxCompose(max(max(shaft, blade), shock), max(max(shaftHot, flash), blade * 0.5), bladeRim, 0.0, colA, colB);
-}
-
-// =====================================================================================
-//  1008 보라 가고일 · 그림자 물기  "Shadow Bite"   QUAD 1.8 x 1.5  OFFSET (0.55, 0)
-//  위·아래 턱(초승달)과 송곳니가 닫히며 어두운 물림 자국을 남기고, 보라색 방울이 튄다
-// =====================================================================================
-float4 FX_1008(float2 uv, float t, float4 colA, float4 colB)
-{
-    float2 w = (uv - 0.5) * float2(1.8, 1.5) + float2(0.55, 0.0);
-    float2 c = float2(0.62, 0.0);
-    float close = EfxEaseIn(EfxPhase(t, 0.0, 0.26));
-    float g = 0.3 * (1.0 - close);
-    float on = step(0.001, t) * (1.0 - EfxPhase(t, 0.55, 0.8));
-    float up = EfxArc(w, c + float2(0.0, g), 0.27, 0.3, 2.84, 0.05, 1.0, 0.0) * on;
-    float dn = EfxArc(w, c - float2(0.0, g), 0.27, -0.3, -2.84, 0.05, 1.0, 0.0) * on;
-    float upRim = EfxArc(w, c + float2(0.0, g), 0.27, 0.3, 2.84, 0.075, 1.0, 0.0) * on;
-    float dnRim = EfxArc(w, c - float2(0.0, g), 0.27, -0.3, -2.84, 0.075, 1.0, 0.0) * on;
-    float f1 = EfxFill(EfxSdSpike(w, c + float2(-0.13, g + 0.17), c + float2(-0.1, g - 0.06), 0.045));
-    float f2 = EfxFill(EfxSdSpike(w, c + float2(0.13, g + 0.17), c + float2(0.1, g - 0.06), 0.045));
-    float f3 = EfxFill(EfxSdSpike(w, c + float2(-0.05, -g - 0.18), c + float2(-0.04, -g + 0.04), 0.04));
-    float f4 = EfxFill(EfxSdSpike(w, c + float2(0.07, -g - 0.18), c + float2(0.06, -g + 0.04), 0.04));
-    float fangs = max(max(f1, f2), max(f3, f4)) * on;
-    float bite = EfxPhase(t, 0.24, 0.7);
-    float dark = EfxFill(EfxSdCircle(w - c, 0.2)) * step(0.001, bite) * (1.0 - bite);
-    float s = EfxPhase(t, 0.26, 0.92);
-    float drops = max(max(EfxBit(w, c, 0.0, 5.0, 1.4, 0.45, 0.05, s, 1.0), EfxBit(w, c, 1.0, 5.0, 1.4, 0.45, 0.05, s, 1.0)), max(EfxBit(w, c, 2.0, 5.0, 1.4, 0.45, 0.05, s, 1.0), max(EfxBit(w, c, 3.0, 5.0, 1.4, 0.45, 0.05, s, 1.0), EfxBit(w, c, 4.0, 5.0, 1.4, 0.45, 0.05, s, 1.0))));
-    float flash = EfxPulse(t, 0.27, 0.04) * EfxFill(EfxSdCircle(w - c, 0.24));
-    return EfxCompose(max(max(up, dn), drops), max(fangs, flash), max(upRim, dnRim), dark, colA, colB);
-}
-
-// =====================================================================================
-//  1009 모래 골렘 · 모래 내려찍기  "Sand Slam"   QUAD 2.2 x 2.0  OFFSET (0.7, 0)
-//  위에서 앞으로 내려찍는 궤적 → 모래알 점선 링 + 먼지 초승달 2겹
-// =====================================================================================
-float4 FX_1009(float2 uv, float t, float4 colA, float4 colB)
-{
-    float2 w = (uv - 0.5) * float2(2.2, 2.0) + float2(0.7, 0.0);
-    float2 o = float2(0.8, 0.0);
-    float head = EfxEaseOut(EfxPhase(t, 0.0, 0.22));
-    float tail = EfxEaseIn(EfxPhase(t, 0.14, 0.42));
-    float slam = EfxArc(w, float2(0.2, 0.0), 0.6, 1.35, -0.1, 0.12, head, tail);
-    float slamRim = EfxArc(w, float2(0.2, 0.0), 0.6, 1.35, -0.1, 0.16, head, tail);
-    float s = EfxPhase(t, 0.2, 0.95);
-    float2 q = w - o;
-    float R = 0.12 + 0.62 * EfxEaseOut(s);
-    float a01 = atan2(q.y, q.x) / EFX_TAU + 0.5;
-    float seg = floor(a01 * 26.0);
-    float grain = EfxFill(abs(length(q) - R) - 0.035 * (1.0 - s * 0.6)) * step(0.35, frac(a01 * 26.0)) * EfxAlive(seg, s, 3.0) * step(0.001, s);
-    float d1 = EfxArc(w, o, 0.22 + 0.2 * EfxEaseOut(s), 1.5, -1.5, 0.06 * (1.0 - s), 1.0, EfxEaseIn(s)) * step(0.001, s);
-    float d2 = EfxArc(w, o, 0.12 + 0.12 * EfxEaseOut(s), -1.6, 1.6, 0.045 * (1.0 - s), 1.0, EfxEaseIn(s)) * step(0.001, s);
-    float flash = EfxPulse(t, 0.23, 0.05) * EfxFill(EfxSdCircle(q, 0.24));
-    return EfxCompose(max(max(slam, grain), max(d1, d2)), max(flash, d2 * 0.7), slamRim, 0.0, colA, colB);
-}
-
-// =====================================================================================
-//  1010 화염 임프 · 불씨 할퀴기  "Ember Claw"   QUAD 1.8 x 1.6  OFFSET (0.55, 0)
-//  불꽃 톱니 가장자리를 가진 발톱 두 줄이 교차하고, 불씨 4개가 앞으로 튄다
-// =====================================================================================
-float4 FX_1010(float2 uv, float t, float4 colA, float4 colB)
-{
-    float2 w = (uv - 0.5) * float2(1.8, 1.6) + float2(0.55, 0.0);
-    float tail = EfxEaseIn(EfxPhase(t, 0.22, 0.65));
-    float h1 = EfxEaseOut(EfxPhase(t, 0.0, 0.2));
-    float h2 = EfxEaseOut(EfxPhase(t, 0.08, 0.28));
-    float s1 = EfxFlameArc(w, float2(0.05, -0.3), 0.75, 1.35, 0.05, 0.075, h1, tail, t);
-    float s2 = EfxFlameArc(w, float2(0.05, 0.3), 0.75, -1.35, -0.05, 0.075, h2, tail, t);
-    float k1 = EfxArc(w, float2(0.05, -0.3), 0.75, 1.35, 0.05, 0.022, h1, tail);
-    float k2 = EfxArc(w, float2(0.05, 0.3), 0.75, -1.35, -0.05, 0.022, h2, tail);
-    float s = EfxPhase(t, 0.2, 0.92);
-    float2 o = float2(0.68, 0.0);
-    float em = max(max(EfxBit(w, o, 0.0, 4.0, 0.9, 0.45, 0.045, s, 1.0), EfxBit(w, o, 1.0, 4.0, 0.9, 0.45, 0.045, s, 1.0)), max(EfxBit(w, o, 2.0, 4.0, 0.9, 0.45, 0.045, s, 1.0), EfxBit(w, o, 3.0, 4.0, 0.9, 0.45, 0.045, s, 1.0)));
-    float flash = EfxPulse(t, 0.24, 0.05) * EfxFill(EfxSdCircle(w - o, 0.14));
-    return EfxCompose(max(max(s1, s2), em), max(max(k1, k2), max(flash, em * 0.6)), 0.0, 0.0, colA, colB);
-}
-
-// =====================================================================================
-//  1011 불 전갈 · 꼬리 독침  "Tail Sting"   QUAD 1.8 x 1.6  OFFSET (0.5, 0)
-//  꼬리가 위로 크게 휘어 넘어오며 그려지고, 끝의 독침이 꽂히며 작은 불꽃 별이 터진다
-// =====================================================================================
-float4 FX_1011(float2 uv, float t, float4 colA, float4 colB)
-{
-    float2 w = (uv - 0.5) * float2(1.8, 1.6) + float2(0.5, 0.0);
-    float head = EfxEaseOut(EfxPhase(t, 0.0, 0.26));
-    float tail = EfxEaseIn(EfxPhase(t, 0.3, 0.7));
-    float tl = EfxTusk(w, float2(0.18, 0.02), 0.42, 2.6, 0.12, 0.075, head, tail);
-    float tlHot = EfxTusk(w, float2(0.18, 0.02), 0.42, 2.6, 0.12, 0.025, head, tail);
-    float tlRim = EfxTusk(w, float2(0.18, 0.02), 0.42, 2.6, 0.12, 0.1, head, tail);
-    float st = EfxPhase(t, 0.2, 0.6);
-    float stingOn = step(0.001, st) * (1.0 - EfxPhase(t, 0.55, 0.75));
-    float sting = EfxFill(EfxSdSpike(w, float2(0.58, 0.08), float2(0.58 + 0.2 * EfxEaseOut(st), -0.02), 0.045)) * stingOn;
-    float bp = EfxPhase(t, 0.24, 0.7);
-    float burst = EfxFill(EfxSdRays(w - float2(0.8, -0.03), 5.0, 0.045, 0.05 + 0.2 * sin(bp * EFX_PI), 0.3)) * step(0.001, bp) * step(bp, 0.999);
-    float ring = EfxRing(w, float2(0.8, -0.03), 0.04, 0.26, 0.03, bp);
-    return EfxCompose(max(max(tl, sting), max(burst, ring)), max(max(tlHot, sting * 0.6), burst * 0.6), tlRim, 0.0, colA, colB);
-}
-
-// =====================================================================================
-//  1012 용암 게 · 용암 집게  "Magma Pinch"   QUAD 2.2 x 2.0  OFFSET (0.7, 0)
-//  양쪽 집게가 가위처럼 닫히고(어두운 바위 외곽), 닫힌 지점에서 용암 방울이 튄다
-// =====================================================================================
-float4 FX_1012(float2 uv, float t, float4 colA, float4 colB)
-{
-    float2 w = (uv - 0.5) * float2(2.2, 2.0) + float2(0.7, 0.0);
-    float2 tip = float2(0.86, 0.0);
-    float open = 1.0 - EfxEaseIn(EfxPhase(t, 0.0, 0.26));
-    float on = step(0.001, t) * (1.0 - EfxPhase(t, 0.55, 0.8));
-    float2 pu = float2(0.3, 0.22);
-    float2 pd = float2(0.3, -0.22);
-    float2 wu = EfxRot(w - pu, -0.55 * open) + pu;
-    float2 wd = EfxRot(w - pd, 0.55 * open) + pd;
-    float up = EfxTusk(wu, float2(0.58, -0.12), 0.38, 2.4, 0.3, 0.085, 1.0, 0.0) * on;
-    float dn = EfxTusk(wd, float2(0.58, 0.12), 0.38, -2.4, -0.3, 0.085, 1.0, 0.0) * on;
-    float upHot = EfxTusk(wu, float2(0.58, -0.12), 0.38, 2.4, 0.3, 0.03, 1.0, 0.0) * on;
-    float dnHot = EfxTusk(wd, float2(0.58, 0.12), 0.38, -2.4, -0.3, 0.03, 1.0, 0.0) * on;
-    float upRim = EfxTusk(wu, float2(0.58, -0.12), 0.38, 2.4, 0.3, 0.12, 1.0, 0.0) * on;
-    float dnRim = EfxTusk(wd, float2(0.58, 0.12), 0.38, -2.4, -0.3, 0.12, 1.0, 0.0) * on;
-    float s = EfxPhase(t, 0.26, 0.95);
-    float drops = max(max(EfxBit(w, tip, 0.0, 5.0, 1.3, 0.5, 0.07, s, 1.0), EfxBit(w, tip, 1.0, 5.0, 1.3, 0.5, 0.07, s, 1.0)), max(EfxBit(w, tip, 2.0, 5.0, 1.3, 0.5, 0.07, s, 1.0), max(EfxBit(w, tip, 3.0, 5.0, 1.3, 0.5, 0.07, s, 1.0), EfxBit(w, tip, 4.0, 5.0, 1.3, 0.5, 0.07, s, 1.0))));
-    float dropsHot = max(EfxBit(w, tip, 1.0, 5.0, 1.3, 0.5, 0.07, s, 0.45), EfxBit(w, tip, 3.0, 5.0, 1.3, 0.5, 0.07, s, 0.45));
-    float ring = EfxRing(w, tip, 0.06, 0.38, 0.045, EfxPhase(t, 0.25, 0.65));
-    float flash = EfxPulse(t, 0.27, 0.05) * EfxFill(EfxSdCircle(w - tip, 0.2));
-    return EfxCompose(max(max(up, dn), max(drops, ring)), max(max(upHot, dnHot), max(dropsHot, flash)), max(upRim, dnRim), 0.0, colA, colB);
-}
-
-// =====================================================================================
-//  1013 고목 사슴 (보스) · 뿌리 채찍  "Root Lash"   QUAD 3.0 x 2.8  OFFSET (0.95, 0)
-//  가시 돋친 굵은 뿌리 채찍이 위→아래로 크게 휘두르고, 충돌 지점에서 잎 6장이 폭발한다
+//  1013 오우거 (보스) · 대지 강타  "Earthshaker Club"   QUAD 3.0 x 2.8  OFFSET (0.95, 0)
+//  굵은 몽둥이 궤적이 위에서 내려찍고 → 움푹 파인 구덩이(어두운 면) + 균열 7줄 + 흙먼지 뭉게구름 + 돌조각
 // =====================================================================================
 float4 FX_1013(float2 uv, float t, float4 colA, float4 colB)
 {
     float2 w = (uv - 0.5) * float2(3.0, 2.8) + float2(0.95, 0.0);
-    float2 c = float2(0.2, 0.0);
-    float head = EfxEaseOut(EfxPhase(t, 0.0, 0.3));
-    float tail = EfxEaseIn(EfxPhase(t, 0.22, 0.62));
-    float lash = EfxArc(w, c, 0.92, 1.35, -1.35, 0.12, head, tail);
-    float lashHot = EfxArc(w, c, 0.92, 1.35, -1.35, 0.035, head, tail);
-    float lashRim = EfxArc(w, c, 0.92, 1.35, -1.35, 0.16, head, tail);
-    float2 tq = EfxFoldSector(w - c, 22.0, 0.0);
-    float thornShape = EfxFill(EfxSdSpike(tq, float2(0.98, 0.0), float2(1.16, 0.0), 0.05));
-    float thorn = thornShape * saturate(EfxArc(w, c, 1.0, 1.35, -1.35, 0.25, head, tail) * 4.0);
     float2 o = float2(1.15, 0.0);
-    float s = EfxPhase(t, 0.28, 0.95);
-    float m = EfxEaseOut(s);
-    float lv = step(0.001, s) * step(s, 0.999);
-    float sz = 1.0 - s * 0.7;
-    float leaves = 0.0;
-    leaves = max(leaves, EfxFill(EfxSdLeaf(w, o + EfxRot(float2(0.6 * m, 0.0), 1.4), 1.4 + s * 3.0, 0.16 * sz, 0.06 * sz)));
-    leaves = max(leaves, EfxFill(EfxSdLeaf(w, o + EfxRot(float2(0.65 * m, 0.0), 0.75), 0.75 - s * 3.0, 0.15 * sz, 0.055 * sz)));
-    leaves = max(leaves, EfxFill(EfxSdLeaf(w, o + EfxRot(float2(0.7 * m, 0.0), 0.1), 0.1 + s * 4.0, 0.17 * sz, 0.06 * sz)));
-    leaves = max(leaves, EfxFill(EfxSdLeaf(w, o + EfxRot(float2(0.62 * m, 0.0), -0.6), -0.6 - s * 3.0, 0.15 * sz, 0.055 * sz)));
-    leaves = max(leaves, EfxFill(EfxSdLeaf(w, o + EfxRot(float2(0.58 * m, 0.0), -1.3), -1.3 + s * 3.5, 0.16 * sz, 0.06 * sz)));
-    leaves = max(leaves, EfxFill(EfxSdLeaf(w, o + EfxRot(float2(0.45 * m, 0.0), 2.3), 2.3 - s * 3.0, 0.13 * sz, 0.05 * sz)));
-    leaves = leaves * lv;
-    float ring = EfxRing(w, o, 0.1, 0.62, 0.06, EfxPhase(t, 0.28, 0.75));
-    float flash = EfxPulse(t, 0.31, 0.05) * EfxFill(EfxSdCircle(w - o, 0.3));
-    return EfxCompose(max(max(lash, thorn), max(leaves, ring)), max(lashHot, flash), max(lashRim, thorn), 0.0, colA, colB);
+    float2 q = w - o;
+    float head = EfxEaseIn(EfxPhase(t, 0.0, 0.24));
+    float tail = EfxEaseIn(EfxPhase(t, 0.2, 0.5));
+    float club = EfxTusk(w, float2(0.2, 0.0), 0.98, 0.05, 1.5, 0.2, 1.0 - tail, 1.0 - head);
+    float clubHot = EfxTusk(w, float2(0.2, 0.0), 0.98, 0.05, 1.5, 0.075, 1.0 - tail, 1.0 - head);
+    float clubRim = EfxTusk(w, float2(0.2, 0.0), 0.98, 0.05, 1.5, 0.26, 1.0 - tail, 1.0 - head);
+    float hit = EfxPhase(t, 0.22, 1.0);
+    float on = step(0.001, hit) * step(hit, 0.999);
+    float crater = EfxFill(EfxSdEllipse(q, float2(0.34, 0.3) * EfxEaseOut(saturate(hit * 4.0)))) * (1.0 - EfxPhase(hit, 0.5, 1.0)) * on;
+    float crackDraw = EfxEaseOut(EfxPhase(t, 0.23, 0.36));
+    float crackFade = EfxPhase(t, 0.62, 0.92);
+    float2 cq = EfxFoldSector(q, 7.0, 0.2);
+    float cw = cq.y + 0.03 * sin(cq.x * 22.0 + 1.0);
+    float crack = EfxFill(max(abs(cw) - 0.03 * saturate(1.0 - cq.x / 0.8), max(cq.x - 0.8 * crackDraw, 0.25 - cq.x))) * (1.0 - crackFade) * step(0.001, crackDraw);
+    float ring = EfxRing(w, o, 0.2, 0.95, 0.09, EfxPhase(t, 0.22, 0.75));
+    float ring2 = EfxRing(w, o, 0.12, 0.62, 0.05, EfxPhase(t, 0.3, 0.85));
+    float dust = 0.0;
+    float dustHot = 0.0;
+    float ds = EfxPhase(t, 0.24, 0.9);
+    for (int i = 0; i < 5; i++)
+    {
+        float da = i * (EFX_TAU / 5.0) + 0.6;
+        float dh = EfxEaseOut(saturate(ds * 1.6));
+        float dt = EfxEaseIn(ds);
+        float2 dc = o + float2(cos(da), sin(da)) * 0.35;
+        dust = max(dust, EfxArc(w, dc, 0.18 + 0.22 * EfxEaseOut(ds), da - 1.2, da + 1.2, 0.06, dh, dt) * step(0.001, ds));
+    }
+    float rs = EfxPhase(t, 0.24, 0.85);
+    float rocks = 0.0;
+    for (int k = 0; k < 6; k++)
+    {
+        float ra = k * 1.05 + 0.5;
+        float2 rc = o + float2(cos(ra), sin(ra)) * (0.75 + 0.15 * EfxHash11(k * 3.7)) * EfxEaseOut(rs);
+        float rr = 0.07 * (1.0 - rs * 0.6) * (0.8 + 0.4 * EfxHash11(k * 1.9));
+        rocks = max(rocks, EfxFill(EfxSdRhombus(EfxRot(w - rc, rs * (5.0 + k)), float2(rr, rr * 0.75))));
+    }
+    rocks = rocks * step(0.001, rs) * step(rs, 0.999);
+    float flash = EfxHit(t, 0.23, 0.05) * EfxFill(EfxSdCircle(q, 0.32));
+    float body = max(max(club, ring), max(max(dust, ring2), rocks));
+    return EfxCompose(body, max(max(clubHot, flash), dust * 0.4), max(clubRim, rocks), max(crater, crack), colA, colB);
 }
 
 // =====================================================================================
-//  1014 서리 매머드 (보스) · 엄니 지진  "Tusk Quake"   QUAD 3.0 x 2.8  OFFSET (0.95, 0)
-//  위·아래 두 엄니가 안쪽으로 쓸어 모이고, 충돌 지점에 얼음 고드름 8개가 솟았다 산산조각
+//  1004 서리 도롱뇽 · 서리 침 뱉기  "Frost Spit"   QUAD 1.8 x 1.4  OFFSET (0.55, 0)
+//  얼음 침 덩어리가 서리 꼬리를 끌며 날아가 → 6갈래 눈꽃(곁가지)으로 피었다가 조각나 깨짐 + 서리 고리
+// =====================================================================================
+float4 FX_1004(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = (uv - 0.5) * float2(1.8, 1.4) + float2(0.55, 0.0);
+    float2 o = float2(0.7, 0.0);
+    float fl = EfxPhase(t, 0.0, 0.24);
+    float gx = lerp(0.1, 0.7, EfxEaseOut(fl));
+    float lob = 0.06 * sin(fl * EFX_PI);
+    float2 gc = float2(gx, lob);
+    float globOn = step(0.001, t) * (1.0 - step(0.24, t));
+    float gr = 0.075 * (1.0 + 0.35 * sin(fl * EFX_PI));
+    float glob = EfxFill(EfxSdCircle(w - gc, gr)) * globOn;
+    float globHot = EfxFill(EfxSdCircle(w - gc - float2(0.015, 0.015), gr * 0.45)) * globOn;
+    float globRim = EfxFill(EfxSdCircle(w - gc, gr + 0.03)) * globOn;
+    float puffs = 0.0;
+    for (int i = 0; i < 3; i++)
+    {
+        float lag = (i + 1.0) * 0.07;
+        float fx = EfxPhase(t, lag, 0.24 + lag);
+        float2 pc = float2(lerp(0.1, 0.7, EfxEaseOut(fx)), 0.06 * sin(fx * EFX_PI));
+        puffs = max(puffs, EfxFill(EfxSdCircle(w - pc, gr * (0.75 - 0.18 * i))) * step(0.001, fx) * step(fx, 0.999));
+    }
+    float s = EfxPhase(t, 0.22, 1.0);
+    float2 q = w - o;
+    float grow = EfxEaseOutBack(saturate(s * 2.6));
+    float shatter = EfxPhase(s, 0.42, 1.0);
+    float alive = EfxAlive(EfxSectorId(q, 6.0, 0.0), shatter, 4.0) * (1.0 - shatter) * step(0.001, s);
+    float arms = EfxFill(EfxSdRays(q, 6.0, 0.055, 0.07 + 0.32 * grow, 0.0));
+    float2 f = EfxFoldSector(q, 6.0, 0.0);
+    float2 fb = float2(f.x, abs(f.y));
+    float br1 = EfxFill(EfxSdSegment(fb, float2(0.16, 0.0) * grow, float2(0.25, 0.085) * grow) - 0.022);
+    float br2 = EfxFill(EfxSdSegment(fb, float2(0.25, 0.0) * grow, float2(0.31, 0.055) * grow) - 0.017);
+    float flake = max(arms, max(br1, br2)) * alive;
+    float flakeHot = EfxFill(EfxSdRays(q, 6.0, 0.02, 0.05 + 0.25 * grow, 0.0)) * alive;
+    float flakeRim = EfxFill(EfxSdRays(q, 6.0, 0.085, 0.1 + 0.32 * grow, 0.0)) * alive;
+    float ring = EfxRing(w, o, 0.1, 0.52, 0.04, EfxPhase(t, 0.22, 0.8));
+    float bits = 0.0;
+    for (int k = 0; k < 6; k++)
+    {
+        bits = max(bits, EfxBit(w, o, k, 6.0, 3.0, 0.48, 0.03, EfxPhase(t, 0.3, 1.0), 1.0));
+    }
+    float flash = EfxHit(t, 0.22, 0.04) * EfxFill(EfxSdCircle(q, 0.17));
+    float body = max(max(glob, puffs), max(max(flake, ring), bits));
+    float hot = max(max(globHot, flakeHot), max(flash, bits * 0.6));
+    return EfxCompose(body, hot, max(globRim, flakeRim), 0.0, colA, colB);
+}
+
+// =====================================================================================
+//  1005 겨울 마녀 · 혹한의 숨결  "Chill Breath"   QUAD 1.8 x 1.6  OFFSET (0.5, 0)
+//  부채꼴로 퍼지는 물결 바람 리본 3줄 + 흩날리는 눈송이 → 끝에서 서리 소용돌이가 말려 사라짐
+// =====================================================================================
+float4 FX_1005(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = (uv - 0.5) * float2(1.8, 1.6) + float2(0.5, 0.0);
+    float2 o = float2(0.82, 0.0);
+    float gust = 0.0;
+    float gustHot = 0.0;
+    float gustRim = 0.0;
+    for (int i = 0; i < 3; i++)
+    {
+        float yo = (i - 1.0) * 0.2;
+        float t0 = abs(i - 1.0) * 0.07;
+        float hd = lerp(0.08, 1.05, EfxEaseOut(EfxPhase(t, t0, t0 + 0.38)));
+        float tl = lerp(0.08, 1.05, EfxEaseIn(EfxPhase(t, t0 + 0.14, t0 + 0.68)));
+        float2 p = float2(w.x, w.y - yo * (0.35 + 0.75 * w.x));
+        float ph = -t * 26.0 + i * 2.1;
+        gust = max(gust, EfxWave(p, tl, hd, 0.05, 13.0, ph, 0.045));
+        gustHot = max(gustHot, EfxWave(p, tl, hd, 0.05, 13.0, ph, 0.016));
+        gustRim = max(gustRim, EfxWave(p, tl, hd, 0.05, 13.0, ph, 0.07));
+    }
+    float sw = EfxPhase(t, 0.3, 0.9);
+    float swHead = EfxEaseOut(saturate(sw * 1.8));
+    float swTail = EfxEaseIn(sw);
+    float swirl = EfxArc(w, o, 0.17 - 0.07 * sw, -2.6, 2.6, 0.05, swHead, swTail);
+    float swirlIn = EfxArc(w, o, 0.09 - 0.04 * sw, 2.6, -2.2, 0.035, swHead, swTail);
+    float flakes = 0.0;
+    for (int k = 0; k < 5; k++)
+    {
+        float fs = EfxPhase(t, 0.05 + k * 0.05, 0.75 + k * 0.05);
+        float ang = (EfxHash11(k * 4.3) - 0.5) * 1.1;
+        float2 fc = float2(0.15, 0.0) + float2(cos(ang), sin(ang)) * (0.95 * EfxEaseOut(fs));
+        float2 fq = EfxRot(w - fc, fs * 6.0 + k);
+        flakes = max(flakes, EfxFill(EfxSdRays(fq, 4.0, 0.022, 0.05 * (1.0 - fs * 0.5), 0.0)) * step(0.001, fs) * step(fs, 0.999));
+    }
+    float body = max(max(gust, swirl), max(swirlIn, flakes));
+    float hot = max(max(gustHot, flakes * 0.7), max(swirl, swirlIn) * 0.35);
+    return EfxCompose(body, hot, gustRim, 0.0, colA, colB);
+}
+
+// =====================================================================================
+//  1006 얼음 골렘 · 빙결 돌출  "Glacier Spikes"   QUAD 2.2 x 1.6  OFFSET (0.75, 0)
+//  바닥을 따라 금이 달려가며 얼음 결정 3다발이 차례로 솟고(EaseOutBack) → 마지막 다발에서 충격 링, 조각나 깨짐
+// =====================================================================================
+float4 FX_1006(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = (uv - 0.5) * float2(2.2, 1.6) + float2(0.75, 0.0);
+    float run = EfxEaseOut(EfxPhase(t, 0.0, 0.3));
+    float runFade = EfxPhase(t, 0.55, 0.85);
+    float fy = 0.035 * sin(w.x * 17.0) + 0.02 * sin(w.x * 41.0);
+    float fis = EfxFill(max(abs(w.y - fy) - 0.022, max(w.x - (0.12 + 0.95 * run), 0.12 - w.x))) * (1.0 - runFade) * step(0.001, run);
+    float cry = 0.0;
+    float cryHot = 0.0;
+    float cryRim = 0.0;
+    for (int i = 0; i < 3; i++)
+    {
+        float cx = 0.38 + i * 0.29;
+        float t0 = 0.05 + i * 0.08;
+        float g = EfxEaseOutBack(EfxPhase(t, t0, t0 + 0.2));
+        float sh = EfxPhase(t, t0 + 0.34, t0 + 0.62);
+        float sc = 0.75 + 0.25 * i;
+        float2 cc = float2(cx, 0.035 * sin(cx * 17.0) + 0.02 * sin(cx * 41.0));
+        float seed = 0.4 + i * 0.9;
+        cry = max(cry, EfxCrystal(w, cc, 5.0, 0.11 * sc, 0.32 * sc, g, sh, seed));
+        cryHot = max(cryHot, EfxCrystal(w, cc, 5.0, 0.04 * sc, 0.24 * sc, g, sh, seed));
+        cryRim = max(cryRim, EfxCrystal(w, cc, 5.0, 0.15 * sc, 0.36 * sc, g, sh, seed));
+    }
+    float2 o = float2(0.96, 0.0);
+    float ring = EfxRing(w, o, 0.1, 0.5, 0.05, EfxPhase(t, 0.26, 0.8));
+    float bits = 0.0;
+    for (int k = 0; k < 6; k++)
+    {
+        bits = max(bits, EfxBit(w, o, k, 6.0, 3.1, 0.5, 0.035, EfxPhase(t, 0.45, 1.0), 1.0));
+    }
+    float flash = EfxHit(t, 0.25, 0.05) * EfxFill(EfxSdCircle(w - o, 0.2));
+    float body = max(max(fis, cry), max(ring, bits));
+    return EfxCompose(body, max(max(cryHot, flash), bits * 0.5), max(cryRim, fis), 0.0, colA, colB);
+}
+
+// =====================================================================================
+//  1014 서리 거인 (보스) · 서리 도끼 내려찍기  "Rime Cleaver"   QUAD 3.0 x 2.8  OFFSET (0.95, 0)
+//  넓은 도끼날 반월 궤적 → 착지점에서 앞으로 갈라지는 얼음 균열 + 양옆으로 번갈아 솟는 고드름 → 서리 노바 링
 // =====================================================================================
 float4 FX_1014(float2 uv, float t, float4 colA, float4 colB)
 {
     float2 w = (uv - 0.5) * float2(3.0, 2.8) + float2(0.95, 0.0);
-    float head = EfxEaseOut(EfxPhase(t, 0.0, 0.28));
-    float tail = EfxEaseIn(EfxPhase(t, 0.24, 0.6));
-    float t1 = EfxTusk(w, float2(0.55, -0.35), 0.72, 2.3, 0.45, 0.13, head, tail);
-    float t2 = EfxTusk(w, float2(0.55, 0.35), 0.72, -2.3, -0.45, 0.13, head, tail);
-    float h1 = EfxTusk(w, float2(0.55, -0.35), 0.72, 2.3, 0.45, 0.045, head, tail);
-    float h2 = EfxTusk(w, float2(0.55, 0.35), 0.72, -2.3, -0.45, 0.045, head, tail);
-    float r1 = EfxTusk(w, float2(0.55, -0.35), 0.72, 2.3, 0.45, 0.17, head, tail);
-    float r2 = EfxTusk(w, float2(0.55, 0.35), 0.72, -2.3, -0.45, 0.17, head, tail);
-    float2 o = float2(1.2, 0.0);
-    float2 q = w - o;
-    float s = EfxPhase(t, 0.28, 0.98);
-    float grow = EfxEaseOutBack(saturate(s * 2.2));
-    float shatter = EfxPhase(s, 0.45, 1.0);
-    float ice = EfxFill(EfxSdRays(q, 8.0, 0.075, 0.12 + 0.42 * grow, 0.2)) * EfxAlive(EfxSectorId(q, 8.0, 0.2), shatter, 5.0) * (1.0 - shatter) * step(0.001, s) * step(s, 0.999);
-    float iceHot = EfxFill(EfxSdRays(q, 8.0, 0.03, 0.08 + 0.3 * grow, 0.2)) * EfxAlive(EfxSectorId(q, 8.0, 0.2), shatter, 5.0) * (1.0 - shatter) * step(0.001, s) * step(s, 0.999);
-    float ring = EfxRing(w, o, 0.1, 0.75, 0.06, EfxPhase(t, 0.28, 0.8));
-    float flash = EfxPulse(t, 0.31, 0.05) * EfxFill(EfxSdCircle(q, 0.3));
-    return EfxCompose(max(max(t1, t2), max(ice, ring)), max(max(h1, h2), max(iceHot, flash)), max(r1, r2), 0.0, colA, colB);
+    float2 o = float2(1.0, 0.0);
+    float head = EfxEaseIn(EfxPhase(t, 0.0, 0.22));
+    float tail = EfxEaseIn(EfxPhase(t, 0.18, 0.48));
+    float axe = EfxArc(w, float2(0.15, 0.0), 0.88, -0.1, 1.55, 0.17, 1.0 - tail, 1.0 - head);
+    float axeHot = EfxArc(w, float2(0.15, 0.0), 0.88, -0.1, 1.55, 0.06, 1.0 - tail, 1.0 - head);
+    float axeRim = EfxArc(w, float2(0.15, 0.0), 0.88, -0.1, 1.55, 0.23, 1.0 - tail, 1.0 - head);
+    float edge = EfxArc(w, float2(0.15, 0.0), 1.02, -0.1, 1.55, 0.03, 1.0 - tail, 1.0 - head);
+    float run = EfxEaseOut(EfxPhase(t, 0.22, 0.42));
+    float runFade = EfxPhase(t, 0.62, 0.92);
+    float x0 = 0.85;
+    float x1 = x0 + 1.1 * run;
+    float fy = 0.03 * sin(w.x * 15.0);
+    float fis = EfxFill(max(abs(w.y - fy) - 0.03 * saturate((x1 - w.x) * 3.0), max(w.x - x1, x0 - w.x))) * (1.0 - runFade) * step(0.001, run);
+    float cell = floor((w.x - x0) / 0.19);
+    float lx = (frac((w.x - x0) / 0.19) - 0.5) * 0.19;
+    float side = step(0.5, frac(cell * 0.5)) * 2.0 - 1.0;
+    float cellX = x0 + (cell + 0.5) * 0.19;
+    float rise = EfxEaseOutBack(saturate((x1 - cellX) / 0.18)) * step(0.0, cell) * step(cell, 5.0);
+    float shatter = EfxPhase(t, 0.55, 0.95);
+    float spikeLen = (0.26 + 0.1 * EfxHash11(cell + 3.0)) * rise * (1.0 - 0.3 * cell / 5.0);
+    float2 sp = float2(lx, w.y - fy);
+    float spike = EfxFill(EfxSdSpike(sp, float2(0.0, 0.0), float2(0.02 * side, side * max(spikeLen, 0.002)), 0.085)) * step(0.001, rise) * EfxAlive(cell, shatter, 2.0) * (1.0 - shatter);
+    float spikeHot = EfxFill(EfxSdSpike(sp, float2(0.0, 0.0), float2(0.02 * side, side * max(spikeLen * 0.8, 0.002)), 0.03)) * step(0.001, rise) * EfxAlive(cell, shatter, 2.0) * (1.0 - shatter);
+    float nova = EfxRing(w, o, 0.15, 0.95, 0.07, EfxPhase(t, 0.22, 0.8));
+    float flash = EfxHit(t, 0.22, 0.05) * EfxFill(EfxSdCircle(w - o, 0.3));
+    float body = max(max(axe, fis), max(spike, nova));
+    float hot = max(max(axeHot, edge), max(spikeHot, flash));
+    return EfxCompose(body, hot, max(axeRim, spike), 0.0, colA, colB);
 }
 
 // =====================================================================================
-//  1015 스핑크스 (보스) · 파라오의 할퀴기  "Pharaoh Swipe"   QUAD 3.0 x 2.8  OFFSET (0.95, 0)
-//  금빛 발톱 세 줄이 동심원 궤적으로 쓸고, 충돌 지점에 태양 원반과 광선 12개가 떠올랐다 흩어진다
+//  1007 박쥐 · 초음파 물기  "Screech Bite"   QUAD 1.7 x 1.4  OFFSET (0.5, 0)
+//  입에서 초음파 호(弧) 3겹이 차례로 퍼져 나가고 → 위·아래 송곳니가 콕 박혀 두 개의 물린 자국 + 핏방울
+// =====================================================================================
+float4 FX_1007(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = (uv - 0.5) * float2(1.7, 1.4) + float2(0.5, 0.0);
+    float2 m = w - float2(0.05, 0.0);
+    float rr = length(m);
+    float aa = abs(atan2(m.y, m.x));
+    float waves = 0.0;
+    for (int i = 0; i < 3; i++)
+    {
+        float ws = EfxPhase(t, i * 0.09, i * 0.09 + 0.45);
+        float r = 0.14 + 0.62 * EfxEaseOut(ws);
+        float spread = 0.55 + 0.25 * ws;
+        float amask = saturate((spread - aa) / 0.08);
+        waves = max(waves, EfxStroke(rr - r, 0.05 * (1.0 - 0.7 * ws)) * amask * step(0.001, ws) * step(ws, 0.999));
+    }
+    float2 o = float2(0.7, 0.0);
+    float bite = EfxPhase(t, 0.18, 0.42);
+    float close = EfxEaseIn(bite);
+    float on = step(0.001, bite) * (1.0 - EfxPhase(t, 0.5, 0.65));
+    float gap = 0.2 - 0.14 * close;
+    float2 fq = float2(abs(w.x - o.x), abs(w.y - o.y));
+    float fang = EfxFill(EfxSdSpike(fq, float2(0.06, gap + 0.12), float2(0.06, gap - 0.02), 0.05)) * on;
+    float fangRim = EfxFill(EfxSdSpike(fq, float2(0.06, gap + 0.14), float2(0.06, gap - 0.04), 0.075)) * on;
+    float ps = EfxPhase(t, 0.4, 1.0);
+    float pOn = step(0.001, ps) * step(ps, 0.999);
+    float holes = EfxFill(EfxSdCircle(fq - float2(0.06, 0.06), 0.035 * (1.0 - 0.5 * ps))) * pOn;
+    float holeRim = EfxFill(EfxSdCircle(fq - float2(0.06, 0.06), 0.06 * (1.0 - 0.5 * ps))) * pOn;
+    float drops = 0.0;
+    for (int k = 0; k < 4; k++)
+    {
+        drops = max(drops, EfxBit(w, o, k, 4.0, 1.2, 0.3, 0.035, EfxPhase(t, 0.4, 0.95), 1.0));
+    }
+    float flash = EfxHit(t, 0.4, 0.04) * EfxFill(EfxSdCircle(w - o, 0.16));
+    float body = max(max(waves, fang), drops);
+    return EfxCompose(body, max(max(fang * 0.5, flash), waves * 0.35), max(fangRim, holeRim), holes, colA, colB);
+}
+
+// =====================================================================================
+//  1008 블레미에 · 가슴 아가리  "Chest Maw"   QUAD 1.8 x 1.6  OFFSET (0.55, 0)
+//  몸통에 달린 넓은 입: 톱니 이빨 두 줄이 어두운 아가리를 물고 닫힘 → 와작! 방사 집중선 + 부스러기
+// =====================================================================================
+float4 FX_1008(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = (uv - 0.5) * float2(1.8, 1.6) + float2(0.55, 0.0);
+    float2 o = float2(0.66, 0.0);
+    float2 q = w - o;
+    float close = EfxEaseIn(EfxPhase(t, 0.0, 0.26));
+    float bounce = 0.03 * sin(EfxPhase(t, 0.26, 0.42) * EFX_PI);
+    float g = 0.26 * (1.0 - close) + bounce;
+    float on = step(0.001, t) * (1.0 - EfxPhase(t, 0.5, 0.72));
+    float curve = 0.9 * q.x * q.x;
+    float tri = abs(frac(q.x * 7.0 + 0.5) - 0.5) * 2.0;
+    float yu = q.y + curve;
+    float yd = -(q.y + curve);
+    float inner = g + 0.075 * tri;
+    float halfW = 0.36;
+    float endCap = abs(q.x) - halfW;
+    float upD = max(max(inner - yu, yu - (g + 0.17)), endCap);
+    float dnD = max(max(inner - yd, yd - (g + 0.17)), endCap);
+    float jaws = EfxFill(min(upD, dnD)) * on;
+    float jawRim = EfxFill(min(upD, dnD) - 0.035) * on;
+    float teethHot = EfxFill(max(max(inner - yu, yu - (g + 0.07)), endCap + 0.03)) * on;
+    float teethHot2 = EfxFill(max(max(inner - yd, yd - (g + 0.07)), endCap + 0.03)) * on;
+    float maw = EfxFill(EfxSdEllipse(float2(q.x, q.y + curve), float2(halfW * 0.95, g + 0.04))) * on * (1.0 - step(0.3, t));
+    float s = EfxPhase(t, 0.26, 0.8);
+    float sOn = step(0.001, s) * step(s, 0.999);
+    float2 rq = EfxFoldSector(q, 8.0, 0.39);
+    float r0 = 0.3 + 0.18 * EfxEaseOut(s);
+    float speed = EfxFill(max(abs(rq.y) - 0.022 * (1.0 - s), max(rq.x - (r0 + 0.16 * (1.0 - s)), r0 - rq.x))) * sOn;
+    float crumbs = 0.0;
+    for (int i = 0; i < 6; i++)
+    {
+        crumbs = max(crumbs, EfxBit(w, o, i, 6.0, 3.1, 0.42, 0.04, EfxPhase(t, 0.27, 0.95), 1.0));
+    }
+    float flash = EfxHit(t, 0.26, 0.05) * EfxFill(EfxSdEllipse(q, float2(0.32, 0.12)));
+    float body = max(max(jaws, speed), crumbs);
+    float hot = max(max(teethHot, teethHot2) * 0.8, flash);
+    return EfxCompose(body, hot, jawRim, maw, colA, colB);
+}
+
+// =====================================================================================
+//  1009 뱀파이어 · 진홍 망토 베기 + 흡혈  "Crimson Drain"   QUAD 2.0 x 1.8  OFFSET (0.65, 0)
+//  망토 그림자(어두운 면)를 끄는 굵은 핏빛 초승달 베기 → 베인 자리의 핏방울 6개가 곡선을 그리며 뱀파이어에게 빨려 돌아옴
+// =====================================================================================
+float4 FX_1009(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = (uv - 0.5) * float2(2.0, 1.8) + float2(0.65, 0.0);
+    float2 c = float2(0.1, 0.0);
+    float head = EfxEaseOut(EfxPhase(t, 0.0, 0.26));
+    float tail = EfxEaseIn(EfxPhase(t, 0.16, 0.5));
+    float slash = EfxArc(w, c, 0.66, 1.3, -1.3, 0.11, head, tail);
+    float slashHot = EfxArc(w, c, 0.66, 1.3, -1.3, 0.035, head, tail);
+    float slashRim = EfxArc(w, c, 0.66, 1.3, -1.3, 0.145, head, tail);
+    float shade = EfxArc(w, c - float2(0.07, 0.0), 0.56, 1.3, -1.3, 0.13, EfxEaseOut(EfxPhase(t, 0.03, 0.3)), EfxEaseIn(EfxPhase(t, 0.2, 0.56)));
+    float2 o = float2(0.74, 0.0);
+    float s = EfxPhase(t, 0.24, 1.0);
+    float burst = EfxEaseOut(saturate(s * 3.5));
+    float bk = EfxPhase(s, 0.22, 0.85);
+    float back = bk * bk * (3.0 - 2.0 * bk);
+    float drops = 0.0;
+    float dropsHot = 0.0;
+    for (int i = 0; i < 6; i++)
+    {
+        float ang = -1.25 + i * 0.5 + (EfxHash11(i * 3.3) - 0.5) * 0.3;
+        float2 pOut = o + float2(cos(ang), sin(ang)) * (0.2 + 0.08 * EfxHash11(i * 1.7)) * burst;
+        float2 home = float2(0.12, 0.0);
+        float2 mid = lerp(pOut, home, back);
+        float2 bend = float2(0.0, sin(back * EFX_PI) * (i - 2.5) * 0.06);
+        float2 pc = mid + bend;
+        float r = 0.065 * (1.0 - 0.5 * back);
+        float2 dirv = pOut - home;
+        float2 tq = EfxRot(w - pc, -atan2(-dirv.y, -dirv.x));
+        float drop = EfxFill(EfxSdSpike(tq, float2(0.0, 0.0), float2(-r * (1.0 + 3.0 * back), 0.0), r));
+        drops = max(drops, drop * step(0.001, s) * step(s, 0.999));
+        dropsHot = max(dropsHot, EfxFill(EfxSdCircle(w - pc - float2(r * 0.25, r * 0.25), r * 0.35)) * step(0.001, s) * step(s, 0.999));
+    }
+    float flash = EfxHit(t, 0.24, 0.05) * EfxFill(EfxSdCircle(w - o, 0.18));
+    return EfxCompose(max(slash, drops), max(max(slashHot, dropsHot), flash), slashRim, shade * 0.85, colA, colB);
+}
+
+// =====================================================================================
+//  1015 만티코어 주교 (보스) · 성스러운 꼬리 가시  "Sanctified Spines"   QUAD 3.0 x 2.4  OFFSET (0.95, 0)
+//  꼬리 가시 3발이 부채꼴로 연달아 날아가 꽂히고 → 꽂힌 곳마다 금빛 십자 섬광 + 중앙에 묵주 구슬 후광이 돌다 흩어짐
 // =====================================================================================
 float4 FX_1015(float2 uv, float t, float4 colA, float4 colB)
 {
-    float2 w = (uv - 0.5) * float2(3.0, 2.8) + float2(0.95, 0.0);
-    float2 c = float2(0.05, 0.0);
-    float tail = EfxEaseIn(EfxPhase(t, 0.22, 0.6));
-    float h0 = EfxEaseOut(EfxPhase(t, 0.0, 0.24));
-    float h1 = EfxEaseOut(EfxPhase(t, 0.04, 0.28));
-    float h2 = EfxEaseOut(EfxPhase(t, 0.08, 0.32));
-    float a0 = EfxArc(w, c, 0.78, 1.15, -1.15, 0.065, h0, tail);
-    float a1 = EfxArc(w, c, 0.96, 1.15, -1.15, 0.075, h1, tail);
-    float a2 = EfxArc(w, c, 1.14, 1.15, -1.15, 0.065, h2, tail);
-    float k0 = EfxArc(w, c, 0.78, 1.15, -1.15, 0.022, h0, tail);
-    float k1 = EfxArc(w, c, 0.96, 1.15, -1.15, 0.026, h1, tail);
-    float k2 = EfxArc(w, c, 1.14, 1.15, -1.15, 0.022, h2, tail);
-    float2 o = float2(1.2, 0.0);
-    float2 q = w - o;
-    float s = EfxPhase(t, 0.28, 0.98);
-    float grow = EfxEaseOutBack(saturate(s * 2.0));
-    float fade = EfxPhase(s, 0.4, 0.85);
-    float on = step(0.001, s) * step(s, 0.999);
-    float disk = EfxFill(EfxSdCircle(q, 0.17 * grow)) * (1.0 - fade) * on;
-    float halo = EfxStroke(EfxSdCircle(q, 0.3 * grow), 0.025) * (1.0 - fade) * on;
-    float rays = EfxFill(max(EfxSdRays(q, 12.0, 0.045, 0.62 * grow, s * 0.8), 0.36 * grow - length(q))) * EfxAlive(EfxSectorId(q, 12.0, s * 0.8), fade, 9.0) * on;
-    float dark = EfxStroke(EfxSdCircle(q, 0.235 * grow), 0.03) * (1.0 - fade) * on;
-    return EfxCompose(max(max(a0, a1), max(a2, max(halo, rays))), max(max(k0, k1), max(k2, disk)), 0.0, dark, colA, colB);
+    float2 w = (uv - 0.5) * float2(3.0, 2.4) + float2(0.95, 0.0);
+    float2 base = float2(0.2, 0.0);
+    float spines = 0.0;
+    float spinesHot = 0.0;
+    float spinesRim = 0.0;
+    float trails = 0.0;
+    float flares = 0.0;
+    for (int k = 0; k < 3; k++)
+    {
+        float ang = (k - 1.0) * 0.4;
+        float2 dir = float2(cos(ang), sin(ang));
+        float t0 = abs(k - 1.0) * 0.06;
+        float fl = EfxPhase(t, t0, t0 + 0.26);
+        float d = 0.3 + 0.95 * EfxEaseOut(fl);
+        float2 tip = base + dir * d;
+        float2 tl = base + dir * (d - 0.3);
+        float on = step(0.001, fl) * (1.0 - EfxPhase(t, 0.62, 0.8));
+        spines = max(spines, EfxFill(EfxSdSpike(w, tl, tip, 0.05)) * on);
+        spinesHot = max(spinesHot, EfxFill(EfxSdSpike(w, tl + dir * 0.06, tip, 0.018)) * on);
+        spinesRim = max(spinesRim, EfxFill(EfxSdSpike(w, tl - dir * 0.03, tip + dir * 0.03, 0.08)) * on);
+        float tr = EfxFill(EfxSdSegment(w, base + dir * 0.3, tl) - 0.012 * (1.0 - fl)) * step(0.001, fl) * step(fl, 0.999);
+        trails = max(trails, tr);
+        float g = EfxPhase(t, t0 + 0.24, t0 + 0.6);
+        float2 land = base + dir * 1.25;
+        float gOn = step(0.001, g) * step(g, 0.999);
+        float crs = EfxFill(EfxSdRays(w - land, 4.0, 0.045, 0.06 + 0.26 * sin(g * EFX_PI), 0.0)) * gOn;
+        float ring = EfxRing(w, land, 0.04, 0.26, 0.03, g);
+        flares = max(flares, max(crs, ring));
+    }
+    float2 o = float2(1.32, 0.0);
+    float hs = EfxPhase(t, 0.3, 1.0);
+    float hOn = step(0.001, hs) * step(hs, 0.999);
+    float hr = 0.5 * EfxEaseOutBack(saturate(hs * 2.5));
+    float hf = EfxPhase(hs, 0.45, 1.0);
+    float halo = EfxStroke(EfxSdCircle(w - o, hr), 0.022 * (1.0 - hf)) * hOn;
+    float2 bq = EfxFoldSector(w - o, 10.0, hs * 2.0);
+    float beads = EfxFill(EfxSdCircle(bq - float2(hr, 0.0), 0.045 * (1.0 - hf))) * EfxAlive(EfxSectorId(w - o, 10.0, hs * 2.0), hf, 7.0) * hOn;
+    float flash = EfxHit(t, 0.28, 0.035) * EfxFill(EfxSdCircle(w - o, 0.2));
+    float body = max(max(spines, trails), max(flares, max(halo, beads)));
+    float hot = max(max(spinesHot, flares * 0.6), max(beads * 0.5, flash));
+    return EfxCompose(body, hot, spinesRim, 0.0, colA, colB);
 }
 
 // =====================================================================================
-//  1016 레드 드래곤 (보스) · 지옥불 숨결  "Inferno Maw"   QUAD 3.2 x 2.4  OFFSET (1.1, 0)
-//  입 앞에서 원뿔형 화염이 뻗어 나가며(극좌표 UV 왜곡으로 혀 모양 불꽃), 뿌리부터 꺼진다
+//  1010 임프 · 지옥 삼지창 찌르기  "Hellfork Jab"   QUAD 1.8 x 1.4  OFFSET (0.55, 0)
+//  작은 삼지창이 튀어나가(EaseOutBack) 찌르고 → 세 갈래 끝마다 불꽃이 팡 터지고 불씨가 튐 → 창이 뒤로 빠짐
+// =====================================================================================
+float4 FX_1010(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = ((uv - 0.5) * float2(1.8, 1.4) + float2(0.55, 0.0)) / 1.25;
+    float tipX = 0.22 + 0.55 * EfxEaseOutBack(EfxPhase(t, 0.0, 0.22)) - 0.25 * EfxEaseIn(EfxPhase(t, 0.45, 0.75));
+    float on = step(0.001, t) * (1.0 - EfxPhase(t, 0.6, 0.78));
+    float bx = tipX - 0.2;
+    float2 fq = float2(w.x, abs(w.y));
+    float mid = EfxSdSpike(w, float2(bx, 0.0), float2(tipX, 0.0), 0.04);
+    float sideP = EfxSdSpike(fq, float2(bx, 0.1), float2(tipX - 0.05, 0.1), 0.035);
+    float bar = EfxSdSegment(w, float2(bx, -0.11), float2(bx, 0.11)) - 0.026;
+    float shaft = EfxSdSegment(w, float2(bx - 0.4, 0.0), float2(bx, 0.0)) - 0.02;
+    float hook = EfxSdSegment(fq, float2(bx, 0.1), float2(bx + 0.02, 0.11)) - 0.03;
+    float forkD = min(min(mid, sideP), min(min(bar, shaft), hook));
+    float fork = EfxFill(forkD) * on;
+    float forkRim = EfxFill(forkD - 0.035) * on;
+    float forkHot = EfxFill(min(EfxSdSpike(w, float2(bx, 0.0), float2(tipX, 0.0), 0.014), EfxSdSpike(fq, float2(bx, 0.1), float2(tipX - 0.05, 0.1), 0.012))) * on;
+    float ps = EfxPhase(t, 0.18, 0.6);
+    float pOn = step(0.001, ps) * step(ps, 0.999);
+    float pops = 0.0;
+    for (int i = 0; i < 3; i++)
+    {
+        float py = (i - 1.0) * 0.1;
+        float2 pc = float2(0.79 - abs(i - 1.0) * 0.05 + 0.04, py);
+        float fr = EfxSdRays(w - pc, 5.0, 0.05, 0.05 + 0.15 * sin(ps * EFX_PI), i * 1.3 + ps * 3.0);
+        pops = max(pops, EfxFill(min(fr, EfxSdCircle(w - pc, 0.06 * sin(ps * EFX_PI)))) * pOn);
+    }
+    float2 o = float2(0.82, 0.0);
+    float em = 0.0;
+    for (int k = 0; k < 5; k++)
+    {
+        em = max(em, EfxBit(w, o, k, 5.0, 1.4, 0.45, 0.04, EfxPhase(t, 0.2, 0.95), 1.0));
+    }
+    float flash = EfxHit(t, 0.2, 0.05) * EfxFill(EfxSdCircle(w - o, 0.15));
+    float body = max(max(fork, pops), em);
+    float hot = max(max(forkHot, pops * 0.55), max(flash, em * 0.6));
+    return EfxCompose(body, hot, forkRim, 0.0, colA, colB);
+}
+
+// =====================================================================================
+//  1011 이프리트 · 화염 장타  "Cinder Palm"   QUAD 1.9 x 1.7  OFFSET (0.55, 0)
+//  양옆에서 불꽃 소용돌이 두 줄기가 휘감아 모이고 → 일렁이는 화염구가 부풀며 터짐 → 안쪽부터 타 들어가며 연기 고리(어두운 면)
+// =====================================================================================
+float4 FX_1011(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = (uv - 0.5) * float2(1.9, 1.7) + float2(0.55, 0.0);
+    float2 o = float2(0.66, 0.0);
+    float2 q = w - o;
+    float sh = EfxEaseOut(EfxPhase(t, 0.0, 0.24));
+    float st = EfxEaseIn(EfxPhase(t, 0.12, 0.42));
+    float sw1 = EfxFlameArc(w, o + float2(-0.12, 0.0), 0.4, 2.7, 0.2, 0.07, sh, st, t);
+    float sw2 = EfxFlameArc(w, o + float2(-0.12, 0.0), 0.4, -2.7, -0.2, 0.07, sh, st, t);
+    float k1 = EfxArc(w, o + float2(-0.12, 0.0), 0.4, 2.7, 0.2, 0.022, sh, st);
+    float k2 = EfxArc(w, o + float2(-0.12, 0.0), 0.4, -2.7, -0.2, 0.022, sh, st);
+    float s = EfxPhase(t, 0.16, 1.0);
+    float sOn = step(0.001, s) * step(s, 0.999);
+    float a = atan2(q.y, q.x);
+    float n = 0.5 + 0.25 * sin(a * 5.0 + t * 22.0) + 0.25 * sin(a * 9.0 - t * 31.0);
+    float R = 0.3 * EfxEaseOutBack(saturate(s * 2.8)) * (1.0 - 0.3 * EfxEaseIn(s));
+    float edgeR = R * (0.82 + 0.38 * n);
+    float hole = edgeR * EfxEaseIn(EfxPhase(s, 0.3, 1.0));
+    float ball = EfxFill(length(q) - edgeR) * (1.0 - EfxFill(length(q) - hole)) * sOn;
+    float core = EfxFill(length(q) - R * (0.45 + 0.12 * n)) * (1.0 - EfxPhase(s, 0.2, 0.5)) * sOn;
+    float ballRim = EfxFill(length(q) - edgeR - 0.04) * (1.0 - EfxFill(length(q) - hole + 0.03)) * sOn;
+    float smoke = EfxRing(w, o, 0.18, 0.5, 0.06, EfxPhase(t, 0.45, 1.0));
+    float em = 0.0;
+    for (int i = 0; i < 6; i++)
+    {
+        em = max(em, EfxBit(w, o, i, 6.0, 3.1, 0.55, 0.035, EfxPhase(t, 0.3, 1.0), 1.0));
+    }
+    float flash = EfxHit(t, 0.18, 0.05) * EfxFill(EfxSdCircle(q, 0.2));
+    float body = max(max(max(sw1, sw2), ball), em);
+    float hot = max(max(max(k1, k2), core), max(flash, em * 0.6));
+    return EfxCompose(body, hot, ballRim, smoke * 0.7, colA, colB);
+}
+
+// =====================================================================================
+//  1012 레드 드래곤 · 작열 발톱  "Searing Rake"   QUAD 2.2 x 1.9  OFFSET (0.7, 0)
+//  세 줄 발톱이 대각선으로 연달아 할퀴고 → 상처가 흰빛→주황→검은 굳은 용암으로 식으며 갈라짐 + 불꽃 혀 3개
+// =====================================================================================
+float4 FX_1012(float2 uv, float t, float4 colA, float4 colB)
+{
+    float2 w = (uv - 0.5) * float2(2.2, 1.9) + float2(0.7, 0.0);
+    float2 nrm = float2(0.17, 0.11);
+    float fade = 1.0 - EfxPhase(t, 0.78, 0.98);
+    float cool = EfxPhase(t, 0.3, 0.7);
+    float h0 = EfxEaseOut(EfxPhase(t, 0.0, 0.18));
+    float h1 = EfxEaseOut(EfxPhase(t, 0.05, 0.23));
+    float h2 = EfxEaseOut(EfxPhase(t, 0.1, 0.28));
+    float g0 = EfxFlameArc(w, float2(1.3, 1.0) - nrm, 1.25, -2.55, -1.75, 0.075, h0, 0.0, t);
+    float g1 = EfxFlameArc(w, float2(1.3, 1.0), 1.25, -2.55, -1.75, 0.09, h1, 0.0, t);
+    float g2 = EfxFlameArc(w, float2(1.3, 1.0) + nrm, 1.25, -2.55, -1.75, 0.075, h2, 0.0, t);
+    float gash = max(max(g0, g1), g2) * fade;
+    float c0 = EfxArc(w, float2(1.3, 1.0) - nrm, 1.25, -2.55, -1.75, 0.025, h0, 0.0);
+    float c1 = EfxArc(w, float2(1.3, 1.0), 1.25, -2.55, -1.75, 0.03, h1, 0.0);
+    float c2 = EfxArc(w, float2(1.3, 1.0) + nrm, 1.25, -2.55, -1.75, 0.025, h2, 0.0);
+    float gashCore = max(max(c0, c1), c2) * fade;
+    float r0 = EfxArc(w, float2(1.3, 1.0) - nrm, 1.25, -2.55, -1.75, 0.105, h0, 0.0);
+    float r1 = EfxArc(w, float2(1.3, 1.0), 1.25, -2.55, -1.75, 0.12, h1, 0.0);
+    float r2 = EfxArc(w, float2(1.3, 1.0) + nrm, 1.25, -2.55, -1.75, 0.105, h2, 0.0);
+    float gashRim = max(max(r0, r1), r2) * fade;
+    float crust = gash * cool;
+    float vein = gashCore * step(0.55, frac(w.x * 7.0 + w.y * 5.0)) * cool;
+    float2 o = float2(0.74, 0.0);
+    float fs = EfxPhase(t, 0.2, 0.75);
+    float fOn = step(0.001, fs) * step(fs, 0.999);
+    float tongues = 0.0;
+    for (int i = 0; i < 3; i++)
+    {
+        float2 fc = o + float2(0.05 + 0.1 * i, -0.25 + 0.25 * i) + float2(0.25, 0.0) * EfxEaseOut(fs);
+        float fh = 0.22 * sin(fs * EFX_PI);
+        float2 fq2 = w - fc;
+        float wob = 0.03 * sin(fq2.x * 30.0 - t * 40.0 + i);
+        tongues = max(tongues, EfxFill(EfxSdSpike(float2(fq2.x, fq2.y + wob), float2(-0.05, 0.0), float2(fh, 0.0), 0.06)) * fOn);
+    }
+    float flash = EfxHit(t, 0.2, 0.05) * EfxFill(EfxSdCircle(w - o, 0.2));
+    float body = max(gash * (1.0 - cool), tongues);
+    float hot = max(max(gashCore * (1.0 - cool), vein), max(flash, tongues * 0.5));
+    return EfxCompose(body, hot, gashRim, crust * 0.9, colA, colB);
+}
+
+// =====================================================================================
+//  1016 고대 흑룡 (보스) · 부식 산성 숨결  "Corrosive Breath"   QUAD 3.2 x 2.4  OFFSET (1.1, 0)
+//  일렁이는 원뿔형 산성 숨결 속에 거품이 끓어오르고 → 뿌리부터 꺼진 뒤 바닥에 산성 웅덩이(어두운 면)가 지글거리다 사라짐
 // =====================================================================================
 float4 FX_1016(float2 uv, float t, float4 colA, float4 colB)
 {
@@ -638,17 +926,46 @@ float4 FX_1016(float2 uv, float t, float4 colA, float4 colB)
     float2 q = w - float2(0.2, 0.0);
     float r = length(q);
     float a = atan2(q.y, q.x);
-    float front = 1.95 * EfxEaseOut(EfxPhase(t, 0.0, 0.32));
-    float back = 1.95 * EfxEaseIn(EfxPhase(t, 0.45, 0.95));
-    float wav = 0.07 * sin(r * 13.0 - t * 38.0) * saturate(r * 1.5);
-    float spread = 0.1 + 0.36 * saturate(r / 1.6);
-    float edge = front - 0.12 * abs(sin(a * 9.0 + t * 25.0));
-    float cone = EfxFill((abs(a + wav) - spread) * max(r, 0.05)) * EfxFill(r - edge) * EfxFill(back - r) * step(0.0, q.x);
-    float core = EfxFill((abs(a + wav * 0.6) - spread * 0.38) * max(r, 0.05)) * EfxFill(r - edge * 0.92) * EfxFill(back + 0.15 - r) * step(0.0, q.x);
-    float rim = EfxFill((abs(a + wav) - spread - 0.06) * max(r, 0.05)) * EfxFill(r - edge - 0.06) * EfxFill(back - 0.06 - r) * step(0.0, q.x);
-    float flash = EfxPulse(t, 0.06, 0.06) * EfxFill(EfxSdCircle(q, 0.2));
-    float fadeOut = 1.0 - EfxPhase(t, 0.72, 0.95);
-    return EfxCompose(cone * fadeOut, max(core * fadeOut, flash), rim * fadeOut, 0.0, colA, colB);
+    float front = 1.95 * EfxEaseOut(EfxPhase(t, 0.0, 0.28));
+    float back = 1.95 * EfxEaseIn(EfxPhase(t, 0.36, 0.72));
+    float wav = 0.06 * sin(r * 11.0 - t * 34.0) * saturate(r * 1.5);
+    float spread = 0.12 + 0.34 * saturate(r / 1.6);
+    float edge = front - 0.1 * abs(sin(a * 7.0 + t * 21.0));
+    float fwd = step(0.0, q.x);
+    float cone = EfxFill((abs(a + wav) - spread) * max(r, 0.05)) * EfxFill(r - edge) * EfxFill(back - r) * fwd;
+    float core = EfxFill((abs(a + wav * 0.6) - spread * 0.22) * max(r, 0.05)) * EfxFill(r - edge * 0.9) * EfxFill(back + 0.15 - r) * fwd;
+    float rim = EfxFill((abs(a + wav) - spread - 0.06) * max(r, 0.05)) * EfxFill(r - edge - 0.06) * EfxFill(back - 0.06 - r) * fwd;
+    float2 cellP = q * 5.0;
+    float2 cid = floor(cellP);
+    float h = EfxHash21(cid);
+    float2 cf = frac(cellP) - 0.5 - (float2(EfxHash11(h * 13.0), EfxHash11(h * 29.0)) - 0.5) * 0.4;
+    float bl = frac(t * 2.2 + h);
+    float bubR = (0.1 + 0.16 * h) * bl;
+    float bubbles = EfxFill(length(cf) - bubR) * step(0.3, h) * cone * step(0.25, r);
+    float fadeOut = 1.0 - EfxPhase(t, 0.62, 0.8);
+    float ps = EfxPhase(t, 0.3, 1.0);
+    float pOn = step(0.001, ps) * step(ps, 0.999);
+    float pools = 0.0;
+    float poolEdge = 0.0;
+    for (int i = 0; i < 3; i++)
+    {
+        float2 pc = float2(1.15 + 0.3 * i, (i - 1.0) * 0.26 + 0.04);
+        float pr = (0.16 + 0.05 * i) * EfxEaseOut(saturate(ps * 3.0)) * (1.0 - EfxEaseIn(ps) * 0.6);
+        float pa = atan2(w.y - pc.y, w.x - pc.x);
+        float pd = EfxSdEllipse(w - pc, float2(pr * 1.3, pr)) - 0.02 * sin(pa * 5.0 + i);
+        pools = max(pools, EfxFill(pd) * pOn);
+        poolEdge = max(poolEdge, EfxStroke(pd, 0.012) * pOn);
+    }
+    float fizz = 0.0;
+    for (int k = 0; k < 6; k++)
+    {
+        float fl = frac(t * 3.0 + k * 0.37);
+        float2 fc = float2(1.15 + 0.3 * (k - 3.0 * floor(k / 3.0)), 0.0) + (float2(EfxHash11(k * 5.3), EfxHash11(k * 9.1)) - 0.5) * 0.3;
+        fizz = max(fizz, EfxStroke(length(w - fc) - 0.05 * fl, 0.012 * (1.0 - fl)) * pOn * (1.0 - ps));
+    }
+    float body = max(cone * fadeOut * (1.0 - bubbles), max(max(pools * 0.6, poolEdge), fizz));
+    float hot = core * fadeOut * (1.0 - bubbles);
+    return EfxCompose(body, hot, rim * fadeOut, bubbles * fadeOut, colA, colB);
 }
 
 // ---------------------------------------------------------------- Shader Graph 진입점
