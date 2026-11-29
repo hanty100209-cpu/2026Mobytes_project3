@@ -18,6 +18,7 @@ namespace _KTH._02_Scripts.Loading
 
         public int CurrentStageNum { get; private set; }
         public StageData CurrentStageData { get; private set; }
+        public StageDataList StageList => dataList;
 
         public event Action<float> OnProgressChanged;
 

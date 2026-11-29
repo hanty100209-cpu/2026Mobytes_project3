@@ -38,6 +38,8 @@ namespace _KTH._02_Scripts.Shop
             nameText.SetText(data.itemName);
             descText.SetText(data.description);
             priceText.SetText($"Buy({data.buyPrice:N0}G)");
+            if (buyBtn != null)
+                buyBtn.interactable = remaining > 0;
             iconImage.sprite = data.iconImage;
             countText.SetText($"x{remaining}");
 
