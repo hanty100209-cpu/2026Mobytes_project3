@@ -3,7 +3,6 @@ using _JHY.Scripts;
 using UnityEngine;
 namespace _00_Members._KTH._02_Scripts.Data
 {
-    // 2008 코발트 - 서리꽃 결정: 최대 3명을 공격하고 주 대상을 얼린다.
     [CreateAssetMenu(fileName = "FrostCrystalSkill", menuName = "SO/Skill/2008 FrostCrystal")]
     public class FrostCrystalSkillSO : SkillDataSO
     {

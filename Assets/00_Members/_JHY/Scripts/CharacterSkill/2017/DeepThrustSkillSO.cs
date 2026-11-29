@@ -3,7 +3,6 @@ using _JHY.Scripts;
 using UnityEngine;
 namespace _00_Members._KTH._02_Scripts.Data
 {
-    // 2017 코퍼 - 깊은 찌르기: 적 1명을 깊게 찌른다.
     [CreateAssetMenu(fileName = "DeepThrustSkill", menuName = "SO/Skill/2017 DeepThrust")]
     public class DeepThrustSkillSO : SkillDataSO
     {

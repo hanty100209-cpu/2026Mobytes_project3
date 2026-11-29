@@ -3,7 +3,6 @@ using _JHY.Scripts;
 using UnityEngine;
 namespace _00_Members._KTH._02_Scripts.Data
 {
-    // 2007 더스크 - 독니 찌르기: 적 1명을 찔러 3초간 중독시킨다.
     [CreateAssetMenu(fileName = "PoisonStabSkill", menuName = "SO/Skill/2007 PoisonStab")]
     public class PoisonStabSkillSO : SkillDataSO
     {

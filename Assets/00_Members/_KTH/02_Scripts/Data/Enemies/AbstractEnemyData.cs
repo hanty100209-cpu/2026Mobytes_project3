@@ -1,3 +1,4 @@
+using _KTH._02_Scripts.CoreLib.Pool;
 using UnityEngine;
 
 namespace _KTH._02_Scripts.Data
@@ -19,6 +20,9 @@ namespace _KTH._02_Scripts.Data
         public float AttackCool;
         public float AttackRange;
         public EnemyType Type;
+
+        [Header("Effect")]
+        public PoolItemSO AttackEffect; 
     }
 
     [System.Serializable]

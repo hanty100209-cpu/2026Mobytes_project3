@@ -3,7 +3,6 @@ using _JHY.Scripts;
 using UnityEngine;
 namespace _00_Members._KTH._02_Scripts.Data
 {
-    // 2009 엠버 - 진격의 깃발: 주변 아군 딜러의 평타 속도를 높인다.
     [CreateAssetMenu(fileName = "RallyBannerSkill", menuName = "SO/Skill/2009 RallyBanner")]
     public class RallyBannerSkillSO : SkillDataSO
     {

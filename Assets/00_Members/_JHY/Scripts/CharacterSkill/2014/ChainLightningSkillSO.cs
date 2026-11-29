@@ -5,14 +5,13 @@ using _JHY.Scripts;
 using UnityEngine;
 namespace _00_Members._KTH._02_Scripts.Data
 {
-    // 2014 라이덴 - 연쇄 낙뢰: 적 1명을 공격한 뒤 번개가 최대 두 번 튄다. 튈 때마다 피해가 줄어든다.
     [CreateAssetMenu(fileName = "ChainLightningSkill", menuName = "SO/Skill/2014 ChainLightning")]
     public class ChainLightningSkillSO : SkillDataSO
     {
         [SerializeField] private float damageScale = 1.5f;
         [SerializeField] private int bounceCount = 2;
         [SerializeField] private float bounceRange = 2.5f;
-        [SerializeField] private float damageFalloff = 0.7f; // 튈 때마다 피해 × 0.7
+        [SerializeField] private float damageFalloff = 0.7f;
         [SerializeField] private float bounceDelay = 0.12f;
 
         public override void Execute(Unit caster, JHY_HealthModule target)
@@ -26,7 +25,6 @@ namespace _00_Members._KTH._02_Scripts.Data
             JHY_HealthModule current = target;
             float scale = damageScale;
 
-            // 첫 타격 1번 + 튕김 bounceCount번
             for (int i = 0; i <= bounceCount; i++)
             {
                 hitEnemies.Add(current);
@@ -41,7 +39,6 @@ namespace _00_Members._KTH._02_Scripts.Data
             }
         }
 
-        // 아직 안 맞은 적 중 가장 가까운 적
         private JHY_HealthModule FindNextTarget(Unit caster, JHY_HealthModule from, List<JHY_HealthModule> hitEnemies)
         {
             foreach (var enemy in FindEnemies(caster, from.transform.position, bounceRange, 10))

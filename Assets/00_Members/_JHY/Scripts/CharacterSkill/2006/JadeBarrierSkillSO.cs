@@ -3,7 +3,6 @@ using _JHY.Scripts;
 using UnityEngine;
 namespace _00_Members._KTH._02_Scripts.Data
 {
-    // 2006 제이드 - 비취 결계: 가까운 적 최대 3명의 발을 묶는다.
     [CreateAssetMenu(fileName = "JadeBarrierSkill", menuName = "SO/Skill/2006 JadeBarrier")]
     public class JadeBarrierSkillSO : SkillDataSO
     {

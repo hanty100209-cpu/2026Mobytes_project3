@@ -3,7 +3,6 @@ using _JHY.Scripts;
 using UnityEngine;
 namespace _00_Members._KTH._02_Scripts.Data
 {
-    // 2011 솔라 - 여명의 반격: 모든 적을 밀쳐내고 잠시 발을 묶는다.
     [CreateAssetMenu(fileName = "DawnCounterSkill", menuName = "SO/Skill/2011 DawnCounter")]
     public class DawnCounterSkillSO : SkillDataSO
     {

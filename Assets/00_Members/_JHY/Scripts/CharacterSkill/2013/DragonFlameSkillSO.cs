@@ -3,7 +3,6 @@ using _JHY.Scripts;
 using UnityEngine;
 namespace _00_Members._KTH._02_Scripts.Data
 {
-    // 2013 이그니스 - 용염 가르기: 최대 3명을 베어 2초간 화상을 입힌다.
     [CreateAssetMenu(fileName = "DragonFlameSkill", menuName = "SO/Skill/2013 DragonFlame")]
     public class DragonFlameSkillSO : SkillDataSO
     {
