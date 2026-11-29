@@ -10,5 +10,6 @@ namespace _KTH._02_Scripts.Shop
         public string itemName;
         public string description;
         public int buyPrice;
+        public int count;
     }
 }

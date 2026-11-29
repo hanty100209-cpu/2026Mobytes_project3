@@ -15,12 +15,14 @@ namespace _KTH._02_Scripts.Shop
         [SerializeField] private TextMeshProUGUI nameText;
         [SerializeField] private TextMeshProUGUI descText;
         [SerializeField] private TextMeshProUGUI priceText;
+        [SerializeField] private TextMeshProUGUI countText;
 
         [Header("버튼")]
         [SerializeField] private Button buyBtn;
         [SerializeField] private Button closeBtn;
 
         private ShopItemData currentData;
+        private ShopUI shopUI;
 
         private void Awake()
         {
@@ -28,14 +30,16 @@ namespace _KTH._02_Scripts.Shop
             closeBtn?.onClick.AddListener(CloseInfo);
         }
 
-        public void ShowInfo(ShopItemData data)
+        public void ShowInfo(ShopItemData data, int remaining, ShopUI shop)
         {
             if (data == null) return;
             currentData = data;
+            shopUI = shop;
             nameText.SetText(data.itemName);
             descText.SetText(data.description);
             priceText.SetText($"Buy({data.buyPrice:N0}G)");
             iconImage.sprite = data.iconImage;
+            countText.SetText($"x{remaining}");
 
             Panels panels = panelRoot.GetComponentInParent<Panels>(true);
             if (panels != null)
@@ -46,16 +50,8 @@ namespace _KTH._02_Scripts.Shop
 
         private void OnBuyClicked()
         {
-            if (currentData == null) return;
-            if (ResourceManager.Instance.TrySpendResource(currentData.type, currentData.buyPrice))
-            {
-                Debug.Log("성공");
-            }
-            else
-            {
-                Debug.Log("실패");
-            }
-
+            if (currentData != null && shopUI != null && shopUI.TryBuy(currentData))
+                CloseInfo();
         }
 
         public void CloseInfo()

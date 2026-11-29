@@ -58,7 +58,6 @@ public class CharactorCollector : MonoBehaviour
     
     #region Enhance
 
-    public int requiredDuplicates = 1;
     public int GetRequiredDuplicates(UnitDataSO unit)
     {
         if (unit == null || unit.Enhancement == null)
@@ -79,7 +78,7 @@ public class CharactorCollector : MonoBehaviour
     {
         if (unit == null || unit.Enhancement == null ||
             !ownedUnits.TryGetValue(unit.ID, out var progress) ||
-            progress.duplicationCount < requiredDuplicates)
+            progress.duplicationCount < GetRequiredDuplicates(unit))
             return false;
 
         foreach (var stage in unit.Enhancement.Stages)
@@ -97,7 +96,7 @@ public class CharactorCollector : MonoBehaviour
             return false;
 
         var progress = ownedUnits[unit.ID];
-        progress.duplicationCount -= requiredDuplicates;
+        progress.duplicationCount -= GetRequiredDuplicates(unit);
         progress.enhancementStage++;
         if (unit.IsUnit)
             unit.SetEnhancementStage(progress.enhancementStage);

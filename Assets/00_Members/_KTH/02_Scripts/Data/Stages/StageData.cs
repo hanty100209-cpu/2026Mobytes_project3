@@ -11,6 +11,6 @@ namespace _KTH._02_Scripts.Loading
     {
         public Tilemap stage;
         public List<WaveData> waveList = new();
-        public UnitDataListSO unitDataList = new();
+        public UnitDataListSO unitDataList;
     }
 }
