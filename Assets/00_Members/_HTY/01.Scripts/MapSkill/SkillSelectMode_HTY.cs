@@ -1,14 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using _00_Members._KTH._02_Scripts.Units;
 
 public class SkillSelectMode_HTY : MonoBehaviour
 {
-    [Header("UI & Filter")]
+    [Header("오브젝트")]
     public List<GameObject> _setActiveObj;
     public GameObject _filter;
 
-    [Header("References")]
+    [Header("필요 기능")]
     [SerializeField] private TileHighlights_HTY _highlighter;
     [SerializeField] private TowerGhost_HTY _towerGhost;
     [SerializeField] private TileMap_HTY _tileMap;
@@ -17,30 +18,35 @@ public class SkillSelectMode_HTY : MonoBehaviour
     public bool IsSelecting { get; private set; } = false;
     private bool _isDragging = false;
 
+
     public void OnSelectMode(MapSkillSO_HTY skillSo)
     {
         _currentSkill = skillSo;
+
+        if (skillSo._useType == SkillUseType.CheckUse)//쓰면 끝인 애
+        {
+            UseSkill(skillSo);
+            return;
+        }
+
         IsSelecting = true;
 
         _setActiveObj.ForEach(obj => obj.SetActive(false));
-        if (_filter != null) _filter.SetActive(true);
+        _filter?.SetActive(true);
 
         switch (skillSo._useType)
         {
             case SkillUseType.Spawn:
                 if (_towerGhost != null)
                 {
-                    if (skillSo._spawnPrefab != null && skillSo._spawnPrefab.TryGetComponent<SpriteRenderer>(out var sr))
+                    if (skillSo._spawnPrefab.TryGetComponent(out SpriteRenderer sr))
                     {
                         _towerGhost.ChangeImage(sr.sprite);
                     }
-
                     _towerGhost.ShowGhost();
                 }
                 break;
-            case SkillUseType.CheckUse:
-                ExecuteInstantSkill(skillSo);
-                break;
+
             case SkillUseType.Unit:
                 break;
         }
@@ -52,57 +58,116 @@ public class SkillSelectMode_HTY : MonoBehaviour
 
         if (_currentSkill._useType == SkillUseType.Spawn)
         {
-            HandleTouchSpawnInput();
+            SpawnInput();
+        }
+        else if (_currentSkill._useType == SkillUseType.Unit)
+        {
+            UnitInput();
         }
     }
 
-    private void HandleTouchSpawnInput()
+    private void SpawnInput()
     {
         var pointer = Pointer.current;
         if (pointer == null) return;
+
         if (pointer.press.wasPressedThisFrame || (pointer.press.isPressed && _isDragging))
         {
             _isDragging = true;
-            UpdateSkillGhostAndHighlight();
+            GhostAndHighlight();
         }
         else if (pointer.press.wasReleasedThisFrame && _isDragging)
         {
             _isDragging = false;
-            TryConfirmSpawn();
+            TrySpawn();
         }
     }
 
-    private void UpdateSkillGhostAndHighlight()
+    private void GhostAndHighlight()
     {
         Vector2 pointerPos = Utility_HTY.Instance._pointerPos;
         Vector2Int gridPos = new Vector2Int(Mathf.RoundToInt(pointerPos.x), Mathf.RoundToInt(pointerPos.y));
+
         if (_towerGhost != null)
-        {
             _towerGhost.transform.position = _tileMap.CellToWord(gridPos);
-        }
-        Vector2Int skillSize = new Vector2Int(2, 2);
-        _highlighter.ShowTowerHighlight(gridPos, skillSize, true);
+        
+        _highlighter.ShowTowerHighlight(gridPos, _currentSkill._spawnSize, true);
     }
 
-    private void TryConfirmSpawn()
+    private void TrySpawn()
     {
         if (_highlighter._selectCellList.Count > 0)
         {
-            Vector2Int targetCell = _highlighter._selectCellList[0];
-            Vector3 spawnWorldPos = _tileMap.CellToWord(targetCell);
-
-            if (_currentSkill._spawnPrefab != null)
+            bool canspawn = true;
+            foreach (var cellPos in _highlighter._selectCellList)
             {
-                Instantiate(_currentSkill._spawnPrefab, new Vector2(spawnWorldPos.x +0.5f, spawnWorldPos.y + 0.5f), Quaternion.identity);
+                var cellData = _tileMap.GetCellData(cellPos);
+                if (cellData == null || cellData.currentState != CellState.Empty)
+                {
+                    canspawn = false;
+                    break;
+                }
+            }
+
+            if (canspawn)
+            {
+                Vector2Int targetCell = _highlighter._selectCellList[0];
+                Vector3 spawnWorldPos = _tileMap.CellToWord(targetCell);
+
+                if (_currentSkill._spawnPrefab != null)
+                {
+                    Instantiate(_currentSkill._spawnPrefab, spawnWorldPos, Quaternion.identity);
+                    foreach (var cellPos in _highlighter._selectCellList)
+                    {
+                        var cellData = _tileMap.GetCellData(cellPos);
+                        if (cellData != null)
+                        {
+                            cellData.currentState = CellState.Tower;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                Debug.Log("not spawn");
             }
         }
 
         OffSelectMode();
     }
 
-    private void ExecuteInstantSkill(MapSkillSO_HTY skillSo)
+    private void UnitInput()
     {
-        OffSelectMode();
+        var pointer = Pointer.current;
+        if (pointer == null) return;
+
+        if (pointer.press.wasPressedThisFrame)
+        {
+            Vector2 worldPos = Utility_HTY.Instance._pointerPos;
+            Collider2D hit = Physics2D.OverlapPoint(worldPos);
+
+            if (hit != null && hit.TryGetComponent(out Unit targetUnit))
+            {
+                //targetUnit.ApplyBuff(_currentSkill.);
+                OffSelectMode();
+            }
+            else
+            {
+                Debug.Log("선택된 유닛 없으 ㅁ");
+            }
+        }
+    }
+
+    private void UseSkill(MapSkillSO_HTY skillSo)
+    {
+        if (skillSo._isFireBall)
+        {
+            //fireball실행
+        }
+        else
+        {
+            //firefied
+        }
     }
 
     public void OffSelectMode()
@@ -112,16 +177,8 @@ public class SkillSelectMode_HTY : MonoBehaviour
         _isDragging = false;
 
         _setActiveObj.ForEach(obj => obj.SetActive(true));
-        if (_filter != null) _filter.SetActive(false);
-
-        if (_towerGhost != null)
-        {
-            _towerGhost.HideGhost();
-        }
-
-        if (_highlighter != null)
-        {
-            _highlighter.TilesReset();
-        }
+        _filter?.SetActive(false);
+        _towerGhost?.HideGhost();
+        _highlighter?.TilesReset();
     }
 }

@@ -28,7 +28,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     public static int _offsetX,_offsetY;
     [Header("TileMapCopy")]
     [field: SerializeField] public Tilemap _wantTileMap { get; private set; }
-    [SerializeField] private  List<TileBase> _useTiles = new();
+    [SerializeField] private  HashSet<TileBase> _useTiles = new();
     [SerializeField] private NavMeshSurface surface;
 
 
@@ -52,7 +52,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
         
         foreach (Vector3Int pos in bounds.allPositionsWithin)
         {
-            if (_wantTileMap.HasTile(pos)||!_useTiles.Contains(_wantTileMap.GetTile(pos)))
+            if (_wantTileMap.HasTile(pos))
             {
                 _useTiles.Add(_wantTileMap.GetTile(pos));
             }
