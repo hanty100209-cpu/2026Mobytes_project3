@@ -11,4 +11,9 @@ public class CurrentUnitSO : ScriptableObject
     {
         unitList.Add(unitDataSo);
     }
+    
+    public void ClearUnit(UnitDataSO unitDataSo)
+    {
+        unitList.Clear();
+    }
 }

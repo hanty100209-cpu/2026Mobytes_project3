@@ -1,6 +1,7 @@
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "DeepThrustSkill", menuName = "SO/Skill/2017 DeepThrust")]
@@ -10,7 +11,8 @@ namespace _00_Members._KTH._02_Scripts.Data
 
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
-            DealDamage(caster, target, GetSkillDamage(caster, damageScale));
+            int damage = GetSkillDamage(caster, damageScale);
+            DealDamage(caster, target, damage);
         }
     }
 }

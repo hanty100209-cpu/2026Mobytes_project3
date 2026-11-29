@@ -8,6 +8,23 @@ namespace _00_Members._KTH._02_Scripts.Units
     {
         public UnitAttackBase AttackCompo { get; protected set; }
         public AgentRenderer RendererCompo { get; protected set; }
+
+        public Vector3 FootPosition => RendererCompo != null ? RendererCompo.transform.position : transform.position;
+
+        public Vector3 CenterPosition
+        {
+            get
+            {
+                if (RendererCompo == null) return transform.position;
+
+                foreach (var sr in RendererCompo.GetComponentsInChildren<SpriteRenderer>())
+                {
+                    if (sr.enabled && sr.sprite != null)
+                        return sr.bounds.center;
+                }
+                return RendererCompo.transform.position;
+            }
+        }
         
         public bool Initialize(UnitData data)
         {

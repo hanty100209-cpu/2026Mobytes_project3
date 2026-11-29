@@ -1,6 +1,9 @@
+using System.Collections.Generic;
+using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "StarRevelationSkill", menuName = "SO/Skill/2016 StarRevelation")]
@@ -14,7 +17,9 @@ namespace _00_Members._KTH._02_Scripts.Data
 
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
-            foreach (var ally in FindAllyDealers(caster, radius))
+            List<UnitAttackBase> allies = FindAllyDealers(caster, radius);
+
+            foreach (UnitAttackBase ally in allies)
             {
                 ally.ApplyAttackSpeedBuff(attackSpeedMultiplier, buffDuration);
                 ally.AddNextSkillDamageBonus(skillDamageBonus);

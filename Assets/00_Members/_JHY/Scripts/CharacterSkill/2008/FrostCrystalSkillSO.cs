@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "FrostCrystalSkill", menuName = "SO/Skill/2008 FrostCrystal")]
@@ -13,11 +15,14 @@ namespace _00_Members._KTH._02_Scripts.Data
 
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
-            var enemies = FindEnemies(caster, target.transform.position, splashRadius, maxTargets, target);
-            foreach (var enemy in enemies)
+            List<JHY_HealthModule> enemies = FindEnemies(caster, target.transform.position, splashRadius, maxTargets, target);
+
+            foreach (JHY_HealthModule enemy in enemies)
             {
                 caster.AttackCompo.PlayAttackEffect(enemy.transform.position);
-                DealDamage(caster, enemy, GetSkillDamage(caster, damageScale));
+
+                int damage = GetSkillDamage(caster, damageScale);
+                DealDamage(caster, enemy, damage);
             }
 
             EnemyStatusReceiver.Get(target).Freeze(freezeDuration);

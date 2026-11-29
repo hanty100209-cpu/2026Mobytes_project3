@@ -1,6 +1,7 @@
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "KnockbackSkill", menuName = "SO/Skill/Knockback")]
@@ -13,8 +14,9 @@ namespace _00_Members._KTH._02_Scripts.Data
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
             Vector2 dir = target.transform.position - caster.transform.position;
+            int damage = GetSkillDamage(caster, damageScale);
 
-            DealDamage(caster, target, GetSkillDamage(caster, damageScale));
+            DealDamage(caster, target, damage);
             EnemyStatusReceiver.Get(target).Knockback(dir, knockbackDistance, knockbackDuration);
         }
     }
