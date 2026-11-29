@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cd52b1bfb4e4f7db994ad5f56afb78d, type: 3}
+  m_Name: Wave4
+  m_EditorClassIdentifier: Assembly-CSharp::_JJB.Script.JJBWaveData
+  nextWaveDelay: 5
+  spawnGroups:
+  - enemyPrefab: {fileID: 6232712567664538661, guid: 480b9013469bf8e448943070bc607904, type: 3}
+    spawnCount: 10
+    spawnInterval: 1
+    groupDelay: 0
+    poolItemName: Enemy1010
+  - enemyPrefab: {fileID: 7783747286928400736, guid: 996a179eae7c1d448a03483f155a3826, type: 3}
+    spawnCount: 10
+    spawnInterval: 1
+    groupDelay: 0
+    poolItemName: Enemy1011
+  - enemyPrefab: {fileID: 1016490381578299375, guid: 6ce780462521b1746873f817bcbd24c1, type: 3}
+    spawnCount: 10
+    spawnInterval: 1
+    groupDelay: 0
+    poolItemName: Enemy1012
+  - enemyPrefab: {fileID: 1865862308076837002, guid: 9a54bfc1d9ff52e43b0e79bc7da88b1e, type: 3}
+    spawnCount: 10
+    spawnInterval: 1
+    groupDelay: 0
+    poolItemName: Enemy1016

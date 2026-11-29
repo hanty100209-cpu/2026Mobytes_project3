@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 5882858973148865584}
   - component: {fileID: 6459190677423594349}
   - component: {fileID: -8441372943292862447}
+  - component: {fileID: 3850026072786397108}
+  - component: {fileID: 1071814087172482173}
   m_Layer: 7
   m_Name: Renderer
   m_TagString: Untagged
@@ -129,6 +131,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.BlinkFeedback
   targetRenderer: {fileID: 5882858973148865584}
   blinkDuration: 0.15
+--- !u!114 &3850026072786397108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6021820744059437906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7cc3a47650f4132a3399a870a5cbd4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.FeedbackPlayer
+--- !u!114 &1071814087172482173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6021820744059437906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6778b7f30ede45d2af0fa19d5b6dc2ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.CoreLib.Feedback.PlayEffectFeedback
+  effect: {fileID: 11400000, guid: 4c22fac2260d215418a802bc63250f7e, type: 2}
 --- !u!1 &7520520904376650236
 GameObject:
   m_ObjectHideFlags: 0
@@ -143,6 +170,8 @@ GameObject:
   - component: {fileID: 8771405888421799810}
   - component: {fileID: -5267571983659475802}
   - component: {fileID: -5360354958969498501}
+  - component: {fileID: -703721219702414938}
+  - component: {fileID: -1222723388267351723}
   m_Layer: 7
   m_Name: Enemy_1015
   m_TagString: Untagged
@@ -284,3 +313,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_JHY.Scripts.JHY_HealthModule
   _health: 310
+--- !u!114 &-703721219702414938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7520520904376650236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c35a6c72f4644834aae21299ebccc3cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFeedback
+--- !u!114 &-1222723388267351723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7520520904376650236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06a58140095ccb947b4c8092bac4c232, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KnockbackReceiver

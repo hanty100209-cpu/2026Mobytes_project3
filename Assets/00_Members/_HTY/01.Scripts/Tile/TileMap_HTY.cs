@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NavMeshPlus.Components;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using _KTH._02_Scripts.CoreLib;
 
 public enum CellState
 {
@@ -12,7 +13,7 @@ public enum CellState
     NotSpawn
 }
 
-public class TileMap_HTY : MonoBehaviour
+public class TileMap_HTY : MonoSingleton<TileMap_HTY>
 {
     public class CellData
     {
@@ -26,26 +27,22 @@ public class TileMap_HTY : MonoBehaviour
     [SerializeField] private int _width, _height;
     public static int _offsetX,_offsetY;
     [Header("TileMapCopy")]
-    [SerializeField] private Tilemap _wantTileMap;
-    [SerializeField] private  List<TileBase> _useTiles = new();
+    [field: SerializeField] public Tilemap _wantTileMap { get; private set; }
+    [SerializeField] private  HashSet<TileBase> _useTiles = new();
     [SerializeField] private NavMeshSurface surface;
 
 
     private Tilemap _tilemap;
     private Grid _grid;
     private CellData[,] _boardData;
-    
-
-    private void Awake()
-    {
-        _grid = GetComponent<Grid>();
-        _tilemap = GetComponentInChildren<Tilemap>();
-        _boardData = new CellData[_width, _height];
-    }
 
 
     public void Init(StageData data)
     {
+        _grid = GetComponent<Grid>();
+        _tilemap = GetComponentInChildren<Tilemap>();
+        _boardData = new CellData[_width, _height];
+
         _offsetX = _width / 2;
         _offsetY = _height / 2;
 
@@ -55,7 +52,7 @@ public class TileMap_HTY : MonoBehaviour
         
         foreach (Vector3Int pos in bounds.allPositionsWithin)
         {
-            if (_wantTileMap.HasTile(pos)||!_useTiles.Contains(_wantTileMap.GetTile(pos)))
+            if (_wantTileMap.HasTile(pos))
             {
                 _useTiles.Add(_wantTileMap.GetTile(pos));
             }

@@ -1,4 +1,4 @@
-﻿namespace _JJB.Script
+﻿namespace _00_Members._JJB.Script
 {
     public enum JJBCombatState
     {

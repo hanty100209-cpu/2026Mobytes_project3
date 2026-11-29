@@ -25,6 +25,8 @@ public class Task_KTH : ScriptableObject
     [SerializeField]
     private string codeName;
     [SerializeField]
+    private string displayName;
+    [SerializeField]
     private string description;
 
     [Header("Action")]
@@ -65,6 +67,7 @@ public class Task_KTH : ScriptableObject
     }
     public Category Category => category;
     public string CodeName => codeName;
+    public string DisplayName => string.IsNullOrEmpty(displayName) ? description : displayName;
     public string Description => description;
     public int NeedSuccessToComplete => needSuccessToComplete;
     public TaskState State
@@ -100,8 +103,11 @@ public class Task_KTH : ScriptableObject
 
     public void ReceiveReport(int successCount)
     {
-        CurrentSuccess = action.Run(this, CurrentSuccess, successCount);
+        CurrentSuccess = CalculateSuccess(CurrentSuccess, successCount);
     }
+
+    internal int CalculateSuccess(int previousSuccess, int successCount)
+        => action.Run(this, previousSuccess, successCount);
 
     public void Complete()
     {
@@ -109,9 +115,10 @@ public class Task_KTH : ScriptableObject
     }
 
     public bool IsTarget(string category, object target)
-        => Category == category &&
-        targets.Any(x => x.IsEqual(target)) &&
-        (!IsComplete || (IsComplete && canReceiveReportsDuringCompletion));
+        => MatchesReport(category, target) && (!IsComplete || canReceiveReportsDuringCompletion);
+
+    internal bool MatchesReport(string category, object target)
+        => Category == category && ContainsTarget(target);
 
     public bool ContainsTarget(object target) => targets.Any(x => x.IsEqual(target));
 }

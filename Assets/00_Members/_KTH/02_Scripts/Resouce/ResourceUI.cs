@@ -37,10 +37,10 @@ namespace _01_Scripts.UI
                 if (resourceType == null) continue;
 
                 var template = Instantiate(resourceTemplate, transform);
-                template.GetComponentInChildren<Image>().sprite = resourceType.sprite;
+                template.transform.GetChild(1).GetComponent<Image>().sprite = resourceType.sprite;
 
                 var amount = resourceManager.GetResourceAmount(resourceType);
-                resourceDict[resourceType] = template.GetComponentInChildren<TextMeshProUGUI>();
+                resourceDict[resourceType] = template.transform.GetChild(0).GetComponent<TextMeshProUGUI>();
                 resourceDict[resourceType].text = amount.ToString();
             }
         }

@@ -1,14 +1,18 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace _00_Members._KTH._02_Scripts.Units
 {
     public class AgentRenderer : MonoBehaviour
     {
         private static readonly int AttackTrigger = Animator.StringToHash("Attack");
+        private static readonly int SkillTrigger = Animator.StringToHash("Skill");
         private Animator animator;
 
         public void Init(GameObject visualPrefab, SpriteRenderer fallbackRenderer, Sprite fallbackSprite)
         {
+            if (fallbackRenderer.TryGetComponent(out animator))
+                return;
+
             if (visualPrefab == null)
             {
                 if (fallbackSprite != null)
@@ -17,7 +21,11 @@ namespace _00_Members._KTH._02_Scripts.Units
             }
 
             var visual = Instantiate(visualPrefab, transform, false);
-            var characterRenderer = visual.GetComponent<SpriteRenderer>();
+            if (!visual.TryGetComponent(out SpriteRenderer characterRenderer))
+            {
+                Destroy(visual);
+                return;
+            }
             characterRenderer.sortingLayerID = fallbackRenderer.sortingLayerID;
             characterRenderer.sortingOrder = fallbackRenderer.sortingOrder;
             fallbackRenderer.enabled = false;
@@ -28,6 +36,12 @@ namespace _00_Members._KTH._02_Scripts.Units
         {
             if (animator != null)
                 animator.SetTrigger(AttackTrigger);
+        }
+
+        public void PlaySkill()
+        {
+            if (animator != null)
+                animator.SetTrigger(SkillTrigger);
         }
         
         public void FlipController(float xMove)
