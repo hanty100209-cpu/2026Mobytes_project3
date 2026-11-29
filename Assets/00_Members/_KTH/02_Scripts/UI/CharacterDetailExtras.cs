@@ -19,7 +19,9 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private UnitEnhancementDataSO defaultEnhancement;
 
         private readonly List<EnhancementRowUI> rows = new();
-        private SkillDataSO skill;
+        private UnitLevelStats? currentStats;
+        private UnitCombatData combatData;
+        private UnitEnhancementDataSO enhancementData;
         private RectTransform tooltipSource;
 
         private void Awake()
@@ -30,13 +32,15 @@ namespace _00_Members._KTH._02_Scripts.UI
         }
 
         public void Bind(
-            UnitLevelStats? stats, SkillDataSO selectedSkill,
-            UnitEnhancementDataSO enhancement, int currentStage)
+            UnitLevelStats? stats,
+            UnitEnhancementDataSO enhancement, int currentStage, UnitCombatData combat)
         {
             rangeValue.SetText(stats.HasValue ? stats.Value.range.ToString("0.##") : "—");
-            skill = selectedSkill;
+            currentStats = stats;
+            combatData = combat;
             HideTooltip();
-            BindEnhancementRows(enhancement != null ? enhancement : defaultEnhancement, currentStage);
+            enhancementData = enhancement != null ? enhancement : defaultEnhancement;
+            BindEnhancementRows(enhancementData, currentStage);
         }
 
         private void BindEnhancementRows(UnitEnhancementDataSO data, int currentStage)
@@ -47,7 +51,13 @@ namespace _00_Members._KTH._02_Scripts.UI
             for (int i = 0; i < count; i++)
             {
                 if (i == rows.Count)
-                    rows.Add(Instantiate(enhancementRowTemplate, enhancementRows));
+                {
+                    EnhancementRowUI instance = Instantiate(enhancementRowTemplate, enhancementRows);
+                    int rowIndex = i;
+                    instance.GetComponent<Image>().raycastTarget = true;
+                    AddClickTarget(instance.gameObject).onClick.AddListener(() => ShowEnhancementEffect(rowIndex));
+                    rows.Add(instance);
+                }
 
                 EnhancementRowUI row = rows[i];
                 row.Bind(stages[i], currentStage);
@@ -70,17 +80,39 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void ShowSkill()
         {
-            if (skill == null)
+            int attackPattern = currentStats?.attackPattern ?? 0;
+            int skillDamage = currentStats?.skillDamage ?? 0;
+            string effect = currentStats?.skillEffectDescription;
+            string name = combatData?.SkillName;
+            string description = combatData?.SkillDescription;
+            if (string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(description) &&
+                attackPattern == 0 && skillDamage == 0 && string.IsNullOrWhiteSpace(effect))
             {
                 ShowTooltip(skillCard, "등록된 스킬이 없습니다.");
                 return;
             }
 
-            string name = string.IsNullOrWhiteSpace(skill.DisplayName) ? skill.name : skill.DisplayName;
-            string description = string.IsNullOrWhiteSpace(skill.Description)
-                ? string.Empty
-                : $"\n{skill.Description}";
-            ShowTooltip(skillCard, $"{name}\n발동 주기 미설정{description}");
+            string pattern = attackPattern > 0 ? $"발동 패턴 {attackPattern}" : "발동 주기 미설정";
+            string damage = skillDamage > 0 ? $"\n스킬 피해 {skillDamage:N0}" : string.Empty;
+            string detail = string.IsNullOrWhiteSpace(description) ? string.Empty : $"\n{description}";
+            string levelEffect = string.IsNullOrWhiteSpace(effect) || effect == description
+                ? string.Empty : $"\n{effect}";
+            ShowTooltip(skillCard, $"{name ?? "스킬 정보"}\n{pattern}{damage}{detail}{levelEffect}");
+        }
+
+        private void ShowEnhancementEffect(int rowIndex)
+        {
+            UnitEnhancementDataSO.Stage stage = enhancementData.Stages[rowIndex];
+            UnitLevelStats? stats = enhancementData != defaultEnhancement
+                ? combatData?.GetStats(stage.number)
+                : null;
+            string effect = stats?.skillEffectDescription;
+            if (string.IsNullOrWhiteSpace(effect) && stats.HasValue && stats.Value.skillDamage > 0)
+                effect = $"스킬 피해 {stats.Value.skillDamage:N0}";
+
+            string detail = string.IsNullOrWhiteSpace(effect) ? string.Empty : $"\n{effect}";
+            string description = EnhancementRowUI.FormatEffectDescription(stage.effectDescription);
+            ShowTooltip((RectTransform)rows[rowIndex].transform, $"+{stage.number}\n{description}{detail}");
         }
 
         private void ShowTooltip(RectTransform source, string text)

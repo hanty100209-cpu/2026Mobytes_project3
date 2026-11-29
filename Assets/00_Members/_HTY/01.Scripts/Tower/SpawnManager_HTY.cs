@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _00_Members._KTH._02_Scripts.Data;
 using _KTH._02_Scripts.CoreLib;
 using UnityEngine;
 
@@ -9,56 +10,57 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     public Transform _dragerParent;
 
     [Header("타워 스포너")]
-    [SerializeField] private List<TowerSpawn_HTY> _towerDrager;
+    [SerializeField] private List<UnitSpawn_HTY> _towerDrager;
     [SerializeField] private TowerGhost_HTY _towerGhost;
     [SerializeField] private TileHighlights_HTY _highlight;
 
-    public TowerSO_HTY _currentTower { get; private set; }
+    public UnitDataSO _currentUnit { get; private set; }
     public TileCheckSpawn_HTY _checkTile;
 
     public bool _canSpawn;
 
-    public void Init(IReadOnlyList<TowerSO_HTY> cards)
+    public void Init(IReadOnlyList<UnitDataSO> cards)
     {
-        foreach (var tower in cards)
+        foreach (var unit in cards)
         {
-            if (tower == null) continue;
+            if (unit == null) continue;
 
             GameObject drager = Instantiate(_unitPrefab, _dragerParent);
-            TowerSpawn_HTY dragCompo = drager.GetComponent<TowerSpawn_HTY>();
-            dragCompo._currentTower = tower;
+            UnitSpawn_HTY dragCompo = drager.GetComponent<UnitSpawn_HTY>();
+            dragCompo._currentUnit = unit;
+            dragCompo.Init();
             _towerDrager.Add(dragCompo);
         }
 
         _towerDrager.ForEach(ActionSetup);
     }
 
-    public void ActionSetup(TowerSpawn_HTY tower)
+    public void ActionSetup(UnitSpawn_HTY unit)
     {
-        tower.OnSelect += SelectEnter;
-        tower.OnChangePos += MoveGhost;
-        tower.OffSelect += SelectExit;
+        unit.OnSelect += SelectEnter;
+        unit.OnChangePos += MoveGhost;
+        unit.OffSelect += SelectExit;
     }
 
-    public void SelectEnter(TowerSO_HTY tower)
+    public void SelectEnter(UnitDataSO unit)
     {
-        if (_currentTower != null) return;
+        if (_currentUnit != null) return;
         _canSpawn = false;
-        _currentTower = tower;
-        _towerGhost.ChangeImage(tower._towerSprite);
+        _currentUnit = unit;
+        _towerGhost.ChangeImage(unit.Visual.VisualSprite);
         _towerGhost.ShowGhost();
     }
 
-    public void MoveGhost(Vector2Int towerPos)
+    public void MoveGhost(Vector2Int unitPos)
     {
-        _canSpawn = _highlight.ShowTowerHighlight(towerPos,_currentTower._towerSize,_currentTower._isTower);
+        _canSpawn = _highlight.ShowTowerHighlight(unitPos,new Vector2Int(2,2), !_currentUnit.IsUnit);
     }
 
-    public void SelectExit(TowerSO_HTY tower)
+    public void SelectExit(UnitDataSO unit)
     {
-        _checkTile.SelectEnd(tower,_canSpawn);
+        _checkTile.SelectEnd(unit,_canSpawn);
         _towerGhost.HideGhost();
-        _currentTower = null;
+        _currentUnit = null;
         _canSpawn = false;
     }
 }

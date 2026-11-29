@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 using UnityEngine.UI;
 
@@ -8,11 +8,16 @@ namespace _00_Members._KTH._02_Scripts.UI
     {
         Quest = 0,
         CharacterInfo = 1,
-        Shop = 2
+        Shop = 2,
+        Profile = 3,
+        Pause = 4,
+        Inform
     }
 
     public class Panels : MonoBehaviour
     {
+        public event System.Action<GameObject> PopupChanged;
+
         [SerializeField] private GameObject[] popups;
         [SerializeField] private Button questCloseButton;
 
@@ -22,7 +27,8 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void Awake()
         {
-            questCloseButton.onClick.AddListener(Close);
+            if (questCloseButton != null)
+                questCloseButton.onClick.AddListener(Close);
         }
 
         private void OnDestroy()
@@ -53,12 +59,14 @@ namespace _00_Members._KTH._02_Scripts.UI
             currentPopup.SetActive(true);
             gameObject.SetActive(true);
             entrance = StartCoroutine(PlayEntrance(popupRect, slideDistance));
+            PopupChanged?.Invoke(currentPopup);
         }
 
         public void Close()
         {
             HideCurrentPopup();
             gameObject.SetActive(false);
+            PopupChanged?.Invoke(null);
         }
 
         public void Close(GameObject popup)

@@ -18,6 +18,7 @@ namespace _KTH._02_Scripts.Loading
 
         public int CurrentStageNum { get; private set; }
         public StageData CurrentStageData { get; private set; }
+        public StageDataList StageList => dataList;
 
         public event Action<float> OnProgressChanged;
 
@@ -72,7 +73,7 @@ namespace _KTH._02_Scripts.Loading
             tileMap?.Init(CurrentStageData);
             OnProgressChanged?.Invoke(0.9f);
             
-            SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList);
+            SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList.unitList);
 
             yield return null;
             OnProgressChanged?.Invoke(1.0f);

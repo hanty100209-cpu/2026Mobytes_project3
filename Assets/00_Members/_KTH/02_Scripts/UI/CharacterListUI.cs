@@ -1,3 +1,4 @@
+using System;
 using _00_Members._KTH._02_Scripts.Data;
 using UnityEngine;
 using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
@@ -9,6 +10,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private UnitDataListSO unitList;
         [SerializeField] private Transform characterTemplate;
         [SerializeField] private CharacterInfoUI characterInfo;
+        [SerializeField] private CharactorCollector _charactorCollector;
 
         private const int InitialEnhancementStage = 0;
 
@@ -28,9 +30,17 @@ namespace _00_Members._KTH._02_Scripts.UI
                     continue;
 
                 Transform instance = Instantiate(characterTemplate, transform);
-                instance.GetComponent<CharacterCardUI>()
-                    .SetUp(unit, InitialEnhancementStage, ShowInfo);
+                var card = instance.GetComponent<CharacterCardUI>();
+                card.SetUp(unit, InitialEnhancementStage, ShowInfo);
+                
+                _charactorCollector.allCharactors.Add(card);
             }
+            
+            unitList.unitList.ForEach(unit =>
+            {
+                if (unit.IsInitialCharacter)
+                    _charactorCollector.RegisterOwnedUnit(unit);
+            });
         }
 
         private void OnDisable()
@@ -41,7 +51,10 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void ShowInfo(UnitData unit)
         {
-            characterInfo.ShowInfo(unitList, unit, InitialEnhancementStage);
+            int ownedCount = _charactorCollector.GetDuplicateCount(unit.ID);
+
+            characterInfo.SetEnhancementRequirement(unit, ownedCount, CharactorCollector.RequiredDuplicates);
+            characterInfo.ShowInfo(unitList, unit, _charactorCollector.GetEnhancementStage(unit.ID));
         }
     }
 }

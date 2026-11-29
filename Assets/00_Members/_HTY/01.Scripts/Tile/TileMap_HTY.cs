@@ -28,25 +28,21 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     public static int _offsetX,_offsetY;
     [Header("TileMapCopy")]
     [field: SerializeField] public Tilemap _wantTileMap { get; private set; }
-    [SerializeField] private  List<TileBase> _useTiles = new();
+    [SerializeField] private  HashSet<TileBase> _useTiles = new();
     [SerializeField] private NavMeshSurface surface;
 
 
     private Tilemap _tilemap;
     private Grid _grid;
     private CellData[,] _boardData;
-    
-
-    private void Awake()
-    {
-        _grid = GetComponent<Grid>();
-        _tilemap = GetComponentInChildren<Tilemap>();
-        _boardData = new CellData[_width, _height];
-    }
 
 
     public void Init(StageData data)
     {
+        _grid = GetComponent<Grid>();
+        _tilemap = GetComponentInChildren<Tilemap>();
+        _boardData = new CellData[_width, _height];
+
         _offsetX = _width / 2;
         _offsetY = _height / 2;
 
@@ -56,7 +52,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
         
         foreach (Vector3Int pos in bounds.allPositionsWithin)
         {
-            if (_wantTileMap.HasTile(pos)||!_useTiles.Contains(_wantTileMap.GetTile(pos)))
+            if (_wantTileMap.HasTile(pos))
             {
                 _useTiles.Add(_wantTileMap.GetTile(pos));
             }

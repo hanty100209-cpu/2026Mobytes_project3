@@ -1,3 +1,4 @@
+using _00_Members._KTH._02_Scripts.Data;
 using UnityEngine;
 
 namespace _KTH._02_Scripts.Shop
@@ -10,5 +11,7 @@ namespace _KTH._02_Scripts.Shop
         public string itemName;
         public string description;
         public int buyPrice;
+        public int count;
+        public UnitDataSO character;
     }
 }
