@@ -1,16 +1,20 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using _JJB.Script;
+using _KTH._02_Scripts.CoreLib;
+using _KTH._02_Scripts.Loading;
 using UnityEngine;
 
 namespace _00_Members._JJB.Script
 {
-    public class JJBWaveManager : MonoBehaviour
+    public class JJBWaveManager : MonoSingleton<JJBWaveManager>
     {
         [Header("Stage Settings")]
-        [SerializeField] private JJBStageData[] stages = new JJBStageData[4];
+        [SerializeField] private StageData[] stages = new StageData[4];
 
         public event Action<JJBSpawnGroup> SpawnRequested;
+        public event Action<JJBWaveData, Action> OnWaveStarted;
         public event Action<int, int> OnWaveCleared;
         public event Action<bool> WaveCompleted;
 
@@ -55,17 +59,18 @@ namespace _00_Members._JJB.Script
         {
             for (stageIndex = 0; stageIndex < stages.Length; stageIndex++)
             {
-                JJBStageData stage = stages[stageIndex];
+                StageData stage = stages[stageIndex];
+                List<JJBWaveData> waves = stage != null ? stage.waveList : null;
 
-                if (stage == null || stage.Waves.Count != 4)
+                if (waves == null || waves.Count != 4)
                 {
                     isRunning = false;
                     yield break;
                 }
 
-                for (waveIndex = 0; waveIndex < stage.Waves.Count; waveIndex++)
+                for (waveIndex = 0; waveIndex < waves.Count; waveIndex++)
                 {
-                    JJBWaveData wave = stage.Waves[waveIndex];
+                    JJBWaveData wave = waves[waveIndex];
 
                     if (wave == null)
                     {
@@ -73,10 +78,18 @@ namespace _00_Members._JJB.Script
                         yield break;
                     }
                     
+                    if (OnWaveStarted != null)
+                    {
+                        bool readyToSpawn = false;
+                        OnWaveStarted.Invoke(wave, () => readyToSpawn = true);
+                        yield return new WaitUntil(() => readyToSpawn);
+                    }
+                    
                     yield return SpawnWave(wave);
                     yield return new WaitUntil(() => aliveEnemyCount == 0);
                     OnWaveCleared?.Invoke(stageIndex + 1, waveIndex + 1);
-                    bool isLastWave = stageIndex == stages.Length - 1 && waveIndex == stage.Waves.Count - 1;
+
+                    bool isLastWave = stageIndex == stages.Length - 1 && waveIndex == waves.Count - 1;
 
                     if (!isLastWave)
                     {

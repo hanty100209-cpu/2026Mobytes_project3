@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using _00_Members._KTH._02_Scripts.Data;
-using _KTH._02_Scripts.Data.Waves;
+using _JJB.Script;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -12,7 +12,7 @@ namespace _KTH._02_Scripts.Loading
         public string stageName;
         public Sprite previewSprite;
         public Tilemap stage;
-        public List<WaveData> waveList = new();
+        public List<JJBWaveData> waveList = new();
         public UnitDataListSO unitDataList;
     }
 }

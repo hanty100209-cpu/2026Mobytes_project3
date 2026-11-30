@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "JadeBarrierSkill", menuName = "SO/Skill/2006 JadeBarrier")]
@@ -13,10 +15,13 @@ namespace _00_Members._KTH._02_Scripts.Data
 
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
-            var enemies = FindEnemies(caster, caster.transform.position, radius, maxTargets, target);
-            foreach (var enemy in enemies)
+            List<JHY_HealthModule> enemies = FindEnemies(caster, caster.transform.position, radius, maxTargets, target);
+
+            foreach (JHY_HealthModule enemy in enemies)
             {
-                DealDamage(caster, enemy, GetSkillDamage(caster, damageScale));
+                int damage = GetSkillDamage(caster, damageScale);
+                DealDamage(caster, enemy, damage);
+
                 EnemyStatusReceiver.Get(enemy).Root(rootDuration);
             }
         }

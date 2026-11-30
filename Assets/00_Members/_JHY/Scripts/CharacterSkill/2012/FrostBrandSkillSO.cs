@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "FrostBrandSkill", menuName = "SO/Skill/2012 FrostBrand")]
@@ -14,10 +16,12 @@ namespace _00_Members._KTH._02_Scripts.Data
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
             int chillDamage = GetSkillDamage(caster, tickDamageScale);
+            List<JHY_HealthModule> enemies = FindAllEnemies();
 
-            foreach (var enemy in FindAllEnemies())
+            foreach (JHY_HealthModule enemy in enemies)
             {
-                var status = EnemyStatusReceiver.Get(enemy);
+                EnemyStatusReceiver status = EnemyStatusReceiver.Get(enemy);
+
                 status.Freeze(freezeDuration);
                 status.Dot(caster.gameObject, chillDamage, tickInterval, chillDuration);
 

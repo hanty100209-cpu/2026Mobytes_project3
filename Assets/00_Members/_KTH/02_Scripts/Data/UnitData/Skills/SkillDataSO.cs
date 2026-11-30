@@ -28,6 +28,7 @@ namespace _00_Members._KTH._02_Scripts.Data
         [Header("Effect")]
         [field: SerializeField] public GameObject skillPrefabs;
         [field: SerializeField] public SkillEffectAnchor EffectAnchor { get; private set; } = SkillEffectAnchor.Target;
+        [field: SerializeField] public bool RotateEffectToTarget { get; private set; } = true;
 
         public void Use(Unit caster, JHY_HealthModule target)
         {
@@ -37,7 +38,7 @@ namespace _00_Members._KTH._02_Scripts.Data
             if (EffectAnchor == SkillEffectAnchor.Target)
                 PlaySkillEffect(target.transform.position, dir);
             else if (EffectAnchor == SkillEffectAnchor.Caster)
-                PlaySkillEffect(caster.AttackCompo.transform.position, dir);
+                PlaySkillEffect(caster.CenterPosition, dir);
 
             Execute(caster, target);
         }
@@ -53,6 +54,8 @@ namespace _00_Members._KTH._02_Scripts.Data
 
             var fx = PoolManager.Instance.Pop(effectPrefab.Item.ItemName) as EffectPlayer;
             if (fx == null) return;
+
+            if (!RotateEffectToTarget) dir = Vector2.right;
 
             bool isLeft = dir.x < 0f;
             float angle = Mathf.Atan2(dir.y, isLeft ? -dir.x : dir.x) * Mathf.Rad2Deg;

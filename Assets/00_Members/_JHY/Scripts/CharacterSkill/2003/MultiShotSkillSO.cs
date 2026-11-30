@@ -2,6 +2,7 @@ using System.Collections;
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;
 using UnityEngine;
+
 namespace _00_Members._KTH._02_Scripts.Data
 {
     [CreateAssetMenu(fileName = "MultiShotSkill", menuName = "SO/Skill/2003 MultiShot")]
@@ -20,11 +21,15 @@ namespace _00_Members._KTH._02_Scripts.Data
         {
             for (int i = 0; i < shotCount; i++)
             {
-                if (target.IsDead) target = caster.AttackCompo.CheckRange();
+                if (target.IsDead)
+                    target = caster.AttackCompo.CheckRange();
+
                 if (target == null) yield break;
 
                 caster.AttackCompo.PlayAttackEffect(target.transform.position);
-                DealDamage(caster, target, GetSkillDamage(caster, damageScalePerShot));
+
+                int damage = GetSkillDamage(caster, damageScalePerShot);
+                DealDamage(caster, target, damage);
 
                 yield return new WaitForSeconds(shotInterval);
             }
