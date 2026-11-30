@@ -76,7 +76,7 @@ namespace _00_Members._JCY._01._Script.Gacha
 
         public void GachaStart()
         {
-            isGacha = true;
+            isGacha = true; 
             SetPanel(true);
         }
 
