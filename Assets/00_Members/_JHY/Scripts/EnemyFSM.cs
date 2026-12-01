@@ -45,25 +45,25 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         }
     }
 
+    private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+    private static readonly int MoveXHash = Animator.StringToHash("MoveX");
+    private static readonly int MoveYHash = Animator.StringToHash("MoveY");
+
     private void Update()
     {
         if (isDead || animator == null || navMeshAgent == null) return;
 
         Vector2 velocity = navMeshAgent.velocity;
-        bool isMoving = velocity.magnitude > 0.1f;
+        bool isMoving = velocity.sqrMagnitude > 0.01f;
 
-        animator.SetBool("IsMoving", isMoving);
+        animator.SetBool(IsMovingHash, isMoving);
 
         if (isMoving)
-            animator.SetInteger("Facing", GetFacing(velocity));
-    }
-
-    private int GetFacing(Vector2 dir)
-    {
-        if (Mathf.Abs(dir.x) > Mathf.Abs(dir.y))
-            return dir.x > 0 ? 3 : 2;
-        else
-            return dir.y > 0 ? 1 : 0;
+        {
+            velocity.Normalize();
+            animator.SetFloat(MoveXHash, velocity.x);
+            animator.SetFloat(MoveYHash, velocity.y);
+        }
     }
 
 
@@ -204,7 +204,9 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         if (animator == null) return;
 
         animator.Play("Idle");
-        animator.SetBool("IsMoving", false);
+        animator.SetBool(IsMovingHash, false);
+        animator.SetFloat(MoveXHash, 0f);
+        animator.SetFloat(MoveYHash, -1f); 
         animator.ResetTrigger("Attack");
         animator.ResetTrigger("Die");
     }
