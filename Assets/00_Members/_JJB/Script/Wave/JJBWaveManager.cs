@@ -2,17 +2,19 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using _JJB.Script;
+using _KTH._02_Scripts.CoreLib;
 using _KTH._02_Scripts.Loading;
 using UnityEngine;
 
 namespace _00_Members._JJB.Script
 {
-    public class JJBWaveManager : MonoBehaviour
+    public class JJBWaveManager : MonoSingleton<JJBWaveManager>
     {
         [Header("Stage Settings")]
         [SerializeField] private StageData[] stages = new StageData[4];
 
         public event Action<JJBSpawnGroup> SpawnRequested;
+        public event Action<JJBWaveData, Action> OnWaveStarted;
         public event Action<int, int> OnWaveCleared;
         public event Action<bool> WaveCompleted;
 
@@ -75,7 +77,14 @@ namespace _00_Members._JJB.Script
                         isRunning = false;
                         yield break;
                     }
-
+                    
+                    if (OnWaveStarted != null)
+                    {
+                        bool readyToSpawn = false;
+                        OnWaveStarted.Invoke(wave, () => readyToSpawn = true);
+                        yield return new WaitUntil(() => readyToSpawn);
+                    }
+                    
                     yield return SpawnWave(wave);
                     yield return new WaitUntil(() => aliveEnemyCount == 0);
                     OnWaveCleared?.Invoke(stageIndex + 1, waveIndex + 1);
