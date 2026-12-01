@@ -46,8 +46,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private CharactorCollector characterCollector;
         [SerializeField] private EnhancementConfirmUI enhancementConfirmUI;
 
-        [SerializeField] private EnhancementResultUI enhancementResultPrefab;
-        private EnhancementResultUI enhancementResult;
+        [SerializeField] private EnhancementResultUI enhancementResult;
 
         private UnitData selectedUnit;
         public UnitData SelectedUnit => selectedUnit;
@@ -158,12 +157,8 @@ namespace _00_Members._KTH._02_Scripts.UI
             int currentStage = collector.GetEnhancementStage(unit.ID);
             ShowInfo(selectedUnitList, unit, currentStage);
 
-            if (enhancementResultPrefab == null)
-                return;
-
-            if (enhancementResult == null)
-                enhancementResult = Instantiate(enhancementResultPrefab, transform, false);
-            enhancementResult.Show(unit, previousStage, currentStage);
+            if (enhancementResult != null)
+                enhancementResult.Show(unit, previousStage, currentStage);
         }
     }
 }

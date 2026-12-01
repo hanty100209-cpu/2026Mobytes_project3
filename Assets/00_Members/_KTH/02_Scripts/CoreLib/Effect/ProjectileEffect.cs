@@ -5,23 +5,21 @@ using UnityEngine;
 
 namespace _KTH._02_Scripts.CoreLib.Effect
 {
-    // 원거리 평타 투사체: 시작점 → 타겟까지 날아간 뒤 착탄 이펙트를 재생하고 풀로 돌아간다.
-    // (보여주기용. 데미지는 UnitAttackBase에서 바로 들어감)
     public class ProjectileEffect : MonoBehaviour, IPoolable
     {
-        [SerializeField] private ParticleSystem head;   // 날아가는 본체
-        [SerializeField] private ParticleSystem trail;  // 꼬리
-        [SerializeField] private ParticleSystem impact; // 착탄
+        [SerializeField] private ParticleSystem head;  
+        [SerializeField] private ParticleSystem trail; 
+        [SerializeField] private ParticleSystem impact;
 
         [SerializeField] private float speed = 30f;
         [SerializeField] private float maxTravelTime = 0.18f;
-        [SerializeField] private float arcHeight;       // 0이면 직선, 크면 포물선
+        [SerializeField] private float arcHeight;      
 
-        [SerializeField] private float trailSpacing = 0.08f;           // 꼬리 입자 간격
-        [SerializeField] private Vector2 trailSize = new(0.12f, 0.2f); // 꼬리 입자 크기 (최소, 최대)
-        [SerializeField] private float trailJitter;                    // 꼬리 입자가 흩어지는 정도
+        [SerializeField] private float trailSpacing = 0.08f;           
+        [SerializeField] private Vector2 trailSize = new(0.12f, 0.2f); 
+        [SerializeField] private float trailJitter;                    
 
-        [SerializeField] private float returnDelay = 0.5f; // 착탄 후 풀로 돌아가기까지
+        [SerializeField] private float returnDelay = 0.5f; 
 
         [field: SerializeField] public PoolItemSO Item { get; private set; }
         public GameObject GameObject => gameObject;
@@ -44,7 +42,6 @@ namespace _KTH._02_Scripts.CoreLib.Effect
             target.z = start.z;
             transform.position = start;
 
-            // 거리가 멀어도 maxTravelTime 안에 도착
             float travelTime = Mathf.Min(Vector3.Distance(start, target) / speed, maxTravelTime);
 
             head.Play();
@@ -59,18 +56,17 @@ namespace _KTH._02_Scripts.CoreLib.Effect
                 float t = Mathf.Clamp01(timer / travelTime);
 
                 Vector3 pos = Vector3.Lerp(start, target, t);
-                pos.y += arcHeight * 4f * t * (1f - t); // 포물선
+                pos.y += arcHeight * 4f * t * (1f - t); 
 
                 LookAt(pos - prev);
                 transform.position = pos;
 
-                // 이동한 거리가 trailSpacing만큼 쌓일 때마다 꼬리 입자 하나
                 float step = Vector3.Distance(prev, pos);
                 trailDistance += step;
                 while (trailDistance >= trailSpacing)
                 {
                     trailDistance -= trailSpacing;
-                    EmitTrail(Vector3.Lerp(pos, prev, trailDistance / step)); // 이번 프레임 이동 구간 안에 고르게 찍음
+                    EmitTrail(Vector3.Lerp(pos, prev, trailDistance / step)); 
                 }
 
                 prev = pos;

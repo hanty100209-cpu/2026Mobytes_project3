@@ -15,6 +15,8 @@ public class EnemyStatusReceiver : MonoBehaviour
 
     public bool IsFrozen => _freezeTimer > 0f;
 
+    public bool IsStopped => _stopTimer > 0f || _isKnockback;
+
     public static EnemyStatusReceiver Get(JHY_HealthModule target)
     {
         EnemyStatusReceiver receiver = target.GetComponent<EnemyStatusReceiver>();

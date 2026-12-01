@@ -11,7 +11,8 @@ namespace _00_Members._KTH._02_Scripts.UI
         Shop = 2,
         Profile = 3,
         Pause = 4,
-        Inform
+        Inform,
+        BuyGacha
     }
 
     public class Panels : MonoBehaviour
