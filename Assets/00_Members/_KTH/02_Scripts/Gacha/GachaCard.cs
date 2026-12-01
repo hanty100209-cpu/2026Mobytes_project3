@@ -14,6 +14,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         [SerializeField] private CanvasGroup resultGroup;
         [SerializeField] private Image revealGlow;
         [SerializeField] private Image background;
+        [SerializeField] private Material closedTintMaterial;
         [SerializeField] private Sprite rBackground;
         [SerializeField] private Sprite srBackground;
         [SerializeField] private Sprite ssrBackground;
@@ -27,6 +28,8 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         private Animator anim;
         private Sprite closedBackground;
         private Sprite openedBackground;
+        private Material openedBackgroundMaterial;
+        private Color openedBackgroundColor;
         private Color revealColor;
         private float revealDuration;
 
@@ -41,6 +44,8 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
             anim = GetComponent<Animator>();
             closedBackground = background.sprite;
+            openedBackgroundMaterial = background.material;
+            openedBackgroundColor = background.color;
         }
 
         private void OnDestroy()
@@ -70,12 +75,16 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             skillIcon.sprite = skillSprite;
             skillFrame.SetActive(skillSprite != null);
 
-            (revealColor, revealDuration) = unit.Rank switch
+            Color closedTint;
+            (revealColor, revealDuration, closedTint) = unit.Rank switch
             {
-                UnitRank.R => (new Color32(58, 157, 255, 255), 0.46f),
-                UnitRank.SR => (new Color32(188, 97, 255, 255), 0.71f),
-                _ => (new Color32(255, 214, 67, 255), 0.93f)
+                UnitRank.R => (new Color32(58, 157, 255, 255), 0.46f, new Color32(210, 210, 210, 255)),
+                UnitRank.SR => (new Color32(188, 97, 255, 255), 0.71f, new Color32(202, 133, 255, 255)),
+                _ => (new Color32(255, 214, 67, 255), 0.93f, new Color32(255, 218, 96, 255))
             };
+            closedTint.a = openedBackgroundColor.a;
+            background.color = closedTint;
+            background.material = closedTintMaterial;
         }
 
         public void Hide()
@@ -126,16 +135,23 @@ namespace _00_Members._KTH._02_Scripts.Gacha
                 // CardReveal reads vertex alpha as the animation progress.
                 revealGlow.color = new Color(revealColor.r, revealColor.g, revealColor.b, progress);
                 if (progress >= 0.12f && background.sprite != openedBackground)
-                    background.sprite = openedBackground;
+                    ShowOpenedBackground();
 
                 resultGroup.alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.58f, progress));
                 yield return null;
             }
 
             revealGlow.enabled = false;
-            background.sprite = openedBackground;
+            ShowOpenedBackground();
             resultGroup.alpha = 1f;
             HasRevealed = true;
+        }
+
+        private void ShowOpenedBackground()
+        {
+            background.sprite = openedBackground;
+            background.material = openedBackgroundMaterial;
+            background.color = openedBackgroundColor;
         }
     }
 }
