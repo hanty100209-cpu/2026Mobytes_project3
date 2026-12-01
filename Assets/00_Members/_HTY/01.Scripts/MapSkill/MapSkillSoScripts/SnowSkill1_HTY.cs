@@ -1,3 +1,4 @@
+using _00_Members._JJB.Script;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,15 +11,33 @@ public class SnowSkill1_HTY : MonoBehaviour
     [SerializeField] private float _checkInterval = 0.2f;
 
     private TileMap_HTY _tileMap;
+    private JJBWaveManager _waveManager;
     private Vector2Int _originCell;
     private List<Vector2Int> _occupyCells = new List<Vector2Int>();
 
     private HashSet<GameObject> _currentIn = new();
+    private bool _isDestroyed;
+
+    private void OnEnable()
+    {
+        if (Utility_HTY.Instance != null && Utility_HTY.Instance._jBaveManager != null)
+        {
+            _waveManager = Utility_HTY.Instance._jBaveManager;
+            _waveManager.OnWaveCleared += HandleWaveCleared;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (_waveManager != null)
+        {
+            _waveManager.OnWaveCleared -= HandleWaveCleared;
+        }
+    }
 
     private void Start()
     {
         _tileMap = TileMap_HTY.Instance;
-
 
         Grid grid = _tileMap.GetComponent<Grid>();
         Vector3Int cellInt = grid.WorldToCell(transform.position);
@@ -26,6 +45,11 @@ public class SnowSkill1_HTY : MonoBehaviour
 
         RegisCells();
         StartCoroutine(CoCheckArea());
+    }
+
+    private void HandleWaveCleared(int stageNum, int waveNum)
+    {
+        DestroyIce();
     }
 
     private void RegisCells()
@@ -46,13 +70,15 @@ public class SnowSkill1_HTY : MonoBehaviour
         Vector3 centerPos = transform.position + new Vector3(_size.x * 0.5f - 0.5f, _size.y * 0.5f - 0.5f, 0f);
         Vector2 boxSize = new Vector2(_size.x * 0.9f, _size.y * 0.9f);
 
-        HashSet<GameObject> detectFrame=new();
+        HashSet<GameObject> detectFrame = new();
+        List<GameObject> removeEnemy = new();
 
-        while (true)
+        while (!_isDestroyed)
         {
             yield return wait;
 
             detectFrame.Clear();
+            removeEnemy.Clear();
 
             Collider2D[] hits = Physics2D.OverlapBoxAll(centerPos, boxSize, 0f);
 
@@ -66,20 +92,29 @@ public class SnowSkill1_HTY : MonoBehaviour
                     if (!_currentIn.Contains(enemyObj))
                     {
                         _currentIn.Add(enemyObj);
-                        //enemyObj.GetComponent<EnemyFSM>().ApplySlow(_slowRate);
+                        if (enemyObj.TryGetComponent(out EnemyFSM enemy))
+                        {
+                            //enemy.ApplySlow(_slowRate);
+                        }
                     }
                 }
             }
 
-            HashSet<GameObject> removeEnemy = new();
-
+            // 범위를 벗어났거나 죽은(null) 적만 필터링
             foreach (var enemyObj in _currentIn)
-                removeEnemy.Add(enemyObj);
-            
+            {
+                if (enemyObj == null || !detectFrame.Contains(enemyObj))
+                {
+                    removeEnemy.Add(enemyObj);
+                }
+            }
 
             foreach (var enemyObj in removeEnemy)
             {
-                //enemyObj.GetComponent<EnemyFSM>().RemoveSlow(_slowRate);
+                if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
+                {
+                    //enemy.RemoveSlow(_slowRate);
+                }
                 _currentIn.Remove(enemyObj);
             }
         }
@@ -87,11 +122,14 @@ public class SnowSkill1_HTY : MonoBehaviour
 
     public void DestroyIce()
     {
+        if (_isDestroyed) return;
+        _isDestroyed = true;
+
         foreach (var enemyObj in _currentIn)
         {
             if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
             {
-                //enemyObj.GetComponent<EnemyFSM>().RemoveSlow(_slowRate);
+                //enemy.RemoveSlow(_slowRate);
             }
         }
 

@@ -39,8 +39,8 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         public PoolItemSO AttackEffect => attackEffect;
         public SkillDataSO Skill => skill;
 
-        // 스킬 기본 피해량: skillDamage가 비어 있으면(0) 평타 피해를 쓰고, 다음 스킬 피해 버프를 곱한다.
-        public float SkillBaseDamage => (skillDamage > 0 ? skillDamage : attackDamage) * _nextSkillDamageMultiplier;
+        // 스킬 기본 피해량: skillDamage가 비어 있으면(0) 평타 피해를 쓰고, (다음 스킬 피해 버프 * 스킬 버프)를 곱한다.
+        public float SkillBaseDamage => (skillDamage > 0 ? skillDamage : attackDamage) * _nextSkillDamageMultiplier * _mapSkillAttackBuff;
 
         // 다음 스킬까지 남은 평타 횟수
         public int RemainingAttacksToSkill => skill == null ? 0 : Mathf.Max(0, skill.AttackCount - _attackCount);
@@ -82,7 +82,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
                 float timer = 0f;
                 while (timer < attackCoolTime)
                 {
-                    timer += Time.deltaTime * AttackSpeedMultiplier;
+                    timer += Time.deltaTime * AttackSpeedMultiplier * _mapSkillSpeedBuff;
                     yield return null;
                 }
 
@@ -135,6 +135,13 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         {
             _nextSkillDamageMultiplier += bonus;
         }
+
+        //----------- 맵 스킬 버프-----
+
+        public float _mapSkillAttackBuff = 1;
+        public float _mapSkillSpeedBuff = 1;
+        public void ApplyAttacksMapBuff(float multiplier) => _mapSkillAttackBuff = multiplier;
+        public void ApplySpeedMapBuff(float multiplier)=> _mapSkillSpeedBuff = multiplier;
 
         // ---------- 이펙트 ----------
 

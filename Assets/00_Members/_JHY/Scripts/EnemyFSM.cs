@@ -204,4 +204,15 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         animator.ResetTrigger("Attack");
         animator.ResetTrigger("Die");
     }
+
+    private float _enemySlow = 1;
+
+    public void ApplySlow(float multipli)
+    {
+        _enemySlow = multipli;
+    }
+    public void RemoveSlow(float multipli)
+    {
+        _enemySlow = multipli;
+    }
 }
