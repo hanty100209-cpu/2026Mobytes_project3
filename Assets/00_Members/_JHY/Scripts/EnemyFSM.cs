@@ -160,6 +160,12 @@ public class EnemyFSM : MonoBehaviour, IPoolable
                 continue;
             }
 
+            if (TryGetComponent(out EnemyStatusReceiver status) && status.IsStopped)
+            {
+                yield return null;
+                continue;
+            }
+
             Collider2D targetCollider = FindTarget();   
 
             if (targetCollider && targetCollider.TryGetComponent(out JHY_HealthModule tower))
