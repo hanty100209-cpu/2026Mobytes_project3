@@ -43,7 +43,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.3, z: 0}
-  m_LocalScale: {x: 2.5, y: 2.5, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 883924703}
@@ -986,7 +986,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.3, z: 0}
-  m_LocalScale: {x: 2.5, y: 2.5, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 883924703}
@@ -5639,7 +5639,7 @@ Tilemap:
       e00: 0.5
       e01: 0
       e02: 0
-      e03: 0.1
+      e03: 0.25
       e10: 0
       e11: 1
       e12: 0
@@ -5657,7 +5657,7 @@ Tilemap:
       e00: 0.5
       e01: 0
       e02: 0
-      e03: -0.1
+      e03: -0.25
       e10: 0
       e11: 1
       e12: 0
@@ -5675,11 +5675,11 @@ Tilemap:
       e00: 0.5
       e01: 0
       e02: 0
-      e03: 0.1
+      e03: 0.25
       e10: 0
       e11: 1.2
       e12: 0
-      e13: 0.04
+      e13: 0.1
       e20: 0
       e21: 0
       e22: 1
@@ -5697,7 +5697,7 @@ Tilemap:
       e10: 0
       e11: 1.2
       e12: 0
-      e13: 0.04
+      e13: 0.1
       e20: 0
       e21: 0
       e22: 1
@@ -5711,11 +5711,11 @@ Tilemap:
       e00: 0.5
       e01: 0
       e02: 0
-      e03: -0.1
+      e03: -0.25
       e10: 0
       e11: 1.2
       e12: 0
-      e13: 0.04
+      e13: 0.1
       e20: 0
       e21: 0
       e22: 1
@@ -5776,7 +5776,7 @@ Grid:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 883924701}
   m_Enabled: 1
-  m_CellSize: {x: 0.4, y: 0.4, z: 0}
+  m_CellSize: {x: 1, y: 1, z: 0}
   m_CellGap: {x: 0, y: 0, z: 0}
   m_CellLayout: 0
   m_CellSwizzle: 0
@@ -5790,7 +5790,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.4, y: 0.4, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 711647438}
@@ -5827,7 +5827,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.3, z: 0}
-  m_LocalScale: {x: 2.5, y: 2.5, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 883924703}
