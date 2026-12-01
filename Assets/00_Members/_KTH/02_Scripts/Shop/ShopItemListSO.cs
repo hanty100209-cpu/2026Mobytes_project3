@@ -9,8 +9,6 @@ namespace _KTH._02_Scripts.Shop
         public List<ShopItemData> itemList = new();
         private readonly Dictionary<ShopItemData, int> _itemDict = new();
 
-        public bool isRegister;
-        
         public void Register()
         {
             foreach (var data in itemList)
