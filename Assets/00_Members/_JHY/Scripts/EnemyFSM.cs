@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using _JHY.Scripts;
+using _KTH._02_Scripts.Combat;
 using _KTH._02_Scripts.CoreLib.Pool;
 using _KTH._02_Scripts.Data;
 using UnityEngine;
@@ -115,6 +116,9 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         }
         
         isDead = true;
+
+        CombatRewardTracker.Instance.Add(data.reward.gold);
+
         onDeadCallback?.Invoke();
         onDeadCallback = null;
         

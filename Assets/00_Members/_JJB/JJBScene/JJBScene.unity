@@ -1033,6 +1033,7 @@ GameObject:
   - component: {fileID: 283535823}
   - component: {fileID: 283535824}
   - component: {fileID: 6043212501493721004}
+  - component: {fileID: 6043212501493721005}
   m_Layer: 0
   m_Name: CombatSystem
   m_TagString: Untagged
@@ -4020,7 +4021,6 @@ MonoBehaviour:
   _width: 16
   _height: 32
   <_wantTileMap>k__BackingField: {fileID: 0}
-  _useTiles: []
   surface: {fileID: 2093492070}
 --- !u!156049354 &1387218337
 Grid:
@@ -7235,6 +7235,19 @@ MonoBehaviour:
   pausePopup: {fileID: 6043212501493721000}
   resumeButton: {fileID: 6043212501493721003}
   popupBackdrop: {fileID: 747162751}
+--- !u!114 &6043212501493721005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 283535818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e485772bb40d20c42ab07aa2ffe7a314, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.Combat.CombatRewardTracker
+  coinType: {fileID: 11400000, guid: c341462375d4b5948aa0ee654221ead1, type: 2}
 --- !u!1 &6043212501493721010
 GameObject:
   m_ObjectHideFlags: 0
