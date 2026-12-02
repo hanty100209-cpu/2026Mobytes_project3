@@ -1,4 +1,6 @@
+using _00_Members._JJB.Script;
 using _00_Members._KTH._02_Scripts.Units;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,12 +8,28 @@ public class ForestTree_HTY : MonoBehaviour
 {
     [Header("신목 설정")]
     [SerializeField] private Vector2Int _size = new Vector2Int(2, 2);
-    [SerializeField] private float _checkTiem = 0.5f;
+    [SerializeField] private float _checkTime = 0.5f;
 
     private TileMap_HTY _tileMap;
+    private JJBWaveManager _waveManager;
     private Vector2Int _originCell;
-    private List<Vector2Int> _OccupyCells = new List<Vector2Int>();
+    private List<Vector2Int> _occupyCells = new List<Vector2Int>();
     private HashSet<GameObject> _currentUnitsBuff = new HashSet<GameObject>();
+    private bool _isDestroyed;
+
+    private void OnEnable()
+    {
+        _waveManager = Utility_HTY.Instance._jBaveManager;
+        _waveManager.OnWaveCleared += HandleWaveCleared;
+    }
+
+    private void OnDisable()
+    {
+        if (_waveManager != null)
+        {
+            _waveManager.OnWaveCleared -= HandleWaveCleared;
+        }
+    }
 
     private void Start()
     {
@@ -25,31 +43,38 @@ public class ForestTree_HTY : MonoBehaviour
         StartCoroutine(CoCheckUnits());
     }
 
+    // 웨이브가 클리어되면 신목 파괴
+    private void HandleWaveCleared(int stageNum, int waveNum)
+    {
+        DestroyTree();
+    }
+
     private void OccupyCells()
     {
-        _OccupyCells.Clear();
+        _occupyCells.Clear();
         for (int x = 0; x < _size.x; x++)
         {
             for (int y = 0; y < _size.y; y++)
             {
                 Vector2Int cellPos = new Vector2Int(_originCell.x + x, _originCell.y + y);
-                _OccupyCells.Add(cellPos);
+                _occupyCells.Add(cellPos);
 
                 TileMap_HTY.CellData cellData = _tileMap.GetCellData(cellPos);
                 if (cellData != null)
                 {
-                    cellData.currentState = CellState.Tower;//타워 셀
+                    cellData.currentState = CellState.Tower; // 타워 셀
                 }
             }
         }
     }
 
-    private IEnumerator<WaitForSeconds> CoCheckUnits()
+    private IEnumerator CoCheckUnits()
     {
-        WaitForSeconds wait = new WaitForSeconds(_checkTiem);
+        WaitForSeconds wait = new WaitForSeconds(_checkTime);
         List<Vector2Int> checkCells = GetCheckCells();
+        List<GameObject> unitsToRemove = new List<GameObject>();
 
-        while (true)
+        while (!_isDestroyed)
         {
             yield return wait;
 
@@ -66,13 +91,37 @@ public class ForestTree_HTY : MonoBehaviour
                     {
                         GameObject unitObj = unit.gameObject;
                         detectFrame.Add(unitObj);
-                        if (!_currentUnitsBuff.Contains(unitObj))//중복은 X
+
+                        if (!_currentUnitsBuff.Contains(unitObj))
                         {
                             _currentUnitsBuff.Add(unitObj);
-                            //unit.ApplySpeedBuff(0.15f);//여기에 버프 넣기
+                            //unit.AttackCompo.ApplyAttacksMapBuff(1.15f); // 버프 적용
                         }
                     }
                 }
+            }
+
+            // 범위를 벗어났거나 파괴된 유닛 버프 해제
+            unitsToRemove.Clear();
+            foreach (var unitObj in _currentUnitsBuff)
+            {
+                if (unitObj == null)
+                {
+                    unitsToRemove.Add(unitObj);
+                }
+                else if (!detectFrame.Contains(unitObj))
+                {
+                    if (unitObj.TryGetComponent(out Unit unit))
+                    {
+                        //unit.AttackCompo.ApplyAttacksMapBuff(1f); // 버프 해제
+                    }
+                    unitsToRemove.Add(unitObj);
+                }
+            }
+
+            foreach (var unitObj in unitsToRemove)
+            {
+                _currentUnitsBuff.Remove(unitObj);
             }
         }
     }
@@ -89,7 +138,7 @@ public class ForestTree_HTY : MonoBehaviour
         {
             for (int y = minY; y <= maxY; y++)
             {
-                bool isIn = (x >= _originCell.x && x < _originCell.x + _size.x &&y >= _originCell.y && y < _originCell.y + _size.y);
+                bool isIn = (x >= _originCell.x && x < _originCell.x + _size.x && y >= _originCell.y && y < _originCell.y + _size.y);
                 if (!isIn) cells.Add(new Vector2Int(x, y));
             }
         }
@@ -98,22 +147,25 @@ public class ForestTree_HTY : MonoBehaviour
 
     public void DestroyTree()
     {
+        if (_isDestroyed) return;
+        _isDestroyed = true;
+
         foreach (var unitObj in _currentUnitsBuff)
         {
             if (unitObj != null && unitObj.TryGetComponent(out Unit unit))
             {
-                // unit.RemoveSpeedBuff(_buffAmount); //버프 제거
+                //unit.AttackCompo.ApplyAttacksMapBuff(1f); // 버프 제거
             }
         }
 
         _currentUnitsBuff.Clear();
-        foreach (var cellPos in _OccupyCells)
+        foreach (var cellPos in _occupyCells)
         {
             var cellData = _tileMap.GetCellData(cellPos);
             if (cellData != null) cellData.currentState = CellState.Empty;
             _tileMap.ResetTile(cellPos);
         }
-        _OccupyCells.Clear();
+        _occupyCells.Clear();
         Destroy(gameObject);
     }
 }

@@ -1,140 +1,54 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using _00_Members._KTH._02_Scripts.Data;
+using _00_Members._KTH._02_Scripts.Gacha;
 using _KTH._02_Scripts.CoreLib;
-using DG.Tweening;
 using UnityEngine;
-using UnityEngine.UI;
-using Object = System.Object;
 
 namespace _00_Members._JCY._01._Script.Gacha
 {
     public class GachaManager_JCY : MonoSingleton<GachaManager_JCY>
     {
-        [Header("유닛 SO")]
         [SerializeField] private UnitDataListSO allUnitSO;
         [SerializeField] private CurrentUnitSO currentUnitSO;
-        [SerializeField] private List<GachaVisual> currentUnitVisual;
-        
-        [Header("UI 관련")]
-        [SerializeField] private CanvasGroup gachaPanel;
-        [SerializeField] private RectTransform[] displayRTfs = new RectTransform[10];
-        [SerializeField] private RectTransform displayRTf;
-        [SerializeField] private GachaVisual _gachaVisual; 
-        [SerializeField] private float moveDuration;
-        [SerializeField] private GameObject[] gachaBtns;
-
-
         [SerializeField] private CharactorCollector _charactorCollector;
-        private UnitDataSO data;
-        private bool isGacha;
-        private bool allFade = false;
+        [SerializeField] private GachaResultPanel resultPanel;
 
+        private bool isGacha;
 
         private void Start()
         {
-            SetPanel(false);
+            resultPanel.gameObject.SetActive(false);
         }
 
-        public void TenGachaStart()
+        public void OneGachaStart() => Draw(1);
+        public void TenGachaStart() => Draw(10);
+
+        private void Draw(int count)
         {
             if (isGacha)
-            {
-                Debug.Log("가챠 진행중");
                 return;
-            }
-            
-            GachaStart();
-            
-            for (int i = 0; i < 10; i++)
-            {
-                data = allUnitSO.RandomUnit();
-                currentUnitSO.AddUnit(data);
-                
-                if(_charactorCollector != null)
-                   _charactorCollector.Collect(data);
-                GachaDisplay(displayRTfs[i]);
-            }
-        }
 
-        public void OneGachaStart()
-        {
-            if (isGacha)
-            {
-                Debug.Log("가챠 진행중");
-                return;
-            }
-            GachaStart();
-            
-            data = allUnitSO.RandomUnit();
-            currentUnitSO.AddUnit(data); 
-            if(_charactorCollector != null)
-                _charactorCollector.Collect(data);
-            GachaDisplay(displayRTf);
-        }
+            isGacha = true;
+            var results = new UnitDataSO[count];
 
-        public void GachaStart()
-        {
-            isGacha = true; 
-            SetPanel(true);
+            for (int i = 0; i < count; i++)
+            {
+                var unit = allUnitSO.RandomUnit();
+
+                results[i] = unit;
+                currentUnitSO.AddUnit(unit);
+
+                if (_charactorCollector != null)
+                    _charactorCollector.Collect(unit);
+            }
+
+            resultPanel.gameObject.SetActive(true);
+            resultPanel.Show(results);
         }
 
         public void GachaEnd()
         {
-            if (isGacha)
-            {
-                StartCoroutine(GachaEned());
-            }
-        }
-        private IEnumerator GachaEned()
-        {
-            if (!allFade)
-            {
-                AllFade(); 
-                yield return new WaitForSeconds(1.5f);
-            }
-
-            allFade = false;
-            
-            foreach (var unit in currentUnitVisual)
-            {
-                Destroy(unit.gameObject);
-            }
-            currentUnitVisual.Clear();
-            SetPanel(false);
+            resultPanel.gameObject.SetActive(false);
             isGacha = false;
-        }
-
-        public void GachaDisplay(RectTransform rect)
-        {
-            GachaVisual visual = Instantiate(_gachaVisual, displayRTf);
-            visual.VisualSet(data);
-            
-            currentUnitVisual.Add(visual);
-            
-
-            RectTransform currRect = visual.GetComponent<RectTransform>();
-            currRect.DOMove(rect.position, 1f).SetEase(Ease.InOutQuad);
-        }
-
-        public void AllFade()
-        {
-            if(allFade)
-                return;
-            foreach (var visual in currentUnitVisual)
-            {
-                visual.Fade();
-            }
-
-            allFade = true;
-        }
-        
-        private void SetPanel(bool on)
-        {
-            gachaPanel.alpha = on ? 1f : 0f;
-            gachaPanel.blocksRaycasts = on;
-            gachaPanel.interactable = on;
         }
     }
 }

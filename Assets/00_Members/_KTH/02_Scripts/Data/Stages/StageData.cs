@@ -11,7 +11,7 @@ namespace _KTH._02_Scripts.Loading
     {
         public string stageName;
         public Sprite previewSprite;
-        public Tilemap stage;
+        public Tilemap[] stage;
         public List<JJBWaveData> waveList = new();
         public UnitDataListSO unitDataList;
     }

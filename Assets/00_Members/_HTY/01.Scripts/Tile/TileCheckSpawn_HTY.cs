@@ -1,5 +1,6 @@
 using _00_Members._KTH._02_Scripts.Data;
 using _00_Members._KTH._02_Scripts.Units;
+using System.Collections.Generic;
 using UnityEngine;
 
 using static TileMap_HTY;
@@ -8,6 +9,9 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 {
     private TileMap_HTY _tileMap;
     private TileHighlights_HTY _highlighter;
+    private int _maxUnit = 6;
+    private List<UnitDataSO> _spawnList;
+    public CheckTileGo_HTY _checkTile;
 
     private void Awake()
     {
@@ -39,11 +43,36 @@ public class TileCheckSpawn_HTY : MonoBehaviour
     {
         if (CheckRange(unit, canSpawn))
         {
-            CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
-            SpawnSomething(unit, changeState);
+            if(unit.Role == Role.Wall)
+            {
+                CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
+                SpawnSomething(unit, changeState);
+            }
+            else
+            {
+                if (CheckTile(unit))
+                {
+                    CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
+                    SpawnSomething(unit, changeState);
+                }
+            }
         }
         _highlighter.TilesReset();
     }//선택 끝내기(드롭 단계)
+
+
+    public bool CheckTile(UnitDataSO unit)
+    {
+        if(_spawnList.Count > _maxUnit)
+        {
+            if (!_spawnList.Contains(unit))
+            {
+                _spawnList.Add(unit);
+                return true;
+            }
+        }
+        return false;
+    }
 
     public void SpawnSomething(UnitDataSO unitData, CellState state)
     {

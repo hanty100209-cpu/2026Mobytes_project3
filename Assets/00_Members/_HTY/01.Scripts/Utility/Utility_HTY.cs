@@ -1,9 +1,9 @@
+using _00_Members._JJB.Script;
 using _00_Members._KTH._02_Scripts.Data;
 using CSILib.SoundManager.RunTime;
 using NavMeshPlus.Components;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
 
 public class Utility_HTY : MonoSingleton<Utility_HTY>
 {
@@ -13,6 +13,7 @@ public class Utility_HTY : MonoSingleton<Utility_HTY>
     public Transform _ghost;
     private Pointer pointer;
     [SerializeField] private NavMeshSurface _surface;
+    public JJBWaveManager _jBaveManager;
 
     private void Awake()
     {

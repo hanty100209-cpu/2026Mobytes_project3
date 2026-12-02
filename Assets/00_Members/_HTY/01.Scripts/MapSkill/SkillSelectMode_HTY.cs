@@ -148,7 +148,8 @@ public class SkillSelectMode_HTY : MonoBehaviour
 
             if (hit != null && hit.TryGetComponent(out Unit targetUnit))
             {
-                //targetUnit.ApplyBuff(_currentSkill.);
+                //targetUnit.AttackCompo.ApplyAttacksMapBuff(_currentSkill._attackDamage);
+                //targetUnit.AttackCompo.ApplySpeedMapBuff(_currentSkill._attackSpeed);
                 OffSelectMode();
             }
             else
