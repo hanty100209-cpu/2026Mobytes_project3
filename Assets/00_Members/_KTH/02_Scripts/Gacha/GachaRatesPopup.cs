@@ -12,9 +12,9 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
         private void OnEnable()
         {
-            rRateText.SetText("{0}%", UnitDataListSO.RRate);
-            srRateText.SetText("{0}%", UnitDataListSO.SrRate);
-            ssrRateText.SetText("{0}%", UnitDataListSO.SsrRate);
+            rRateText.SetText("{0}%", 70);
+            srRateText.SetText("{0}%", 23);
+            ssrRateText.SetText("{0}%", 7);
         }
     }
 }
