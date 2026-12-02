@@ -10,7 +10,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
     private TileMap_HTY _tileMap;
     private TileHighlights_HTY _highlighter;
     private int _maxUnit = 6;
-    private List<UnitDataSO> _spawnList;
+    private List<UnitDataSO> _spawnList = new();
     
     private void Awake()
     {
@@ -62,7 +62,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 
     public bool CheckTile(UnitDataSO unit)
     {
-        if(_spawnList.Count > _maxUnit)
+        if(_spawnList.Count < _maxUnit)
         {
             if (!_spawnList.Contains(unit))
             {
