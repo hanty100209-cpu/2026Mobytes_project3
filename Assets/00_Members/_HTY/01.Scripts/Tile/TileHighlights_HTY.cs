@@ -37,14 +37,17 @@ public class TileHighlights_HTY : MonoBehaviour
                     return false;
                 }
                 
-                CellState whatState = _isUnit ? CellState.Empty : CellState.Tower;
+                CellState whatState = !_isUnit ? CellState.Empty : CellState.Tower;
                 _tileMap.ChangeTile(tilePos, cellData.currentState == whatState ? _canSpawnTile : _notSpawnTile);
-                if (!_checkTile._canGo)
+                if (!_checkTile._canGo && !_isUnit)
                 {
                     _tileMap.ChangeTile(tilePos,_notSpawnTile);
+                    _selectCellList.Add(tilePos);
+                    return false;
                 }
-
                 _selectCellList.Add(tilePos);
+
+
             }
         }
 

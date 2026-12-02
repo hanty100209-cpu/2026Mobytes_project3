@@ -1849,6 +1849,78 @@ MonoBehaviour:
   m_EffectColor: {r: 0, g: 0, b: 0, a: 1}
   m_EffectDistance: {x: 10, y: 10}
   m_UseGraphicAlpha: 1
+--- !u!1001 &437568654
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2617335343241381225, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: _targetPosition
+      value: 
+      objectReference: {fileID: 582003376}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 14.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6750355204521041703, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7794840770792108844, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+      propertyPath: m_Name
+      value: CheckTIlePoint
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+--- !u!114 &437568655 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2617335343241381225, guid: 8e3df46f8c7a0b9428ffb4b7e7f7c1f8, type: 3}
+  m_PrefabInstance: {fileID: 437568654}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57255f7f65f8c494f97e3686b1ecb889, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CheckTileGo_HTY
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -4297,6 +4369,7 @@ GameObject:
   - component: {fileID: 1337846669}
   - component: {fileID: 1337846671}
   - component: {fileID: 1337846670}
+  - component: {fileID: 1337846672}
   m_Layer: 0
   m_Name: SpawnGhost
   m_TagString: Untagged
@@ -4390,6 +4463,22 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1337846672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1337846668}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9809bf1345abc5648af68b3a82653f08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NavMeshPlus::NavMeshPlus.Components.NavMeshModifier
+  m_OverrideArea: 1
+  m_Area: 1
+  m_IgnoreFromBuild: 0
+  m_AffectedAgents: ffffffff
 --- !u!1 &1383545881
 GameObject:
   m_ObjectHideFlags: 0
@@ -4555,8 +4644,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f0783c4ed4e9354e9d21ba6a608445b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TileHighlights_HTY
-  _canSpawnTile: {fileID: 11400000, guid: d478b1c3b6d79224caa376ad5cba8519, type: 2}
-  _notSpawnTile: {fileID: 11400000, guid: 48c00287e3c6a404e80158c402f972ef, type: 2}
+  _canSpawnTile: {fileID: 11400000, guid: da49ee5de65b46c1bacbd8a91cf1c923, type: 2}
+  _notSpawnTile: {fileID: 11400000, guid: 67896b342a464e6392d87a9b3d2836a3, type: 2}
+  _checkTile: {fileID: 437568655}
 --- !u!114 &1387218340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5448,6 +5538,7 @@ MonoBehaviour:
   unitList: {fileID: 11400000, guid: 02bf76ef6c6eceb40bc5740a5af70861, type: 2}
   _ghost: {fileID: 1337846669}
   _surface: {fileID: 2093492070}
+  _jBaveManager: {fileID: 0}
 --- !u!4 &1739628372
 Transform:
   m_ObjectHideFlags: 0
@@ -8524,3 +8615,4 @@ SceneRoots:
   - {fileID: 2093492072}
   - {fileID: 77720799}
   - {fileID: 126528663}
+  - {fileID: 437568654}
