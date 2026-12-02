@@ -14068,6 +14068,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._JCY._01._Script.Gacha.GachaManager_JCY
   allUnitSO: {fileID: 11400000, guid: 02bf76ef6c6eceb40bc5740a5af70861, type: 2}
   currentUnitSO: {fileID: 11400000, guid: b88afc24c80bd4341a9e7fa11870f63a, type: 2}
+  currentUnitVisual: []
   gachaPanel: {fileID: 1730690112}
   displayRTfs:
   - {fileID: 768996564}
@@ -14083,6 +14084,7 @@ MonoBehaviour:
   displayRTf: {fileID: 1730690113}
   _gachaVisual: {fileID: 2639643887597512066, guid: ebe6554df40797545aa7fe744d4f2b64, type: 3}
   moveDuration: 0
+  gachaBtns: []
   _charactorCollector: {fileID: 1700347675}
 --- !u!4 &1700347677
 Transform:
@@ -14406,6 +14408,7 @@ GameObject:
   - component: {fileID: 1730690113}
   - component: {fileID: 1730690115}
   - component: {fileID: 1730690114}
+  - component: {fileID: 1730690116}
   m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
@@ -14472,6 +14475,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730690112}
   m_CullTransparentMesh: 1
+--- !u!225 &1730690116
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730690112}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1734311875
 GameObject:
   m_ObjectHideFlags: 0
