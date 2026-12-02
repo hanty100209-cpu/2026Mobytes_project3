@@ -95,7 +95,7 @@ public class ForestTree_HTY : MonoBehaviour
                         if (!_currentUnitsBuff.Contains(unitObj))
                         {
                             _currentUnitsBuff.Add(unitObj);
-                            unit.AttackCompo.ApplyAttacksMapBuff(1.15f); // 버프 적용
+                            //unit.AttackCompo.ApplyAttacksMapBuff(1.15f); // 버프 적용
                         }
                     }
                 }
@@ -113,7 +113,7 @@ public class ForestTree_HTY : MonoBehaviour
                 {
                     if (unitObj.TryGetComponent(out Unit unit))
                     {
-                        unit.AttackCompo.ApplyAttacksMapBuff(1f); // 버프 해제
+                        //unit.AttackCompo.ApplyAttacksMapBuff(1f); // 버프 해제
                     }
                     unitsToRemove.Add(unitObj);
                 }
@@ -154,7 +154,7 @@ public class ForestTree_HTY : MonoBehaviour
         {
             if (unitObj != null && unitObj.TryGetComponent(out Unit unit))
             {
-                unit.AttackCompo.ApplyAttacksMapBuff(1f); // 버프 제거
+                //unit.AttackCompo.ApplyAttacksMapBuff(1f); // 버프 제거
             }
         }
 
