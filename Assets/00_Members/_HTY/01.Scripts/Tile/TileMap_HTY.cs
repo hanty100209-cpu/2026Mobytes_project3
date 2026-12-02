@@ -30,40 +30,47 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     [field: SerializeField] public Tilemap _wantTileMap { get; private set; }
     [SerializeField] private  HashSet<TileBase> _useTiles = new();
     [SerializeField] private NavMeshSurface surface;
-
-
-    private Tilemap _tilemap;
+    public Tilemap _tileMapTemplate;
     private Grid _grid;
     private CellData[,] _boardData;
 
+    private Tilemap tileMap;
+
+    private int count;
 
     public void Init(StageData data)
     {
         _grid = GetComponent<Grid>();
-        _tilemap = GetComponentInChildren<Tilemap>();
         _boardData = new CellData[_width, _height];
 
         _offsetX = _width / 2;
         _offsetY = _height / 2;
 
-        _wantTileMap = data.stage;
-
-        BoundsInt bounds = _wantTileMap.cellBounds;
-        
-        foreach (Vector3Int pos in bounds.allPositionsWithin)
+        foreach (var stage in data.stage)
         {
-            if (_wantTileMap.HasTile(pos))
-            {
-                _useTiles.Add(_wantTileMap.GetTile(pos));
-            }
-        }
+            _wantTileMap = stage;
 
-        CreateTile();
+            BoundsInt bounds = _wantTileMap.cellBounds;
+        
+            foreach (Vector3Int pos in bounds.allPositionsWithin)
+            {
+                if (_wantTileMap.HasTile(pos))
+                {
+                    _useTiles.Add(_wantTileMap.GetTile(pos));
+                }
+            }
+            
+            CreateTile();
+        }
+        
         Utility_HTY.Instance.BakeNav();
     }
 
     private void CreateTile()
     {
+        tileMap = Instantiate(_tileMapTemplate, transform);
+        tileMap.gameObject.GetComponent<TilemapRenderer>().sortingOrder = count;
+        count++;
         for (int y = 0; y < _height; y++)
         {
             for (int x = 0; x < _width; x++)
@@ -75,7 +82,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
                     {
                         if (_wantTileMap.GetTile(new Vector3Int(x, y, 0)) == tile)
                         {
-                            _tilemap.SetTile(GetOffsetPos(new Vector2(x, y)), tile);
+                            tileMap.SetTile(GetOffsetPos(new Vector2(x, y)), tile);
 
                             _boardData[x, y].currentState = CellState.Empty;
                             _boardData[x, y].tileBase = tile;
@@ -86,14 +93,14 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
                 {
                     if (y == 0 || y == _height - 1 || x == 0 || x == _width - 1)//일일이 생성용
                     {
-                        _tilemap.SetTile(GetOffsetPos(new Vector2(x, y)), _outLineTile);
+                        tileMap.SetTile(GetOffsetPos(new Vector2(x, y)), _outLineTile);
                         _boardData[x, y].currentState = CellState.NotSpawn;
                         _boardData[x, y].tileBase = _outLineTile;
 
                     }
                     else
                     {
-                        _tilemap.SetTile(GetOffsetPos(new Vector2(x, y)), _tile);
+                        tileMap.SetTile(GetOffsetPos(new Vector2(x, y)), _tile);
                         _boardData[x, y].currentState = CellState.Empty;
                         _boardData[x, y].tileBase = _tile;
                     }
@@ -120,12 +127,12 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
         {
             return;
         }
-        _tilemap.SetTile((Vector3Int)cellPos, tileBase);
+        tileMap.SetTile((Vector3Int)cellPos, tileBase);
     }
 
     public void ResetTile(Vector2Int cellPos)//원상복구
     {
-        _tilemap.SetTile((Vector3Int)cellPos, GetCellData(cellPos).tileBase);
+        tileMap.SetTile((Vector3Int)cellPos, GetCellData(cellPos).tileBase);
     }
 
     public Vector3Int GetOffsetPos(Vector2 pos)

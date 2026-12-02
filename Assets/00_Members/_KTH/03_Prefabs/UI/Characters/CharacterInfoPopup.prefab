@@ -3474,6 +3474,7 @@ RectTransform:
   - {fileID: 2757750862453745847}
   - {fileID: 2100280101}
   - {fileID: 2100320003}
+  - {fileID: 2100340002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -3598,7 +3599,7 @@ MonoBehaviour:
   skillNameText: {fileID: 3105507179978724428}
   skillDescriptionText: {fileID: 0}
   enhancementConfirmUI: {fileID: 2100320001}
-  enhancementResultPrefab: {fileID: 1100000901, guid: 5a9539d5a9f945a08c0234dbadb2672f, type: 3}
+  enhancementResult: {fileID: 2100340003}
 --- !u!1 &8033895269470117635
 GameObject:
   m_ObjectHideFlags: 0
@@ -6680,3 +6681,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55b87f8d4d7a4459a8c35a66992e665e, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.UI.EnhancementConfirmUI
+--- !u!1001 &2100340001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2511008331765552096}
+    m_Modifications:
+    - target: {fileID: 1100000001, guid: 5a9539d5a9f945a08c0234dbadb2672f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5a9539d5a9f945a08c0234dbadb2672f, type: 3}
+--- !u!224 &2100340002 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1100000002, guid: 5a9539d5a9f945a08c0234dbadb2672f, type: 3}
+  m_PrefabInstance: {fileID: 2100340001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2100340003 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1100000901, guid: 5a9539d5a9f945a08c0234dbadb2672f, type: 3}
+  m_PrefabInstance: {fileID: 2100340001}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c5bba9b85474811a305997bb32951b4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
