@@ -53,7 +53,8 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 
     public void MoveGhost(Vector2Int unitPos)
     {
-        _canSpawn = _highlight.ShowTowerHighlight(unitPos,new Vector2Int(2,2), !_currentUnit.IsUnit);
+        _canSpawn = _highlight.ShowTowerHighlight(unitPos,new Vector2Int(2,2), _currentUnit.IsUnit);
+        Utility_HTY.Instance.BakeNav();
     }
 
     public void SelectExit(UnitDataSO unit)

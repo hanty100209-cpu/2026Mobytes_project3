@@ -41,7 +41,7 @@ namespace _01_Scripts.UI
 
                 var amount = resourceManager.GetResourceAmount(resourceType);
                 resourceDict[resourceType] = template.transform.GetChild(0).GetComponent<TextMeshProUGUI>();
-                resourceDict[resourceType].text = amount.ToString();
+                resourceDict[resourceType].text = amount.ToString("N0");
             }
         }
 
@@ -52,7 +52,7 @@ namespace _01_Scripts.UI
             foreach (var resourceType in resourceTypeList.list)
             {
                 var amount = resourceManager.GetResourceAmount(resourceType);
-                resourceDict[resourceType].text = amount.ToString();
+                resourceDict[resourceType].text = amount.ToString("N0");
             }
         }
     }
