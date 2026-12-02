@@ -11,8 +11,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
     private TileHighlights_HTY _highlighter;
     private int _maxUnit = 6;
     private List<UnitDataSO> _spawnList;
-    public CheckTileGo_HTY _checkTile;
-
+    
     private void Awake()
     {
         _tileMap = TileMap_HTY.Instance;

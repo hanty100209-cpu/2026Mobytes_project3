@@ -5,7 +5,7 @@ public class CheckTileGo_HTY : MonoBehaviour
 {
     private NavMeshAgent navMeshAgent;
     public Transform _targetPosition;
-    public bool _canGo = true;
+    public bool _canGo { get; private set; } = true;
 
     private void Start()
     {
