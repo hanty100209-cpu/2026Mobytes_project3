@@ -28,7 +28,6 @@ public class CheckTileGo_HTY : MonoBehaviour
     {
         if (!navMeshAgent.pathPending)
         {
-            Debug.Log(_canGo);
             _canGo = navMeshAgent.pathStatus == NavMeshPathStatus.PathPartial || navMeshAgent.pathStatus == NavMeshPathStatus.PathInvalid?false:true;
         }
     }

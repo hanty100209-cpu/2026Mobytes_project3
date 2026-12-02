@@ -6,31 +6,13 @@ using UnityEngine.SceneManagement;
 
 namespace _00_Members._JJB.Script
 {
-    public class MainSceneLoader : MonoBehaviour
+    public class SceneLoader : MonoBehaviour
     {
-        [SerializeField] private JJBStageRewardGiver rewardGiver;
         [SerializeField] private string mainSceneName = "Main 1";
-        [SerializeField] private float delayBeforeLoad = 1f;
 
         private bool isLoading;
-
-        private void OnEnable()
-        {
-            if (rewardGiver != null)
-            {
-                rewardGiver.OnRewardGranted += HandleRewardGranted;
-            }
-        }
-
-        private void OnDisable()
-        {
-            if (rewardGiver != null)
-            {
-                rewardGiver.OnRewardGranted -= HandleRewardGranted;
-            }
-        }
-
-        private void HandleRewardGranted(IReadOnlyList<ResourceReward> rewards)
+        
+        public void LoadScene()
         {
             if (isLoading)
             {
@@ -47,11 +29,6 @@ namespace _00_Members._JJB.Script
             {
                 Time.timeScale = 1f;
 
-                if (delayBeforeLoad > 0f)
-                {
-                    await Awaitable.WaitForSecondsAsync(delayBeforeLoad, destroyCancellationToken);
-                }
-
                 AsyncOperation loadOp = SceneManager.LoadSceneAsync(mainSceneName);
 
                 if (loadOp != null)
@@ -61,6 +38,7 @@ namespace _00_Members._JJB.Script
             }
             catch (OperationCanceledException)
             {
+                isLoading = false;
             }
         }
     }
