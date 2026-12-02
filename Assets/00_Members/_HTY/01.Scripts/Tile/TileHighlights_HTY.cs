@@ -8,6 +8,7 @@ public class TileHighlights_HTY : MonoBehaviour
 {
     [SerializeField] private TileBase _canSpawnTile;
     [SerializeField] private TileBase _notSpawnTile;
+    public CheckTileGo_HTY _checkTile;
     private TileMap_HTY _tileMap;
 
     public List<Vector2Int> _selectCellList { get; private set; } = new();
@@ -35,9 +36,14 @@ public class TileHighlights_HTY : MonoBehaviour
                     TilesReset();
                     return false;
                 }
-
+                
                 CellState whatState = _isUnit ? CellState.Empty : CellState.Tower;
                 _tileMap.ChangeTile(tilePos, cellData.currentState == whatState ? _canSpawnTile : _notSpawnTile);
+                if (!_checkTile._canGo)
+                {
+                    _tileMap.ChangeTile(tilePos,_notSpawnTile);
+                }
+
                 _selectCellList.Add(tilePos);
             }
         }

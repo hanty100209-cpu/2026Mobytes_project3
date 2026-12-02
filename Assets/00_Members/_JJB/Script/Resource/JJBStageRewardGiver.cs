@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace _00_Members._JJB.Script.Resource
 {
-    public class JJBWaveRewardGiver : MonoBehaviour
+    public class JJBStageRewardGiver : MonoBehaviour
     {
         [SerializeField] private ResourceTypeList resourceTypeList;
         [SerializeField] private List<ResourceReward> rewards = new();
@@ -36,14 +36,10 @@ namespace _00_Members._JJB.Script.Resource
                 waveManager.WaveCompleted -= HandleWaveCompleted;
             }
         }
-
-        public void ResetRewardState()
-        {
-            hasGranted = false;
-        }
-
+        
         private void HandleWaveCompleted(bool isVictory)
         {
+            Debug.Log("들어옴");
             if (!isVictory || hasGranted)
             {
                 return;

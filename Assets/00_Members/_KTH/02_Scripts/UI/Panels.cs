@@ -12,7 +12,9 @@ namespace _00_Members._KTH._02_Scripts.UI
         Profile = 3,
         Pause = 4,
         Inform,
-        BuyGacha
+        BuyGacha,
+        GachaHistory,
+        GachaRates
     }
 
     public class Panels : MonoBehaviour
