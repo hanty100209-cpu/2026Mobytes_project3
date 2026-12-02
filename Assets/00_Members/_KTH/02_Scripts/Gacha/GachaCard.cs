@@ -129,6 +129,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             revealGlow.color = new Color(revealColor.r, revealColor.g, revealColor.b, 0f);
             revealGlow.enabled = true;
 
+            anim.Play("Pop");
             for (float elapsed = 0f; elapsed < revealDuration; elapsed += Time.deltaTime)
             {
                 float progress = elapsed / revealDuration;

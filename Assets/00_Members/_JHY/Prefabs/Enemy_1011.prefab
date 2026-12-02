@@ -171,7 +171,6 @@ GameObject:
   - component: {fileID: -9116362678730847272}
   - component: {fileID: -2091335315357067170}
   - component: {fileID: 2174987646901011156}
-  - component: {fileID: -1919474959864153760}
   m_Layer: 7
   m_Name: Enemy_1011
   m_TagString: Untagged
@@ -213,7 +212,7 @@ NavMeshAgent:
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 0
   m_AutoRepath: 1
-  m_Height: 0.75
+  m_Height: 1.05
   m_BaseOffset: 0.06
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
@@ -285,8 +284,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.0075305104, y: 0.3098533}
-  m_Size: {x: 0.64453447, y: 0.8403235}
+  m_Offset: {x: -0.0075305104, y: 0.41499949}
+  m_Size: {x: 0.64453447, y: 1.0506163}
   m_Direction: 0
 --- !u!114 &-9116362678730847272
 MonoBehaviour:
@@ -325,15 +324,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c35a6c72f4644834aae21299ebccc3cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFeedback
---- !u!114 &-1919474959864153760
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7783747286928400736}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 06a58140095ccb947b4c8092bac4c232, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KnockbackReceiver
