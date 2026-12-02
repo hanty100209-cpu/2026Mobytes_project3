@@ -14,6 +14,8 @@ namespace _00_Members._JCY._01._Script.Gacha
 
         private bool isGacha;
 
+        public bool IsDrawing => isGacha;
+
         private void Start()
         {
             resultPanel.gameObject.SetActive(false);
@@ -22,19 +24,33 @@ namespace _00_Members._JCY._01._Script.Gacha
         public void OneGachaStart() => Draw(1);
         public void TenGachaStart() => Draw(10);
 
-        private void Draw(int count)
+        public bool TryPaidDraw(int count, ResourceType currency, int price)
         {
-            if (isGacha)
-                return;
+            if (currency == null || price <= 0)
+                return false;
 
-            isGacha = true;
+            return Draw(count, currency, price);
+        }
+
+        private bool Draw(int count, ResourceType currency = null, int price = 0)
+        {
+            if (isGacha || (count != 1 && count != 10))
+                return false;
+
             var results = new UnitDataSO[count];
 
             for (int i = 0; i < count; i++)
-            {
-                var unit = allUnitSO.RandomUnit();
+                results[i] = allUnitSO.RandomUnit();
 
-                results[i] = unit;
+            isGacha = true;
+            if (currency != null && !ResourceManager.Instance.TrySpendResource(currency, price))
+            {
+                isGacha = false;
+                return false;
+            }
+
+            foreach (var unit in results)
+            {
                 currentUnitSO.AddUnit(unit);
 
                 if (_charactorCollector != null)
@@ -43,6 +59,7 @@ namespace _00_Members._JCY._01._Script.Gacha
 
             resultPanel.gameObject.SetActive(true);
             resultPanel.Show(results);
+            return true;
         }
 
         public void GachaEnd()

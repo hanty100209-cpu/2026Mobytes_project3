@@ -16,6 +16,7 @@ namespace _00_Members._JJB.Script
         public event Action<JJBSpawnGroup> SpawnRequested;
         public event Action<JJBWaveData, Action> OnWaveStarted;
         public event Action<int, int> OnWaveCleared;
+        public event Action<int> OnStageCleared;
         public event Action<bool> WaveCompleted;
 
         private int stageIndex;
@@ -26,8 +27,7 @@ namespace _00_Members._JJB.Script
 
         public int CurrentStageNumber => stageIndex + 1;
         public int CurrentWaveNumber => waveIndex + 1;
-        public int TotalWaveNumber => stageIndex * 4 + waveIndex + 1;
-
+        
         public void StartWave()
         {
             if (isRunning)
@@ -87,7 +87,7 @@ namespace _00_Members._JJB.Script
                     
                     yield return SpawnWave(wave);
                     yield return new WaitUntil(() => aliveEnemyCount == 0);
-                    OnWaveCleared?.Invoke(stageIndex + 1, waveIndex + 1);
+                    OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
 
                     bool isLastWave = stageIndex == stages.Length - 1 && waveIndex == waves.Count - 1;
 
@@ -99,7 +99,9 @@ namespace _00_Members._JJB.Script
             }
 
             isRunning = false;
+            OnStageCleared?.Invoke(CurrentStageNumber);
             WaveCompleted?.Invoke(true);
+            yield break;
         }
 
         private IEnumerator SpawnWave(JJBWaveData wave)
