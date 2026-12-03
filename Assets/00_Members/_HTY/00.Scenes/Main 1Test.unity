@@ -3566,7 +3566,7 @@ RectTransform:
   m_AnchorMin: {x: 0.06, y: 0.5}
   m_AnchorMax: {x: 0.94, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 442}
+  m_SizeDelta: {x: 0, y: 653.19586}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &478515419
 MonoBehaviour:
@@ -4360,10 +4360,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.Shop.ShopUI
   shopItemList: {fileID: 11400000, guid: 1617b3ddf8b52cd4a9e5f6b669284e66, type: 2}
+  ownedItemList: {fileID: 0}
   contentTrm: {fileID: 612547401}
   shopItemTemplate: {fileID: 3262125750565223681, guid: 9145683bba084e8ea3628856ed4657e1, type: 3}
   informUI: {fileID: 2100250005}
   characterCollector: {fileID: 1700347675}
+  isCollectCharacter: 1
 --- !u!114 &612547404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15160,10 +15162,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.Shop.ShopUI
   shopItemList: {fileID: 11400000, guid: a544641320385f54392f2cbfa01f6935, type: 2}
+  ownedItemList: {fileID: 11400000, guid: c85d3a3f0768178479e46bebebd3f154, type: 2}
   contentTrm: {fileID: 1775924784}
   shopItemTemplate: {fileID: 3262125750565223681, guid: 9145683bba084e8ea3628856ed4657e1, type: 3}
   informUI: {fileID: 2100250005}
   characterCollector: {fileID: 0}
+  isCollectCharacter: 0
 --- !u!1 &1776348407
 GameObject:
   m_ObjectHideFlags: 0
@@ -15320,6 +15324,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.Loading.LoadManager
   dataList: {fileID: 11400000, guid: 1028208815bb7454a863a08b1f8b320f, type: 2}
+  ownedItemList: {fileID: 11400000, guid: c85d3a3f0768178479e46bebebd3f154, type: 2}
   _loadingSceneName: LoadingScene
   _combatSceneName: JJBScene
 --- !u!4 &1845204427
@@ -20362,6 +20367,10 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4706305604179060376, guid: b3f1ba70e7e4049a2a712dd0d0ebade2, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4706305604179060379, guid: b3f1ba70e7e4049a2a712dd0d0ebade2, type: 3}
       propertyPath: ShapeModule.m_Scale.x
       value: 4
@@ -20388,6 +20397,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 294505989}
     m_Modifications:
+    - target: {fileID: 1849074136873566353, guid: b767da134f1d6419caf90850d2b1454d, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1849074136873566354, guid: b767da134f1d6419caf90850d2b1454d, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0.754
@@ -20567,7 +20580,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4280167186
+    rgba: 4280883730
   m_fontColor: {r: 0.07, g: 0.1, b: 0.16, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -20972,7 +20985,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4280167186
+    rgba: 4280883730
   m_fontColor: {r: 0.07, g: 0.1, b: 0.16, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -21184,7 +21197,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4280167186
+    rgba: 4280883730
   m_fontColor: {r: 0.07, g: 0.1, b: 0.16, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
