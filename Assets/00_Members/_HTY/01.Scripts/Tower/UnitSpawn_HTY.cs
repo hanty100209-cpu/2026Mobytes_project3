@@ -47,9 +47,12 @@ public class UnitSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IPo
     public void OnDrag(PointerEventData eventData)
     {
         _unitPos = new Vector2Int((int)Utility_HTY.Instance._pointerPos.x, (int)Utility_HTY.Instance._pointerPos.y);
-        Utility_HTY.Instance._ghost.position = (Vector3Int)_unitPos;
-        _currentPos = _unitPos;
-        OnChangePos?.Invoke(_currentPos);
+        if (_currentPos != _unitPos)
+        {
+            Utility_HTY.Instance._ghost.position = (Vector3Int)_unitPos;
+            _currentPos = _unitPos;
+            OnChangePos?.Invoke(_currentPos);
+        }
     }
 
     public void OnPointerUp(PointerEventData eventData)

@@ -57,6 +57,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             }
         }
         _highlighter.TilesReset();
+        Utility_HTY.Instance.BakeNav();
     }//선택 끝내기(드롭 단계)
 
     public bool CheckTile(UnitDataSO unit)
@@ -104,18 +105,21 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         }
         foreach (var cell in _highlighter._selectCellList)
             _tileMap.GetCellData(cell).currentState = state;
-        GiveUnitPosData(towerObj);
+
+        if(unitData.IsUnit) GiveUnitPosData(towerObj,spawnWorldPos);
 
         Utility_HTY.Instance.BakeNav();
     }
 
-    public void GiveUnitPosData(GameObject unit)
+    public void GiveUnitPosData(GameObject unit,Vector3 cell)
     {
         Vector2Int targetCell = _highlighter._selectCellList[0];
 
-        if (unit.TryGetComponent(out UnitChangeWall_HTY unitData))
-        {
-            unitData.GetPosAndRange(TileMap_HTY.Instance.CellToWord(targetCell));
-        }
+        GameObject addChild = unit.transform.GetChild(0).gameObject; 
+
+        var unitChangeWall = addChild.AddComponent<UnitChangeWall_HTY>();
+        var unitColl = addChild.AddComponent<PolygonCollider2D>();
+        unitColl.isTrigger = true;
+        unitChangeWall.InitData(cell,_highlighter);
     }
 }
