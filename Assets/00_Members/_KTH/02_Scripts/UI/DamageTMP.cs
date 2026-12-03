@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using TMPro;
 using System.Collections;
+using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using _KTH._02_Scripts.CoreLib.Pool;
 
 namespace _01.Scripts.TAE.UI

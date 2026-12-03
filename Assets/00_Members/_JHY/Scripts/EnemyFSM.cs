@@ -1,5 +1,8 @@
+using System;
 using System.Collections;
+using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using _JHY.Scripts;
+using _KTH._02_Scripts.Combat;
 using _KTH._02_Scripts.CoreLib.Pool;
 using _KTH._02_Scripts.Data;
 using UnityEngine;
@@ -18,14 +21,17 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     
     public JHY_AttackModule AttackCompo { get; private set; }
     public JHY_HealthModule HealthCompo { get; private set; }
+    public bool IsBoss => data != null && data.Type == EnemyType.Boss;
     
-    private Transform target;
+    private Transform _target;
     private NavMeshAgent navMeshAgent;
     private Vector3 targetPosition;
     
     private SpriteRenderer visual;
     private Animator animator;
     private bool isDead;
+    public EnemyData Data => data;
+    private Action onDeadCallback;
     
 
     private void OnEnable() => StartCoroutine(CheckTarget());
@@ -40,31 +46,33 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         }
     }
 
+    private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+    private static readonly int MoveXHash = Animator.StringToHash("MoveX");
+    private static readonly int MoveYHash = Animator.StringToHash("MoveY");
+
     private void Update()
     {
         if (isDead || animator == null || navMeshAgent == null) return;
 
         Vector2 velocity = navMeshAgent.velocity;
-        bool isMoving = velocity.magnitude > 0.1f;
+        bool isMoving = velocity.sqrMagnitude > 0.01f;
 
-        animator.SetBool("IsMoving", isMoving);
+        animator.SetBool(IsMovingHash, isMoving);
 
         if (isMoving)
-            animator.SetInteger("Facing", GetFacing(velocity));
-    }
-
-    private int GetFacing(Vector2 dir)
-    {
-        if (Mathf.Abs(dir.x) > Mathf.Abs(dir.y))
-            return dir.x > 0 ? 3 : 2;
-        else
-            return dir.y > 0 ? 1 : 0;
+        {
+            velocity.Normalize();
+            animator.SetFloat(MoveXHash, velocity.x);
+            animator.SetFloat(MoveYHash, velocity.y);
+        }
     }
 
 
-    public void Setup(Transform target)
+    public void Setup(Transform target, Action onDead)
     {
-        this.target = target;
+        _target = target;
+        onDeadCallback = onDead;
+        
         AfterInitialize();
 
         navMeshAgent.updateRotation = false;
@@ -103,12 +111,23 @@ public class EnemyFSM : MonoBehaviour, IPoolable
 
     private void HandleDead()
     {
+        if (isDead)
+        {
+            return;
+        }
+        
+        isDead = true;
+
+        CombatRewardTracker.Instance.Add(data.reward.gold);
+
+        onDeadCallback?.Invoke();
+        onDeadCallback = null;
+        
         StartCoroutine(DeadRoutine());
     }
 
     private IEnumerator DeadRoutine()
     {
-        isDead = true;
         navMeshAgent.isStopped = true;
 
         Collider2D col = GetComponent<Collider2D>();
@@ -137,6 +156,12 @@ public class EnemyFSM : MonoBehaviour, IPoolable
             if (!navMeshAgent) yield return null;
 
             if (isDead)
+            {
+                yield return null;
+                continue;
+            }
+
+            if (TryGetComponent(out EnemyStatusReceiver status) && status.IsStopped)
             {
                 yield return null;
                 continue;
@@ -186,8 +211,21 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         if (animator == null) return;
 
         animator.Play("Idle");
-        animator.SetBool("IsMoving", false);
+        animator.SetBool(IsMovingHash, false);
+        animator.SetFloat(MoveXHash, 0f);
+        animator.SetFloat(MoveYHash, -1f); 
         animator.ResetTrigger("Attack");
         animator.ResetTrigger("Die");
+    }
+
+    private float _enemySlow = 1;
+
+    public void ApplySlow(float multipli)
+    {
+        _enemySlow = multipli;
+    }
+    public void RemoveSlow(float multipli)
+    {
+        _enemySlow = multipli;
     }
 }

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
-using _KTH._02_Scripts.Data.Waves;
+using _00_Members._KTH._02_Scripts.Data;
+using _JJB.Script;
+using _KTH._02_Scripts.Shop;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -8,8 +10,11 @@ namespace _KTH._02_Scripts.Loading
     [CreateAssetMenu(fileName = "StageData", menuName = "SO/Stage/Data")]
     public class StageData : ScriptableObject
     {
-        public Tilemap stage;
-        public List<WaveData> waveList = new();
-        public List<TowerSO_HTY> unitDataList = new();
+        public string stageName;
+        public Sprite previewSprite;
+        public Tilemap[] stage;
+        public List<JJBWaveData> waveList = new();
+        public UnitDataListSO unitDataList;
+        public ShopItemListSO ShopItemList => DatabaseManager.Instance.ShopItemList;
     }
 }

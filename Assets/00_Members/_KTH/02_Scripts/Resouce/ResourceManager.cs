@@ -6,7 +6,7 @@ using _KTH._02_Scripts.CoreLib;
 using _KTH._02_Scripts.Data;
 using UnityEngine;
 
-public class ResourceManager : MonoBehaviour, ISaveable
+public class ResourceManager : MonoSingleton<ResourceManager>, ISaveable
 {
     [SerializeField] private ResourceTypeList _rList;
     private readonly Dictionary<ResourceType, int> resourceAmountDict = new();
@@ -19,10 +19,10 @@ public class ResourceManager : MonoBehaviour, ISaveable
 
     public ResourceTypeList ResourceTypeList => _rList;
     
-    public static ResourceManager Lobby { get; private set; }
-    
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
+        
         SetResourcesAmountDict();
 
         if (!persistBalance) return;
@@ -30,12 +30,9 @@ public class ResourceManager : MonoBehaviour, ISaveable
         saveManager = SaveManager.Instance;
         saveManager.Register(this);
         Load(saveManager.CurrentData);
-
-        if (Lobby == null)
-            Lobby = this;
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
         saveManager?.Unregister(this);
     }

@@ -11,6 +11,7 @@ namespace _KTH._02_Scripts.Loading
         [SerializeField] private Slider _progressBar;
         [SerializeField] private TipList tips;
         [SerializeField] private TextMeshProUGUI tipText;
+        [SerializeField] private TextMeshProUGUI progressText;
 
         private LoadManager loadManager;
 
@@ -42,7 +43,10 @@ namespace _KTH._02_Scripts.Loading
         private void UpdateProgress(float value)
         {
             if (_progressBar != null)
+            {
+                progressText.SetText($"{value * 100:0}%");
                 _progressBar.value = value;
+            }
         }
     }
 }

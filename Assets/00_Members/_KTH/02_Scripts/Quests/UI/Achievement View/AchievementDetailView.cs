@@ -48,11 +48,11 @@ public class AchievementDetailView : MonoBehaviour
         }
     }
 
-    private void UpdateDescription(Quest achievement, Task task, int currentSuccess, int prevSuccess)
-        => description.text = BuildTaskDescription(task);
+    private void UpdateDescription(Quest achievement, Task_KTH taskKth, int currentSuccess, int prevSuccess)
+        => description.text = BuildTaskDescription(taskKth);
 
     private void ShowCompletionScreen(Quest achievement)
         => completionScreen.SetActive(true);
 
-    private string BuildTaskDescription(Task task) => $"{task.Description} {task.CurrentSuccess}/{task.NeedSuccessToComplete}";
+    private string BuildTaskDescription(Task_KTH taskKth) => $"{taskKth.Description} {taskKth.CurrentSuccess}/{taskKth.NeedSuccessToComplete}";
 }

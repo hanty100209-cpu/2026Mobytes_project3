@@ -1,4 +1,6 @@
+using _00_Members._KTH._02_Scripts.Data;
 using _00_Members._KTH._02_Scripts.Units;
+using System.Collections.Generic;
 using UnityEngine;
 
 using static TileMap_HTY;
@@ -7,15 +9,17 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 {
     private TileMap_HTY _tileMap;
     private TileHighlights_HTY _highlighter;
+    private int _maxUnit = 6;
+    private List<UnitDataSO> _spawnList = new();
+    
 
     private void Awake()
     {
-        _tileMap = GetComponent<TileMap_HTY>();
+        _tileMap = TileMap_HTY.Instance;
         _highlighter = GetComponent<TileHighlights_HTY>();
     }
 
-
-    public bool CheckRange(TowerSO_HTY tower,bool canSpawn)
+    public bool CheckRange(UnitDataSO unit,bool canSpawn)
     {
         if (!canSpawn) return false;
 
@@ -25,7 +29,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             if (_tileMap.GetCellData(cell).currentState == CellState.NotSpawn || _tileMap.GetCellData(cell).currentState == CellState.Unit)
                 return false;
 
-            CellState whatState = tower._isTower ? CellState.Empty : CellState.Tower;
+            CellState whatState = !unit.IsUnit ? CellState.Empty : CellState.Tower;
 
             if (_tileMap.GetCellData(cell).currentState != whatState)
                 return false;
@@ -34,35 +38,84 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         return true;
     }//현재 범위에서 설치 가능여부 확인
 
-    public void SelectEnd(TowerSO_HTY tower,bool canSpawn)
+    public void SelectEnd(UnitDataSO unit,bool canSpawn)
     {
-        if (CheckRange(tower, canSpawn))
+        if (CheckRange(unit, canSpawn))
         {
-            CellState changeState = tower._isTower ? CellState.Tower : CellState.Unit;
-            SpawnSomething(tower, changeState);
+            if(unit.Role == Role.Wall)
+            {
+                CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
+                SpawnSomething(unit, changeState);
+            }
+            else
+            {
+                if (CheckTile(unit))
+                {
+                    CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
+                    SpawnSomething(unit, changeState);
+                }
+            }
         }
         _highlighter.TilesReset();
     }//선택 끝내기(드롭 단계)
 
-    public void SpawnSomething(TowerSO_HTY tower, CellState state)
+    public bool CheckTile(UnitDataSO unit)
     {
-        if (tower._towerPrefab == null)
+        if(_spawnList.Count < _maxUnit)
         {
-            Debug.LogError($"{tower.name}에 배치할 프리팹이 연결되지 않았습니다.", tower);
+            if (!_spawnList.Contains(unit))
+            {
+                _spawnList.Add(unit);
+                return true;
+            }
+        }
+        return false;
+    }//중복 캐릭터 배치 방지 & 6명 제한
+
+    public void SpawnSomething(UnitDataSO unitData, CellState state)
+    {
+        GameObject prefab = unitData.Visual.Prefab;
+
+        if (prefab == null)
+        {
+            Debug.LogError($"{unitData.name}에 배치할 프리팹이 없음.", unitData);
             return;
         }
 
-        Vector2 pointerPos = Utility_HTY.Instance._pointerPos;
-        var towerObj = Instantiate(tower._towerPrefab, new Vector3Int((int)pointerPos.x, (int)pointerPos.y), Quaternion.identity);
-        if (towerObj.TryGetComponent(out Unit unit) && !unit.Initialize(tower.data))
+        if (_highlighter._selectCellList.Count == 0) return;
+
+        Vector2Int targetCell = _highlighter._selectCellList[0];
+        Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
+
+        var towerObj = Instantiate(prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y + 0.5f) , Quaternion.identity);
+
+        bool hasUnit = towerObj.TryGetComponent(out Unit unit);
+        if (unitData.IsUnit && !hasUnit)
         {
+            Debug.LogError($"{prefab.name} 프리팹에 Unit 컴포넌트가 없습니다.", towerObj);
             Destroy(towerObj);
             return;
         }
 
+        if (hasUnit && !unit.Initialize(unitData))
+        {
+            Destroy(towerObj);
+            return;
+        }
         foreach (var cell in _highlighter._selectCellList)
             _tileMap.GetCellData(cell).currentState = state;
+        GiveUnitPosData(towerObj);
 
         Utility_HTY.Instance.BakeNav();
-    }//타워가 설치될 때 설치 상태변환
+    }
+
+    public void GiveUnitPosData(GameObject unit)
+    {
+        Vector2Int targetCell = _highlighter._selectCellList[0];
+
+        if (unit.TryGetComponent(out UnitChangeWall_HTY unitData))
+        {
+            unitData.GetPosAndRange(TileMap_HTY.Instance.CellToWord(targetCell));
+        }
+    }
 }

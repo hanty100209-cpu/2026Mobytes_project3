@@ -1,31 +1,77 @@
-﻿using System.Collections;
 using _JHY.Scripts;
+using _KTH._02_Scripts.CoreLib.Effect;
+using _KTH._02_Scripts.CoreLib.Pool;
+using System.Collections;
+using System.Collections.Generic;
+using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using UnityEngine;
 using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
+using _00_Members._KTH._02_Scripts.Data;
 
 namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 {
     public abstract class UnitAttackBase : MonoBehaviour
     {
+        public static readonly List<UnitAttackBase> ActiveUnits = new();
+
         protected float attackCoolTime;
         protected float attackRange;
         protected int attackDamage;
+        protected int skillDamage;
 
         private bool initialized;
-        
+        private PoolItemSO attackEffect;
+        private SkillDataSO skill;
         [SerializeField] private LayerMask whatIsEnemy;
-
         private Unit _owner;
-        
+
+        private int _attackCount;              
+
+        private float _attackSpeedMultiplier = 1f;
+        private float _attackSpeedEndTime;
+        private float _nextSkillDamageMultiplier = 1f;
+
+        public Unit Owner => _owner;
+        public bool IsDealer { get; private set; }
+        public LayerMask EnemyLayer => whatIsEnemy;
+        public int AttackDamage => attackDamage;
+        public PoolItemSO AttackEffect => attackEffect;
+        public SkillDataSO Skill => skill;
+
+        public float SkillBaseDamage => (skillDamage > 0 ? skillDamage : attackDamage) * _nextSkillDamageMultiplier;
+
+        public int RemainingAttacksToSkill => skill == null ? 0 : Mathf.Max(0, skill.AttackCount - _attackCount);
+
+        private float AttackSpeedMultiplier => Time.time < _attackSpeedEndTime ? _attackSpeedMultiplier : 1f;
+        public bool MagnifierActive { get; set; }
+        public bool EnhancementDeviceActive { get; set; }
+
+        private int EffectiveAttackDamage =>
+            EnhancementDeviceActive ? Mathf.RoundToInt(attackDamage * 1.3f) : attackDamage;
+
+        private float EnhancementSpeedMultiplier => EnhancementDeviceActive ? 1.3f : 1f;
+
+        private void OnEnable() => ActiveUnits.Add(this);
+        private void OnDisable()
+        {
+            EnhancementDeviceActive = false;
+            ActiveUnits.Remove(this);
+        }
+
         public void Initialize(UnitData data, Unit unit)
         {
             _owner = unit;
-            
+
             var stats = data.Combat.GetStats(data.CurrentLevel);
+            skill = data.Combat.Skill;
+            attackEffect = data.Visual.AttackEffect;
             attackCoolTime = stats.cooldown;
             attackRange = stats.range;
             attackDamage = stats.damage;
+            skillDamage = stats.skillDamage;
+            IsDealer = data.Role.ToString().Contains("Dealer");
 
+            _attackCount = 0;
             initialized = true;
             AttackStart();
         }
@@ -39,37 +85,107 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         {
             while (true)
             {
-                yield return new WaitForSeconds(attackCoolTime);
-                
+                float timer = 0f;
+                while (timer < attackCoolTime)
+                {
+                    timer += Time.deltaTime * AttackSpeedMultiplier * EnhancementSpeedMultiplier;
+                    yield return null;
+                }
+
                 JHY_HealthModule target = CheckRange();
                 if (target == null) continue;
 
                 var dir = transform.root.position - target.transform.position;
                 _owner.RendererCompo.FlipController(dir.x);
+
+                if (skill != null && _attackCount >= skill.AttackCount)
+                {
+                    _owner.RendererCompo.PlaySkill();
+                    UseSkill(target);
+                    continue;
+                }
+
                 _owner.RendererCompo.PlayAttack();
-                
-                target.GetDamage(gameObject, attackDamage);
+                PlaySlash(target.transform.position);
+                target.GetDamage(gameObject, EffectiveAttackDamage);
+                _attackCount++;
             }
+        }
+
+        private void UseSkill(JHY_HealthModule target)
+        {
+            _attackCount = 0;
+            skill.Use(_owner, target);
+            _nextSkillDamageMultiplier = 1f; 
+        }
+
+        public void ReduceRemainingAttacks(int amount)
+        {
+            if (skill == null || amount <= 0) return;
+            _attackCount = Mathf.Min(_attackCount + amount, skill.AttackCount);
+        }
+
+        public void ApplyAttackSpeedBuff(float multiplier, float duration)
+        {
+            if (Time.time >= _attackSpeedEndTime) _attackSpeedMultiplier = 1f;
+            _attackSpeedMultiplier = Mathf.Max(_attackSpeedMultiplier, multiplier);
+            _attackSpeedEndTime = Mathf.Max(_attackSpeedEndTime, Time.time + duration);
+        }
+
+        public void AddNextSkillDamageBonus(float bonus)
+        {
+            _nextSkillDamageMultiplier += bonus;
+        }
+
+        public void PlayAttackEffect(Vector3 targetPos) => PlaySlash(targetPos);
+
+        private void PlaySlash(Vector3 targetPos)
+        {
+            if (attackEffect == null) return;
+
+            IPoolable item = PoolManager.Instance.Pop(attackEffect.ItemName);
+            if (item == null) return;
+
+            if (item is ProjectileEffect projectile)
+            {
+                projectile.Launch(transform.position, targetPos);
+                return;
+            }
+
+            if (item is not EffectPlayer fx)
+            {
+                PoolManager.Instance.Push(item);
+                return;
+            }
+
+            Vector2 dir = targetPos - transform.position;
+            bool targetIsLeft = dir.x < 0f;
+
+            float angle = Mathf.Atan2(dir.y, targetIsLeft ? -dir.x : dir.x) * Mathf.Rad2Deg;
+            fx.transform.rotation = Quaternion.Euler(0f, targetIsLeft ? 180f : 0f, angle);
+            fx.SetPositionAndPlay(transform.position);
         }
 
         public JHY_HealthModule CheckRange()
         {
-            var hits = Physics2D.OverlapCircleAll(transform.position, attackRange, whatIsEnemy);
+            var hits = Physics2D.OverlapCircleAll( transform.position, attackRange + (MagnifierActive ? 1f : 0f), whatIsEnemy);
+
 
             Vector2 origin = transform.position;
             JHY_HealthModule closest = null;
             float closestDistance = float.PositiveInfinity;
-            
+
             foreach (var hit in hits)
             {
-                if (!hit.TryGetComponent(out JHY_HealthModule health)) return null;
+                if (!hit.TryGetComponent(out JHY_HealthModule health)) continue;
+                if (health.IsDead) continue;
                 float distance = (hit.ClosestPoint(origin) - origin).sqrMagnitude;
                 if (distance >= closestDistance) continue;
 
                 closest = health;
                 closestDistance = distance;
             }
-            
+
             return closest;
         }
 

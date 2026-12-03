@@ -14,9 +14,9 @@ public enum TaskGroupState
 public class TaskGroup
 {
     [SerializeField]
-    private Task[] tasks;
+    private Task_KTH[] tasks;
 
-    public IReadOnlyList<Task> Tasks => tasks;
+    public IReadOnlyList<Task_KTH> Tasks => tasks;
     public Quest Owner { get; private set; }
     public bool IsAllTaskComplete => tasks.All(x => x.IsComplete);
     public bool IsComplete => State == TaskGroupState.Complete;
@@ -70,9 +70,9 @@ public class TaskGroup
         }
     }
 
-    public Task FindTaskByTarget(object target) => tasks.FirstOrDefault(x => x.ContainsTarget(target));
+    public Task_KTH FindTaskByTarget(object target) => tasks.FirstOrDefault(x => x.ContainsTarget(target));
 
-    public Task FindTaskByTarget(TaskTarget target) => FindTaskByTarget(target.Value);
+    public Task_KTH FindTaskByTarget(TaskTarget target) => FindTaskByTarget(target.Value);
 
     public bool ContainsTarget(object target) => tasks.Any(x => x.ContainsTarget(target));
 

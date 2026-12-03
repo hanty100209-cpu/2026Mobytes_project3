@@ -1,0 +1,158 @@
+using System.Collections;
+using _00_Members._KTH._02_Scripts.Data;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace _00_Members._KTH._02_Scripts.Gacha
+{
+    public class GachaCard : MonoBehaviour
+    {
+        [SerializeField] private Button cardButton;
+        [SerializeField] private CanvasGroup visibility;
+        [SerializeField] private GameObject result;
+        [SerializeField] private CanvasGroup resultGroup;
+        [SerializeField] private Image revealGlow;
+        [SerializeField] private Image background;
+        [SerializeField] private Material closedTintMaterial;
+        [SerializeField] private Sprite rBackground;
+        [SerializeField] private Sprite srBackground;
+        [SerializeField] private Sprite ssrBackground;
+        [SerializeField] private Image rankBadge;
+        [SerializeField] private GameObject skillFrame;
+        [SerializeField] private Image skillIcon;
+        [SerializeField] private Image icon;
+        [SerializeField] private TextMeshProUGUI rankText;
+        [SerializeField] private TextMeshProUGUI unitNameText;
+
+        private Animator anim;
+        private Sprite closedBackground;
+        private Sprite openedBackground;
+        private Material openedBackgroundMaterial;
+        private Color openedBackgroundColor;
+        private Color revealColor;
+        private float revealDuration;
+
+        public bool HasAppeared { get; private set; }
+        public bool HasRevealed { get; private set; }
+        public bool CanOpen => cardButton.interactable;
+
+        private void Awake()
+        {
+            cardButton.onClick.AddListener(Open);
+            cardButton.interactable = false;
+
+            anim = GetComponent<Animator>();
+            closedBackground = background.sprite;
+            openedBackgroundMaterial = background.material;
+            openedBackgroundColor = background.color;
+        }
+
+        private void OnDestroy()
+        {
+            cardButton.onClick.RemoveListener(Open);
+        }
+
+        public void Initialize(UnitDataSO unit, Sprite badge)
+        {
+            cardButton.interactable = false;
+            result.SetActive(false);
+            background.sprite = closedBackground;
+
+            icon.sprite = unit.Visual.Icon;
+            rankText.SetText(unit.Rank.ToString());
+            unitNameText.SetText(unit.Name);
+
+            openedBackground = unit.Rank switch
+            {
+                UnitRank.SR => srBackground,
+                UnitRank.SSR => ssrBackground,
+                _ => rBackground
+            };
+            rankBadge.sprite = badge;
+
+            var skillSprite = unit.Combat?.Skill?.Icon;
+            skillIcon.sprite = skillSprite;
+            skillFrame.SetActive(skillSprite != null);
+
+            Color closedTint;
+            (revealColor, revealDuration, closedTint) = unit.Rank switch
+            {
+                UnitRank.R => (new Color32(58, 157, 255, 255), 0.46f, new Color32(210, 210, 210, 255)),
+                UnitRank.SR => (new Color32(188, 97, 255, 255), 0.71f, new Color32(202, 133, 255, 255)),
+                _ => (new Color32(255, 214, 67, 255), 0.93f, new Color32(255, 218, 96, 255))
+            };
+            closedTint.a = openedBackgroundColor.a;
+            background.color = closedTint;
+            background.material = closedTintMaterial;
+        }
+
+        public void Hide()
+        {
+            StopAllCoroutines();
+            HasAppeared = false;
+            HasRevealed = false;
+            revealGlow.enabled = false;
+            visibility.alpha = 0f;
+            visibility.blocksRaycasts = false;
+            cardButton.interactable = false;
+            anim.enabled = false;
+        }
+
+        public void Appear()
+        {
+            anim.enabled = true;
+            anim.Play("Open", 0, 0f);
+            visibility.alpha = 1f;
+        }
+
+        public void OnAppearFinish()
+        {
+            HasAppeared = true;
+            cardButton.interactable = true;
+            visibility.blocksRaycasts = true;
+        }
+
+        public void Open()
+        {
+            if (!CanOpen)
+                return;
+
+            cardButton.interactable = false;
+            StartCoroutine(Reveal());
+        }
+
+        private IEnumerator Reveal()
+        {
+            resultGroup.alpha = 0f;
+            result.SetActive(true);
+            revealGlow.color = new Color(revealColor.r, revealColor.g, revealColor.b, 0f);
+            revealGlow.enabled = true;
+
+            anim.Play("Pop");
+            for (float elapsed = 0f; elapsed < revealDuration; elapsed += Time.deltaTime)
+            {
+                float progress = elapsed / revealDuration;
+                // CardReveal reads vertex alpha as the animation progress.
+                revealGlow.color = new Color(revealColor.r, revealColor.g, revealColor.b, progress);
+                if (progress >= 0.12f && background.sprite != openedBackground)
+                    ShowOpenedBackground();
+
+                resultGroup.alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.58f, progress));
+                yield return null;
+            }
+
+            revealGlow.enabled = false;
+            ShowOpenedBackground();
+            resultGroup.alpha = 1f;
+            HasRevealed = true;
+        }
+
+        private void ShowOpenedBackground()
+        {
+            background.sprite = openedBackground;
+            background.material = openedBackgroundMaterial;
+            background.color = openedBackgroundColor;
+        }
+    }
+}

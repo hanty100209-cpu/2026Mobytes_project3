@@ -19,7 +19,7 @@ public enum QuestState
 public class Quest : ScriptableObject
 {
     #region Events
-    public delegate void TaskSuccessChangedHandler(Quest quest, Task task, int currentSuccess, int prevSuccess);
+    public delegate void TaskSuccessChangedHandler(Quest quest, Task_KTH taskKth, int currentSuccess, int prevSuccess);
     public delegate void CompletedHandler(Quest quest);
     public delegate void CanceledHandler(Quest quest);
     public delegate void NewTaskGroupHandler(Quest quest, TaskGroup currentTaskGroup, TaskGroup prevTaskGroup);
@@ -52,6 +52,8 @@ public class Quest : ScriptableObject
     [SerializeField]
     private bool advanceGroupOnClick;
     [SerializeField]
+    private bool useCumulativeGroupProgress;
+    [SerializeField]
     private bool isCancelable;
     [SerializeField]
     private bool isSavable;
@@ -63,8 +65,9 @@ public class Quest : ScriptableObject
     private Condition[] cancelConditions;
 
     private int currentTaskGroupIndex;
+    private int cumulativeGroupProgress;
     
-    private bool UsesGroupRewards => CodeName == "Attendance";
+    private bool UsesGroupRewards => useCumulativeGroupProgress || CodeName == "Attendance";
 
     public Reward CurrentReward
     {
@@ -124,10 +127,24 @@ public class Quest : ScriptableObject
         Debug.Assert(IsRegistered, "This quest has already been registered.");
         Debug.Assert(!IsCancel, "This quest has been canceled.");
 
-        if (IsComplete || CanAdvanceTaskGroup)
+        if (IsComplete || (!useCumulativeGroupProgress && CanAdvanceTaskGroup))
             return;
 
-        CurrentTaskGroup.ReceiveReport(category, target, successCount);
+        if (useCumulativeGroupProgress)
+        {
+            var task = CurrentTaskGroup.Tasks[0];
+            if (task.MatchesReport(category, target))
+            {
+                int finalGoal = taskGroups[taskGroups.Length - 1].Tasks[0].NeedSuccessToComplete;
+                cumulativeGroupProgress = Mathf.Clamp(
+                    task.CalculateSuccess(cumulativeGroupProgress, successCount), 0, finalGoal);
+                task.CurrentSuccess = cumulativeGroupProgress;
+            }
+        }
+        else
+        {
+            CurrentTaskGroup.ReceiveReport(category, target, successCount);
+        }
 
         if (CurrentTaskGroup.IsAllTaskComplete)
         {
@@ -153,9 +170,19 @@ public class Quest : ScriptableObject
         var prevTasKGroup = taskGroups[currentTaskGroupIndex++];
         prevTasKGroup.End();
         CurrentTaskGroup.Start();
-        if (Category == "Attendance")
+        if (useCumulativeGroupProgress)
+        {
+            CurrentTaskGroup.Tasks[0].CurrentSuccess = cumulativeGroupProgress;
+            if (!HasNextTaskGroup && CurrentTaskGroup.IsAllTaskComplete)
+                State = QuestState.WaitingForCompletion;
+        }
+        else if (Category == "Attendance")
+        {
             CurrentTaskGroup.Tasks[0].CurrentSuccess = prevTasKGroup.Tasks[0].CurrentSuccess;
+        }
         onNewTaskGroup?.Invoke(this, CurrentTaskGroup, prevTasKGroup);
+        if (useCumulativeGroupProgress && IsComplatable && useAutoComplete)
+            Complete();
     }
     
     public bool TryAdvanceTaskGroup()
@@ -178,8 +205,15 @@ public class Quest : ScriptableObject
         State = QuestState.Complete;
 
         
-        foreach (var reward in rewards)
-            reward.Give(this);
+        if (UsesGroupRewards)
+        {
+            CurrentReward?.Give(this);
+        }
+        else
+        {
+            foreach (var reward in rewards)
+                reward.Give(this);
+        }
 
         onCompleted?.Invoke(this);
 
@@ -217,7 +251,8 @@ public class Quest : ScriptableObject
             codeName = codeName,
             state = State,
             taskGroupIndex = currentTaskGroupIndex,
-            taskSuccessCounts = CurrentTaskGroup.Tasks.Select(x => x.CurrentSuccess).ToArray()
+            taskSuccessCounts = CurrentTaskGroup.Tasks.Select(x => x.CurrentSuccess).ToArray(),
+            cumulativeGroupProgress = useCumulativeGroupProgress ? cumulativeGroupProgress : (int?)null
         };
     }
 
@@ -237,10 +272,13 @@ public class Quest : ScriptableObject
         int taskCount = Mathf.Min(saveData.taskSuccessCounts.Length, CurrentTaskGroup.Tasks.Count);
         for (int i = 0; i < taskCount; i++)
             CurrentTaskGroup.Tasks[i].CurrentSuccess = saveData.taskSuccessCounts[i];
+
+        if (useCumulativeGroupProgress)
+            cumulativeGroupProgress = saveData.cumulativeGroupProgress ?? CurrentTaskGroup.Tasks[0].CurrentSuccess;
     }
 
-    private void OnSuccessChanged(Task task, int currentSuccess, int prevSuccess)
-        => onTaskSuccessChanged?.Invoke(this, task, currentSuccess, prevSuccess);
+    private void OnSuccessChanged(Task_KTH taskKth, int currentSuccess, int prevSuccess)
+        => onTaskSuccessChanged?.Invoke(this, taskKth, currentSuccess, prevSuccess);
 
     [Conditional("UNITY_EDITOR")]
     private void CheckIsRunning()
