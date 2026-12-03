@@ -1,5 +1,6 @@
 using System;
 using _00_Members._KTH._02_Scripts.Data;
+using _KTH._02_Scripts.Deck;
 using UnityEngine;
 using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
 
@@ -11,6 +12,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private Transform characterTemplate;
         [SerializeField] private CharacterInfoUI characterInfo;
         [SerializeField] private CharactorCollector _charactorCollector;
+        [SerializeField] private DeckUI deckUI;
 
         private const int InitialEnhancementStage = 0;
 
@@ -32,6 +34,8 @@ namespace _00_Members._KTH._02_Scripts.UI
                 Transform instance = Instantiate(characterTemplate, transform);
                 var card = instance.GetComponent<CharacterCardUI>();
                 card.SetUp(unit, InitialEnhancementStage, ShowInfo);
+                if (deckUI != null)
+                    card.SetInDeck(deckUI.IsUnitInDeck(unit));
                 
                 _charactorCollector.allCharactors.Add(card);
             }

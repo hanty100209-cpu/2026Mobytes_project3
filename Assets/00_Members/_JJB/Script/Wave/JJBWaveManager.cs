@@ -1,9 +1,10 @@
+using _JJB.Script;
+using _KTH._02_Scripts.CoreLib;
+using _KTH._02_Scripts.Data;
+using _KTH._02_Scripts.Loading;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using _JJB.Script;
-using _KTH._02_Scripts.CoreLib;
-using _KTH._02_Scripts.Loading;
 using UnityEngine;
 
 namespace _00_Members._JJB.Script
@@ -18,7 +19,7 @@ namespace _00_Members._JJB.Script
         public event Action<int, int> OnWaveCleared;
         public event Action<int> OnStageCleared;
         public event Action<bool> WaveCompleted;
-
+        public event Action<Action> OnBossIncoming;
         private int stageIndex;
         private int waveIndex;
 
@@ -110,6 +111,12 @@ namespace _00_Members._JJB.Script
                 
                 yield return new WaitForSeconds(group.GroupDelay);
 
+                if (IsBossGroup(group) && OnBossIncoming != null)
+                {
+                    bool ready = false;
+                    OnBossIncoming.Invoke(() => ready = true);
+                    yield return new WaitUntil(() => ready);
+                }
                 for (int i = 0; i < group.SpawnCount; i++)
                 {
                     aliveEnemyCount++;
@@ -121,6 +128,11 @@ namespace _00_Members._JJB.Script
                     }
                 }
             }
+
+        }
+        private bool IsBossGroup(JJBSpawnGroup group)
+        {
+            return group.EnemyPrefab != null&& group.EnemyPrefab.TryGetComponent(out EnemyFSM fsm) && fsm.Data != null && fsm.Data.Type == EnemyType.Boss;
         }
     }
 }

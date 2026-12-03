@@ -30,7 +30,7 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     private SpriteRenderer visual;
     private Animator animator;
     private bool isDead;
-    
+    public EnemyData Data => data;
     private Action onDeadCallback;
     
 
