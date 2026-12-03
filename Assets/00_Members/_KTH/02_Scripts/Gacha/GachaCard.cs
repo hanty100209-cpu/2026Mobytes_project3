@@ -13,6 +13,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         [SerializeField] private GameObject result;
         [SerializeField] private CanvasGroup resultGroup;
         [SerializeField] private Image revealGlow;
+        [SerializeField] private Material ssrShockwaveMaterial;
         [SerializeField] private Image background;
         [SerializeField] private Material closedTintMaterial;
         [SerializeField] private Sprite rBackground;
@@ -32,6 +33,13 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         private Color openedBackgroundColor;
         private Color revealColor;
         private float revealDuration;
+        private Material normalRevealMaterial;
+        private Vector3 normalRevealScale;
+        private bool isSsr;
+
+        private static readonly int SsrShow = Animator.StringToHash("Base Layer.SSRShow");
+        private const float SsrFaceTime = 0.50f / 1.39f;
+        private const float SsrImpactTime = 0.97f / 1.39f;
 
         public bool HasAppeared { get; private set; }
         public bool HasRevealed { get; private set; }
@@ -43,6 +51,8 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             cardButton.interactable = false;
 
             anim = GetComponent<Animator>();
+            normalRevealMaterial = revealGlow.material;
+            normalRevealScale = revealGlow.rectTransform.localScale;
             closedBackground = background.sprite;
             openedBackgroundMaterial = background.material;
             openedBackgroundColor = background.color;
@@ -58,6 +68,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             cardButton.interactable = false;
             result.SetActive(false);
             background.sprite = closedBackground;
+            isSsr = unit.Rank == UnitRank.SSR;
 
             icon.sprite = unit.Visual.Icon;
             rankText.SetText(unit.Rank.ToString());
@@ -92,11 +103,12 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             StopAllCoroutines();
             HasAppeared = false;
             HasRevealed = false;
-            revealGlow.enabled = false;
+            ResetRevealGlow();
             visibility.alpha = 0f;
             visibility.blocksRaycasts = false;
             cardButton.interactable = false;
             anim.enabled = false;
+            transform.localRotation = Quaternion.identity;
         }
 
         public void Appear()
@@ -119,7 +131,58 @@ namespace _00_Members._KTH._02_Scripts.Gacha
                 return;
 
             cardButton.interactable = false;
-            StartCoroutine(Reveal());
+            StartCoroutine(isSsr ? RevealSsr() : Reveal());
+        }
+
+        private IEnumerator RevealSsr()
+        {
+            if (ssrShockwaveMaterial != null)
+            {
+                revealGlow.material = ssrShockwaveMaterial;
+                // Scale around the centered RectTransform pivot before UI batching.
+                revealGlow.rectTransform.localScale = Vector3.Scale(normalRevealScale,
+                    new Vector3(1.8f, 1.8f, 1f));
+            }
+
+            anim.Play(SsrShow, 0, 0f);
+            yield return null;
+
+            bool faceShown = false;
+            var state = anim.GetCurrentAnimatorStateInfo(0);
+            while (state.fullPathHash == SsrShow && state.normalizedTime < 1f)
+            {
+                float progress = state.normalizedTime;
+                if (!faceShown && progress >= SsrFaceTime)
+                {
+                    ShowOpenedBackground();
+                    resultGroup.alpha = 1f;
+                    result.SetActive(true);
+                    faceShown = true;
+                }
+
+                if (ssrShockwaveMaterial != null && progress >= SsrImpactTime)
+                {
+                    revealGlow.color = new Color(1f, 1f, 1f,
+                        Mathf.InverseLerp(SsrImpactTime, 1f, progress));
+                    revealGlow.enabled = true;
+                }
+
+                yield return null;
+                state = anim.GetCurrentAnimatorStateInfo(0);
+            }
+
+            ResetRevealGlow();
+            ShowOpenedBackground();
+            resultGroup.alpha = 1f;
+            result.SetActive(true);
+            HasRevealed = true;
+        }
+
+        private void ResetRevealGlow()
+        {
+            revealGlow.enabled = false;
+            revealGlow.material = normalRevealMaterial;
+            revealGlow.rectTransform.localScale = normalRevealScale;
         }
 
         private IEnumerator Reveal()

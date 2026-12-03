@@ -8,12 +8,15 @@ namespace _KTH._02_Scripts.Shop
     {
         [Header("데이터 목록")]
         [SerializeField] private ShopItemListSO shopItemList;
+        [SerializeField] private ShopItemListSO ownedItemList;
 
         [Header("UI 연결")]
         [SerializeField] private Transform contentTrm;
         [SerializeField] private ShopItem shopItemTemplate;
         [SerializeField] private InformUI informUI;
         [SerializeField] private CharactorCollector characterCollector;
+
+        public bool isCollectCharacter;
 
         private readonly Dictionary<ShopItemData, ShopItem> _shopItemDict = new();
 
@@ -53,6 +56,9 @@ namespace _KTH._02_Scripts.Shop
                 characterCollector.Collect(data.character);
 
             card.RefreshStock(remaining);
+            
+            if (!isCollectCharacter)
+                ownedItemList.AddOne(data);
             return true;
         }
         private void OnItemSlotClicked(ShopItemData selectedData)

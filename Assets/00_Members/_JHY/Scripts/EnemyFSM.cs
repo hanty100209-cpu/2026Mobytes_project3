@@ -13,6 +13,8 @@ using Random = UnityEngine.Random;
 public class EnemyFSM : MonoBehaviour, IPoolable
 {
     public UnityEvent OnHitEvent;
+
+    public static event Action<EnemyFSM> OnBossSpawned;
     
     [SerializeField] private LayerMask whatIsBase;
     [SerializeField] private EnemyData data;
@@ -21,6 +23,7 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     
     public JHY_AttackModule AttackCompo { get; private set; }
     public JHY_HealthModule HealthCompo { get; private set; }
+    public bool IsBoss => data != null && data.Type == EnemyType.Boss;
     
     private Transform _target;
     private NavMeshAgent navMeshAgent;
@@ -29,7 +32,7 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     private SpriteRenderer visual;
     private Animator animator;
     private bool isDead;
-    
+    public EnemyData Data => data;
     private Action onDeadCallback;
     
 
@@ -89,6 +92,9 @@ public class EnemyFSM : MonoBehaviour, IPoolable
 
         targetPosition = new Vector3(x, y, transform.position.z);
         navMeshAgent.SetDestination(targetPosition);
+
+        if (IsBoss)
+            OnBossSpawned?.Invoke(this);
     }
 
     private void AfterInitialize()
