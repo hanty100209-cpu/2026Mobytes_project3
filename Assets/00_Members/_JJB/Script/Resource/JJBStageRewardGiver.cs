@@ -20,16 +20,19 @@ namespace _00_Members._JJB.Script.Resource
         {
             SyncWithResourceTypeList();
         }
-
-        private void OnEnable()
+        
+        private void Start()
         {
+            waveManager = JJBWaveManager.Instance;
+            resourceManager = ResourceManager.Instance;
+
             if (waveManager != null)
             {
                 waveManager.WaveCompleted += HandleWaveCompleted;
             }
         }
-
-        private void OnDisable()
+        
+        private void OnDestroy()
         {
             if (waveManager != null)
             {

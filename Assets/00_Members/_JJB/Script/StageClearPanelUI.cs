@@ -43,6 +43,7 @@ namespace _00_Members._JJB.Script
 
         private void ShowPanel(IReadOnlyList<ResourceReward> rewards)
         {
+            Debug.Log("ShowPanel");
             UpdateRewardText(rewards);
             panel.SetActive(true);
 
