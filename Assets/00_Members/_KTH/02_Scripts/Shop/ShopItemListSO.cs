@@ -9,6 +9,16 @@ namespace _KTH._02_Scripts.Shop
         public List<ShopItemData> itemList = new();
         private readonly Dictionary<ShopItemData, int> _itemDict = new();
 
+        public void AddOne(ShopItemData data)
+        {
+            if (data == null)
+                return;
+
+            if (!itemList.Contains(data))
+                itemList.Add(data);
+
+            _itemDict[data] = GetCount(data) + 1;
+        }
         public void Register()
         {
             foreach (var data in itemList)
@@ -27,5 +37,7 @@ namespace _KTH._02_Scripts.Shop
         
             return 0;
         }
+
+        public int GetCounts(ShopItemData data) => _itemDict[data];
     }
 }

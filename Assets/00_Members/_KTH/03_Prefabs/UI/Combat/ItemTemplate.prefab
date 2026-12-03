@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1978156685980664940}
   - component: {fileID: 6089866598509265688}
   - component: {fileID: 6937609718163373384}
+  - component: {fileID: 1207645891986644376}
   m_Layer: 5
   m_Name: ItemTemplate
   m_TagString: Untagged
@@ -125,6 +126,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1207645891986644376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532389369261976744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8b4333edaff412a91f97c84f1aa1fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.ShopItems.BattleItemUI
+  nameText: {fileID: 675422955359862035}
+  background: {fileID: 6100000000000000003}
+  frameImage: {fileID: 6100000000000000013}
+  itemIconImage: {fileID: 6100000000000000023}
+  ownedCount: {fileID: 5500200323754736985}
 --- !u!1 &3163815993649476285
 GameObject:
   m_ObjectHideFlags: 0

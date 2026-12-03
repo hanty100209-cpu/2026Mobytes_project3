@@ -1,4 +1,4 @@
-﻿using _JHY.Scripts;
+using _JHY.Scripts;
 using _KTH._02_Scripts.CoreLib.Effect;
 using _KTH._02_Scripts.CoreLib.Pool;
 using System.Collections;
@@ -43,9 +43,20 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         public int RemainingAttacksToSkill => skill == null ? 0 : Mathf.Max(0, skill.AttackCount - _attackCount);
 
         private float AttackSpeedMultiplier => Time.time < _attackSpeedEndTime ? _attackSpeedMultiplier : 1f;
+        public bool MagnifierActive { get; set; }
+        public bool EnhancementDeviceActive { get; set; }
+
+        private int EffectiveAttackDamage =>
+            EnhancementDeviceActive ? Mathf.RoundToInt(attackDamage * 1.3f) : attackDamage;
+
+        private float EnhancementSpeedMultiplier => EnhancementDeviceActive ? 1.3f : 1f;
 
         private void OnEnable() => ActiveUnits.Add(this);
-        private void OnDisable() => ActiveUnits.Remove(this);
+        private void OnDisable()
+        {
+            EnhancementDeviceActive = false;
+            ActiveUnits.Remove(this);
+        }
 
         public void Initialize(UnitData data, Unit unit)
         {
@@ -77,7 +88,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
                 float timer = 0f;
                 while (timer < attackCoolTime)
                 {
-                    timer += Time.deltaTime * AttackSpeedMultiplier;
+                    timer += Time.deltaTime * AttackSpeedMultiplier * EnhancementSpeedMultiplier;
                     yield return null;
                 }
 
@@ -96,7 +107,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 
                 _owner.RendererCompo.PlayAttack();
                 PlaySlash(target.transform.position);
-                target.GetDamage(gameObject, attackDamage);
+                target.GetDamage(gameObject, EffectiveAttackDamage);
                 _attackCount++;
             }
         }
@@ -157,7 +168,8 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 
         public JHY_HealthModule CheckRange()
         {
-            var hits = Physics2D.OverlapCircleAll(transform.position, attackRange, whatIsEnemy);
+            var hits = Physics2D.OverlapCircleAll( transform.position, attackRange + (MagnifierActive ? 1f : 0f), whatIsEnemy);
+
 
             Vector2 origin = transform.position;
             JHY_HealthModule closest = null;
