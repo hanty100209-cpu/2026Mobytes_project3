@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -25,8 +26,8 @@ public class TileHighlights_HTY : MonoBehaviour
         {
             for (int y = 0; _unitSize.y > y; y++)
             {
-                int tileX = (int)Utility_HTY.Instance._pointerPos.x + x - 1;
-                int tileY = (int)Utility_HTY.Instance._pointerPos.y + y - 1;
+                int tileX = _unitPos.x + x - 1;
+                int tileY = _unitPos.y + y - 1;
                 Vector2Int tilePos = new Vector2Int(tileX, tileY);
 
                 CellData cellData = _tileMap.GetCellData(tilePos);
@@ -45,6 +46,36 @@ public class TileHighlights_HTY : MonoBehaviour
                     _selectCellList.Add(tilePos);
                     return false;
                 }
+                _selectCellList.Add(tilePos);
+
+
+            }
+        }
+
+        return _selectCellList.Count == _unitSize.x * _unitSize.y;
+    }
+
+    public bool ShowUnitChangeWall(Vector2Int _unitPos,Vector2Int _unitSize)
+    {
+        TilesReset();
+        for (int x = 0; _unitSize.x > x; x++)
+        {
+            for (int y = 0; _unitSize.y > y; y++)
+            {
+                int tileX = _unitPos.x + x - 1;
+                int tileY = _unitPos.y + y - 1;
+                Vector2Int tilePos = new Vector2Int(tileX, tileY);
+
+                CellData cellData = _tileMap.GetCellData(tilePos);
+
+                if (cellData == null)
+                {
+                    TilesReset();
+                    return false;
+                }
+
+                CellState whatState = CellState.Tower;
+                _tileMap.ChangeTile(tilePos, cellData.currentState == whatState ? _canSpawnTile : _notSpawnTile);
                 _selectCellList.Add(tilePos);
 
 
