@@ -14,6 +14,7 @@ namespace _KTH._02_Scripts
        // private string saveFilePath;
         private readonly List<ISaveable> saves = new();
         private bool isSaving;
+        private bool saveRequested;
         private bool isLoaded;   // 불러오기가 성공한 뒤에만 저장 허용
 
         public SaveData CurrentData { get; private set; } = new();
@@ -40,8 +41,12 @@ namespace _KTH._02_Scripts
 
         public async Task SaveAsync()
         {
-            if (!FirestoreSaveService.Instance.IsLoggedIn || isSaving) return;
-            if (!isLoaded) return;
+            if (!FirestoreSaveService.Instance.IsLoggedIn || !isLoaded) return;
+            if (isSaving)
+            {
+                saveRequested = true;
+                return;
+            }
 
             isSaving = true;
             try
@@ -57,6 +62,11 @@ namespace _KTH._02_Scripts
             finally
             {
                 isSaving = false;
+                if (saveRequested)
+                {
+                    saveRequested = false;
+                    Save();
+                }
             }
         }
         
@@ -79,6 +89,7 @@ namespace _KTH._02_Scripts
         public void ResetData()
         {
             CurrentData = new SaveData();
+            saveRequested = false;
             isLoaded = false;   // 다시 로드하기 전까지 저장 막기
         }
 
