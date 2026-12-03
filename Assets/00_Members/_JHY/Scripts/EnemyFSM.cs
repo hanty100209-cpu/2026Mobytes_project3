@@ -13,6 +13,8 @@ using Random = UnityEngine.Random;
 public class EnemyFSM : MonoBehaviour, IPoolable
 {
     public UnityEvent OnHitEvent;
+
+    public static event Action<EnemyFSM> OnBossSpawned;
     
     [SerializeField] private LayerMask whatIsBase;
     [SerializeField] private EnemyData data;
@@ -90,6 +92,9 @@ public class EnemyFSM : MonoBehaviour, IPoolable
 
         targetPosition = new Vector3(x, y, transform.position.z);
         navMeshAgent.SetDestination(targetPosition);
+
+        if (IsBoss)
+            OnBossSpawned?.Invoke(this);
     }
 
     private void AfterInitialize()
