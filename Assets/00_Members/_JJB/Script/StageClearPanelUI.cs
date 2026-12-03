@@ -1,50 +1,77 @@
-﻿using System.Collections.Generic;
-using System.Text;
-using _00_Members._JJB.Script.Resource;
+﻿using System.Text;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace _00_Members._JJB.Script
 {
     public class StageClearPanelUI : MonoBehaviour
     {
-        [SerializeField] private JJBStageRewardGiver rewardGiver;
+        [SerializeField] private ResourceTypeList rewardList;
         [SerializeField] private GameObject panel;
         [SerializeField] private CanvasGroup panelCanvasGroup;
         [SerializeField] private TMP_Text rewardText;
         [SerializeField] private float fadeDuration = 0.4f;
-
+        
         private Tween fadeTween;
+        private bool hasGranted;
 
         private void Awake()
         {
             panel.SetActive(false);
         }
 
-        private void OnEnable()
+        private void Start()
         {
-            if (rewardGiver != null)
+            if (JJBWaveManager.Instance != null)
             {
-                rewardGiver.OnRewardGranted += ShowPanel;
+                JJBWaveManager.Instance.WaveCompleted += HandleWaveCompleted;
             }
         }
 
-        private void OnDisable()
+        private void OnDestroy()
         {
-            if (rewardGiver != null)
+            if (JJBWaveManager.Instance != null)
             {
-                rewardGiver.OnRewardGranted -= ShowPanel;
+                JJBWaveManager.Instance.WaveCompleted -= HandleWaveCompleted;
             }
 
             fadeTween?.Kill();
         }
 
-        private void ShowPanel(IReadOnlyList<ResourceReward> rewards)
+        private void HandleWaveCompleted(bool isVictory)
         {
-            Debug.Log("ShowPanel");
-            UpdateRewardText(rewards);
+            if (!isVictory || hasGranted)
+            {
+                return;
+            }
+
+            hasGranted = true;
+            GrantRewards();
+            ShowPanel();
+        }
+
+        private void GrantRewards()
+        {
+            if (ResourceManager.Instance == null || rewardList == null || rewardList.list == null)
+            {
+                return;
+            }
+
+            foreach (ResourceType type in rewardList.list)
+            {
+                if (type == null)
+                {
+                    continue;
+                }
+
+                ResourceManager.Instance.TryAddAndSaveResource(type, type.initValue);
+            }
+        }
+
+        private void ShowPanel()
+        {
+            UpdateRewardText();
             panel.SetActive(true);
 
             if (panelCanvasGroup != null)
@@ -55,18 +82,18 @@ namespace _00_Members._JJB.Script
             }
         }
 
-        private void UpdateRewardText(IReadOnlyList<ResourceReward> rewards)
+        private void UpdateRewardText()
         {
-            if (rewardText == null || rewards == null)
+            if (rewardText == null || rewardList == null || rewardList.list == null)
             {
                 return;
             }
 
             StringBuilder sb = new();
 
-            foreach (ResourceReward reward in rewards)
+            foreach (ResourceType type in rewardList.list)
             {
-                if (reward.resourceType == null || reward.amount <= 0)
+                if (type == null || type.initValue <= 0)
                 {
                     continue;
                 }
@@ -76,7 +103,7 @@ namespace _00_Members._JJB.Script
                     sb.AppendLine();
                 }
 
-                sb.Append($"{reward.resourceType.resourceName} +{reward.amount}");
+                sb.Append($"{type.resourceName} +{type.initValue}");
             }
 
             rewardText.text = sb.ToString();
