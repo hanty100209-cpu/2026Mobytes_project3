@@ -12,6 +12,16 @@ public class CharactorCollector : MonoBehaviour
 
     private readonly Dictionary<int, OwnedUnitProgress> ownedUnits = new();
 
+    public bool IsOwned(int unitId) => ownedUnits.ContainsKey(unitId);
+
+#if UNITY_EDITOR
+    private void Update()
+    {
+        if (UnityEngine.InputSystem.Keyboard.current?.tKey.wasPressedThisFrame == true)
+            _characterListUI?.GrantAllUnitsForTesting();
+    }
+#endif
+
     public void Collect(UnitDataSO unit)
     {
         if (ownedUnits.TryGetValue(unit.ID, out var progress))

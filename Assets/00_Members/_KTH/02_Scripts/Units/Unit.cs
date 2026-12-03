@@ -6,6 +6,7 @@ namespace _00_Members._KTH._02_Scripts.Units
 {
     public class Unit : MonoBehaviour
     {
+        public UnitData Data { get; private set; }
         public UnitAttackBase AttackCompo { get; protected set; }
         public AgentRenderer RendererCompo { get; protected set; }
 
@@ -43,6 +44,7 @@ namespace _00_Members._KTH._02_Scripts.Units
                 return false;
             }
 
+            Data = data;
             RendererCompo.Init(data.Visual.Prefab, spriteRenderer, data.Visual.VisualSprite);
             AttackCompo.Initialize(data, this);
             return true;
