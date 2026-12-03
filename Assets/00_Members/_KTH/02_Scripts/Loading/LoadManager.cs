@@ -1,6 +1,10 @@
 using System;
 using System.Collections;
+using _00_Members._JJB.Script;
+using _JHY.Scripts;
 using _KTH._02_Scripts.CoreLib;
+using _KTH._02_Scripts.Shop;
+using _KTH._02_Scripts.ShopItems;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,11 +14,14 @@ namespace _KTH._02_Scripts.Loading
     {
         [Header("Data")]
         [SerializeField] private StageDataList dataList;
+        [SerializeField] private ShopItemListSO ownedItemList;
 
         [Header("Scenes")]
         [SerializeField] private string _loadingSceneName = "LoadingScene";
         [SerializeField] private string _combatSceneName = "CombatScene";
         
+
+        private const string HighestUnlockedStageKey = "HighestUnlockedStage";
 
         public int CurrentStageNum { get; private set; }
         public StageData CurrentStageData { get; private set; }
@@ -28,6 +35,12 @@ namespace _KTH._02_Scripts.Loading
             DontDestroyOnLoad(gameObject);
         }
 
+        public bool IsStageUnlocked(int stageNumber)
+        {
+            int highest = SaveManager.Instance.CurrentData.Get(HighestUnlockedStageKey, 1);
+            return stageNumber >= 1 && stageNumber <= Mathf.Max(1, highest);
+        }
+
         public void LoadStage(int stageNumber)
         {
             int index = stageNumber - 1;
@@ -38,6 +51,8 @@ namespace _KTH._02_Scripts.Loading
                 return;
             }
 
+            if (!IsStageUnlocked(stageNumber)) return;
+
             CurrentStageNum = stageNumber;
             CurrentStageData = dataList.stageList[index];
             SceneManager.LoadScene(_loadingSceneName);
@@ -46,6 +61,24 @@ namespace _KTH._02_Scripts.Loading
         public void StartLoadingProcess()
         {
             StartCoroutine(CoLoadBattleScene());
+        }
+
+        private void UnlockNextStage(JJBCombatState state)
+        {
+            if (state != JJBCombatState.GameWin || CurrentStageNum < 1 ||
+                CurrentStageNum >= dataList.stageList.Count) return;
+
+            var tower = FindAnyObjectByType<Tower>();
+            if (tower == null || tower.HealthCompo == null || tower.HealthCompo.IsDead) return;
+
+            var saveManager = SaveManager.Instance;
+            var data = saveManager.CurrentData;
+            int nextStage = CurrentStageNum + 1;
+            int highest = data.Get(HighestUnlockedStageKey, 1);
+            if (nextStage <= highest) return;
+
+            data.Set(HighestUnlockedStageKey, nextStage);
+            saveManager.Save();
         }
 
         private IEnumerator CoLoadBattleScene()
@@ -58,6 +91,7 @@ namespace _KTH._02_Scripts.Loading
             while (op.progress < 0.9f)
             {
                 OnProgressChanged?.Invoke((op.progress / 0.9f) * 0.7f);
+                yield return null;
             }
 
             op.allowSceneActivation = true;
@@ -71,9 +105,14 @@ namespace _KTH._02_Scripts.Loading
 
             TileMap_HTY tileMap = FindAnyObjectByType<TileMap_HTY>();
             tileMap?.Init(CurrentStageData);
+
+            var combatState = FindAnyObjectByType<JJBCombatStateMachine>();
+            if (combatState != null)
+                combatState.OnStateChanged += UnlockNextStage;
             OnProgressChanged?.Invoke(0.9f);
             
             SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList.unitList);
+            BattleItemManager.Instance?.Init(ownedItemList);
 
             yield return null;
             OnProgressChanged?.Invoke(1.0f);

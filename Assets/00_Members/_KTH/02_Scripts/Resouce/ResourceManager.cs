@@ -32,7 +32,7 @@ public class ResourceManager : MonoSingleton<ResourceManager>, ISaveable
         Load(saveManager.CurrentData);
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
         saveManager?.Unregister(this);
     }
