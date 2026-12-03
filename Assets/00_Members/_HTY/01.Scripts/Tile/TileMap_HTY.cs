@@ -1,4 +1,5 @@
 using _KTH._02_Scripts.Loading;
+using _00_Members._KTH._02_Scripts.ShopItems.Items;
 using System.Collections.Generic;
 using NavMeshPlus.Components;
 using UnityEngine;
@@ -19,6 +20,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     {
         public CellState currentState;
         public TileBase tileBase;
+        public PlacedMine mine;
     }
 
     [Header("TileMapSetting")]
@@ -109,6 +111,20 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
         }
     }//기본 타일 맵 만들기
 
+    public Vector2Int WorldToCell(Vector2 worldPos)
+    {
+        return (Vector2Int)_grid.WorldToCell(worldPos);
+    }
+
+    public bool Has2X2Area(Vector2Int cell)
+    {
+        return _boardData != null
+               && GetCellData(cell) != null
+               && GetCellData(cell + Vector2Int.right) != null
+               && GetCellData(cell + Vector2Int.up) != null
+               && GetCellData(cell + Vector2Int.one) != null;
+    }
+    
     public CellData GetCellData(Vector2Int cellPos)//타일 데이터를 반환
     {
         if (cellPos.x + _offsetX < 0 || cellPos.x + _offsetX >= _width || cellPos.y + _offsetY < 0 || cellPos.y + _offsetY >= _height)

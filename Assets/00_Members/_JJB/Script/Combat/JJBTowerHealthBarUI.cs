@@ -1,4 +1,4 @@
-﻿using _JHY.Scripts;
+using _JHY.Scripts;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,11 +21,13 @@ namespace _00_Members._JJB.Script
         private void OnEnable()
         {
             healthModule.OnDamaged += Refresh;
+            healthModule.OnHealed += Refresh;
         }
 
         private void OnDisable()
         {
             healthModule.OnDamaged -= Refresh;
+            healthModule.OnHealed -= Refresh;
         }
 
         private void Refresh()

@@ -1,4 +1,5 @@
 using _KTH._02_Scripts.Loading;
+using _KTH._02_Scripts.ShopItems;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +9,6 @@ namespace _JJB.Script
     {
         [SerializeField] private GameObject[] contents;
         [SerializeField] private Image[] tabImages;
-        [SerializeField] private SpawnManager_HTY placement;
         [SerializeField] private StageData standaloneStage;
 
         private static readonly Color32 Active = new(18, 177, 213, 255);
@@ -20,8 +20,6 @@ namespace _JJB.Script
             var loader = FindAnyObjectByType<LoadManager>();
             if (loader != null && loader.CurrentStageData != null)
                 return;
-
-            placement.Init(standaloneStage.unitDataList.unitList);
         }
 
         public void Select(int index)

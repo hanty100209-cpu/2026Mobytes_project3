@@ -1,4 +1,4 @@
-﻿using _00_Members._KTH._02_Scripts.UI;
+using _00_Members._KTH._02_Scripts.UI;
 using _01.Scripts.TAE.UI;
 using UnityEngine;
 
@@ -12,12 +12,23 @@ namespace _JHY.Scripts
     {
         public event Action OnDead;
         public event Action OnDamaged;
+        public event Action OnHealed;
         
         [SerializeField] private int _health;
         private int maxHealth;
         private Animator _animator;
 
         public bool IsDead => Health <= 0;
+        public int MaxHealth => maxHealth;
+        public bool CanHeal => !IsDead && Health < maxHealth;
+
+        public void Heal(int amount)
+        {
+            if (!CanHeal || amount <= 0) return;
+
+            Health += amount;
+            OnHealed?.Invoke();
+        }
 
         public int Health
         {
