@@ -18,6 +18,14 @@ namespace _KTH._02_Scripts
         private bool isLoaded;   // 불러오기가 성공한 뒤에만 저장 허용
 
         public SaveData CurrentData { get; private set; } = new();
+        public event Action CurrentDataChanged;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            if (Instance == this)
+                DontDestroyOnLoad(gameObject);
+        }
         
         // protected override void Awake()
         // {
@@ -72,12 +80,16 @@ namespace _KTH._02_Scripts
         
         public async Task LoadAsync()
         {
+            while (isSaving)
+                await Task.Yield();
+
             if (!FirestoreSaveService.Instance.IsLoggedIn) return;
             try
             {
                 CurrentData = await FirestoreSaveService.Instance.LoadAsync();
                 saves.ForEach(saveable => saveable.Load(CurrentData));   
-                isLoaded = true; 
+                isLoaded = true;
+                CurrentDataChanged?.Invoke();
                 Debug.Log("불러오기");
             }
             catch (Exception e)
@@ -91,6 +103,7 @@ namespace _KTH._02_Scripts
             CurrentData = new SaveData();
             saveRequested = false;
             isLoaded = false;   // 다시 로드하기 전까지 저장 막기
+            CurrentDataChanged?.Invoke();
         }
 
         private void OnApplicationPause(bool paused)
