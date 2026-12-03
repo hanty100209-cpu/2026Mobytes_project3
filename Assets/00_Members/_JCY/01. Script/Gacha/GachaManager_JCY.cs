@@ -11,6 +11,7 @@ namespace _00_Members._JCY._01._Script.Gacha
         [SerializeField] private CurrentUnitSO currentUnitSO;
         [SerializeField] private CharactorCollector _charactorCollector;
         [SerializeField] private GachaResultPanel resultPanel;
+        [SerializeField] private GachaStackManager_JCY gachaHistory;
 
         private bool isGacha;
 
@@ -58,6 +59,7 @@ namespace _00_Members._JCY._01._Script.Gacha
             }
 
             resultPanel.gameObject.SetActive(true);
+            gachaHistory?.Record(results);
             resultPanel.Show(results);
             return true;
         }

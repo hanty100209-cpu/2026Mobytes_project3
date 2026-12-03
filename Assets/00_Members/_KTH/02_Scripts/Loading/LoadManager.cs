@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using _KTH._02_Scripts.CoreLib;
+using _KTH._02_Scripts.Shop;
+using _KTH._02_Scripts.ShopItems;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,6 +12,7 @@ namespace _KTH._02_Scripts.Loading
     {
         [Header("Data")]
         [SerializeField] private StageDataList dataList;
+        [SerializeField] private ShopItemListSO ownedItemList;
 
         [Header("Scenes")]
         [SerializeField] private string _loadingSceneName = "LoadingScene";
@@ -74,6 +77,7 @@ namespace _KTH._02_Scripts.Loading
             OnProgressChanged?.Invoke(0.9f);
             
             SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList.unitList);
+            BattleItemManager.Instance?.Init(ownedItemList);
 
             yield return null;
             OnProgressChanged?.Invoke(1.0f);

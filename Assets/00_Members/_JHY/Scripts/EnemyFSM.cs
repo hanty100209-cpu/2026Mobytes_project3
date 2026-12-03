@@ -21,6 +21,7 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     
     public JHY_AttackModule AttackCompo { get; private set; }
     public JHY_HealthModule HealthCompo { get; private set; }
+    public bool IsBoss => data != null && data.Type == EnemyType.Boss;
     
     private Transform _target;
     private NavMeshAgent navMeshAgent;
