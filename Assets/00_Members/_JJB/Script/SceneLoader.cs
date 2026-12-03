@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using _00_Members._JJB.Script.Resource;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
