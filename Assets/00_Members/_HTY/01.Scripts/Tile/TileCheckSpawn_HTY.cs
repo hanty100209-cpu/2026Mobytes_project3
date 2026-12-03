@@ -12,12 +12,12 @@ public class TileCheckSpawn_HTY : MonoBehaviour
     private int _maxUnit = 6;
     private List<UnitDataSO> _spawnList = new();
     
+
     private void Awake()
     {
         _tileMap = TileMap_HTY.Instance;
         _highlighter = GetComponent<TileHighlights_HTY>();
     }
-
 
     public bool CheckRange(UnitDataSO unit,bool canSpawn)
     {
@@ -59,7 +59,6 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         _highlighter.TilesReset();
     }//선택 끝내기(드롭 단계)
 
-
     public bool CheckTile(UnitDataSO unit)
     {
         if(_spawnList.Count < _maxUnit)
@@ -71,7 +70,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             }
         }
         return false;
-    }
+    }//중복 캐릭터 배치 방지 & 6명 제한
 
     public void SpawnSomething(UnitDataSO unitData, CellState state)
     {
@@ -84,6 +83,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         }
 
         if (_highlighter._selectCellList.Count == 0) return;
+
         Vector2Int targetCell = _highlighter._selectCellList[0];
         Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
 
@@ -104,7 +104,18 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         }
         foreach (var cell in _highlighter._selectCellList)
             _tileMap.GetCellData(cell).currentState = state;
+        GiveUnitPosData(towerObj);
 
         Utility_HTY.Instance.BakeNav();
+    }
+
+    public void GiveUnitPosData(GameObject unit)
+    {
+        Vector2Int targetCell = _highlighter._selectCellList[0];
+
+        if (unit.TryGetComponent(out UnitChangeWall_HTY unitData))
+        {
+            unitData.GetPosAndRange(TileMap_HTY.Instance.CellToWord(targetCell));
+        }
     }
 }
