@@ -1,5 +1,6 @@
 ﻿using System;
 using TMPro;
+using _01_Scripts.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,7 @@ namespace _KTH._02_Scripts.Quests
         private Quest target;
         private Quest nextAchievement;
         private string claimedLabel;
+        private ResourceUI resourceUI;
 
         private void Awake()
         {
@@ -26,6 +28,7 @@ namespace _KTH._02_Scripts.Quests
                 ? "✓ 수령 완료"
                 : "수령 완료";
             claimBtn.onClick.AddListener(OnClaimClicked);
+            resourceUI = FindFirstObjectByType<ResourceUI>();
         }
 
         private void OnDestroy()
@@ -76,9 +79,23 @@ namespace _KTH._02_Scripts.Quests
 
         private void OnClaimClicked()
         {
-            if (target == null || (!target.CanAdvanceTaskGroup && !target.IsComplatable))
+            if (target == null || target.IsComplete || (!target.CanAdvanceTaskGroup && !target.IsComplatable))
                 return;
 
+            int before = 0;
+            bool animate = resourceUI != null && resourceUI.TryGetQuestGold(out before);
+            Vector2 origin = default;
+            if (animate)
+                origin = resourceUI.GetRewardOrigin((RectTransform)claimBtn.transform);
+
+            ClaimReward();
+
+            if (animate && resourceUI.TryGetQuestGold(out int after) && after > before)
+                resourceUI.PlayQuestGold(origin, after - before);
+        }
+
+        private void ClaimReward()
+        {
             if (target.CanAdvanceTaskGroup)
                 target.CurrentReward?.Give(target);
             
