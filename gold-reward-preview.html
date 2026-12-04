@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>골드 획득 연출</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#0a1321;color:#fff;font:700 16px system-ui,sans-serif}.screen{position:relative;overflow:hidden;width:min(100vw,420px);height:min(100dvh,780px);min-height:460px;background:radial-gradient(ellipse at 50% 47%,#1a7187,#132e49 67%,#101e38);border:1px solid #314e68;border-radius:24px}.hud{position:absolute;top:22px;right:20px;background:#25191a;box-shadow:0 3px #101a2a;border-radius:8px;padding:5px 14px 5px 7px;display:flex;align-items:center;gap:8px;min-width:100px}.coin{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#fff594,#ffbf24 55%,#e57b08);border:2px solid #ffe775;box-shadow:inset 0 0 0 2px #b86c14,0 2px 2px #24150395;color:#7f3f00;font:bold 13px system-ui}.quest{position:absolute;top:50%;left:6%;width:88%;transform:translateY(-50%);background:#103155;border:2px solid #438abb;border-radius:14px;box-shadow:0 7px #081b32;padding:18px}.quest h1{margin:0 0 16px;font-size:24px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0a2443;padding:12px;border-radius:8px}.row small{display:block;color:#99c4e2;margin-top:4px}button{font:inherit;color:#3b2400;background:linear-gradient(#ffe87a,#ffb51a);border:1px solid #fff095;border-radius:8px;box-shadow:0 3px #ad630c;padding:8px 12px;white-space:nowrap;cursor:pointer}button:disabled{opacity:.65;cursor:default}.fx{position:absolute;inset:0;pointer-events:none;z-index:2}.flying,.amount,.spark{position:absolute;left:0;top:0;will-change:transform,opacity}.amount{color:#ffdc56;font-size:24px;text-shadow:0 2px 3px #17100c}.spark{width:48px;height:48px;border:3px solid #ffe478;border-radius:50%;box-shadow:0 0 12px #ffc831}
+</style>
+<main class="screen"><div class="hud"><span id="target" class="coin">G</span><output id="balance" aria-label="보유 골드">500</output></div><section class="quest"><h1>퀘스트</h1><div class="row"><div>웨이브 1회 클리어<small>보상 · 골드 50</small></div><button id="claim">수령</button></div></section><div class="fx" aria-hidden="true"></div></main>
+<script>
+const claim=document.querySelector('#claim'), target=document.querySelector('#target'), balance=document.querySelector('#balance'), fx=document.querySelector('.fx');
+let total=500;
+const motion=(x,y,scale=1)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) scale('+scale+')';
+function center(el){const r=el.getBoundingClientRect(), layer=fx.getBoundingClientRect();return {x:r.left+r.width/2-layer.left,y:r.top+r.height/2-layer.top}}
+function effect(cls,content,frames,options){const el=document.createElement('span');el.className=cls;el.textContent=content;fx.append(el);return el.animate(frames,{fill:'both',...options}).finished.then(()=>el.remove())}
+claim.onclick=async()=>{
+ claim.disabled=true;
+ const from=center(claim), to=center(target), base=total;
+ from.y-=12;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){total+=50;balance.value=total.toLocaleString();claim.disabled=false;return}
+ effect('amount','+50',[{transform:motion(from.x,from.y-18),opacity:0},{transform:motion(from.x,from.y-38),opacity:1,offset:.23},{transform:motion(from.x,from.y-72),opacity:0}],{duration:550});
+ const count=7;
+ let arrived=0, pulse;
+ effect('spark','',[{transform:motion(from.x,from.y,.3),opacity:.8},{transform:motion(from.x,from.y,1.6),opacity:0}],{duration:230,easing:'ease-out'});
+ await Promise.all(Array.from({length:count},(_,i)=>{
+ const spread=(i-3)*14-22;
+ const lift=29+(i*23%55);
+ const launch={x:from.x+spread,y:from.y-lift};
+ const controlX=launch.x+spread*.4;
+ const controlY=launch.y+46+(i%3)*8;
+ const duration=630+i*36;
+ const launchTime=(230+i*25)/duration;
+ const frames=Array.from({length:41},(_,step)=>{
+ const time=step/40;
+ if(time<launchTime){
+ const t=time/launchTime;
+ const x=from.x+spread*(1-Math.pow(1-t,3));
+ const y=from.y-lift*Math.sin(Math.PI*t/2)-13*Math.sin(Math.PI*t);
+ const scale=Math.min(.55+t*10,2.15-.54*t);
+ return {transform:motion(x,y,scale)+' rotate('+(i-3)*9+'deg)',opacity:Math.min(t*10,1)};
+ }
+ const t=Math.pow((time-launchTime)/(1-launchTime),1.6), u=1-t;
+ const x=u*u*launch.x+2*u*t*controlX+t*t*to.x;
+ const y=u*u*launch.y+2*u*t*controlY+t*t*to.y;
+ return {transform:motion(x,y,1.61-1.22*t)+' rotate('+((i-3)*9+70*t)+'deg)',opacity:1-.65*t*t*t};
+ });
+ return effect('coin flying','G',frames,{duration,delay:(i%3)*9}).then(()=>{
+ arrived++;balance.value=(base+Math.round(arrived*50/count)).toLocaleString();
+ pulse?.cancel();
+ pulse=target.animate([{scale:'1.22'},{scale:'1.33',offset:.22},{scale:'1'}],{duration:180,easing:'ease-out'});
+ if(arrived===count)effect('spark','',[{transform:motion(to.x,to.y,.45),opacity:1},{transform:motion(to.x,to.y,1.55),opacity:0}],{duration:240,easing:'ease-out'});
+ });
+ }));
+ total=base+50;claim.disabled=false;claim.textContent='다시 보기';
+};
+</script></html>
