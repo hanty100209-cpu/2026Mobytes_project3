@@ -16,6 +16,7 @@ namespace _00_Members._JJB.Script
 
         public event Action<JJBSpawnGroup> SpawnRequested;
         public event Action<JJBWaveData, Action> OnWaveStarted;
+        public event Action WaveBeginning;
         public event Action<int, int> OnWaveCleared;
         public event Action<int> OnStageCleared;
         public event Action<bool> WaveCompleted;
@@ -77,6 +78,7 @@ namespace _00_Members._JJB.Script
                     yield break;
                 }
 
+                WaveBeginning?.Invoke();
                 if (OnWaveStarted != null)
                 {
                     bool readyToSpawn = false;

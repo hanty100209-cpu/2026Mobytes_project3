@@ -11491,7 +11491,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 15, y: -34.308}
+  m_AnchoredPosition: {x: 1070, y: -34.308}
   m_SizeDelta: {x: 294.6785, y: 267.7799}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1416709475
@@ -13921,50 +13921,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1671488314}
   m_CullTransparentMesh: 1
---- !u!1 &1675542303
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1675542305}
-  - component: {fileID: 1675542304}
-  m_Layer: 0
-  m_Name: QuestSystem
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1675542304
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1675542303}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29b3fef4d706420192066610421fd24b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuestSystem
---- !u!4 &1675542305
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1675542303}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1676780912
 GameObject:
   m_ObjectHideFlags: 0
@@ -14221,6 +14177,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharactorCollector
   _characterListUI: {fileID: 883441960234112580}
   allCharactors: []
+  enhancementQuestCategory: {fileID: 11400000, guid: 8e93edf7ab564ce5b9acba27fbd6227d, type: 2}
 --- !u!114 &1700347676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39609,7 +39566,6 @@ SceneRoots:
   - {fileID: 1845204427}
   - {fileID: 5022058026285324284}
   - {fileID: 574441279}
-  - {fileID: 1675542305}
   - {fileID: 1700347677}
   - {fileID: 640332497}
   - {fileID: 1171885698}

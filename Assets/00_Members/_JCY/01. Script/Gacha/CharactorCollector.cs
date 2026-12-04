@@ -8,6 +8,7 @@ using UnityEngine;
 public class CharactorCollector : MonoBehaviour
 {
     [SerializeField] private CharacterListUI _characterListUI;
+    [SerializeField] private Category enhancementQuestCategory;
     public List<CharacterCardUI> allCharactors;
 
     private readonly Dictionary<int, OwnedUnitProgress> ownedUnits = new();
@@ -97,6 +98,14 @@ public class CharactorCollector : MonoBehaviour
         if (unit.IsUnit)
             unit.SetEnhancementStage(progress.enhancementStage);
         RefreshOwnedCard(unit);
+
+        if (unit.IsUnit && enhancementQuestCategory != null)
+        {
+            var quests = QuestSystem.Instance;
+            quests.ReceiveReport(enhancementQuestCategory.CodeName, null, progress.enhancementStage);
+            quests.Save();
+        }
+
         return true;
     }
     

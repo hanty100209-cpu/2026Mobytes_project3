@@ -1,5 +1,6 @@
 ﻿using _KTH._02_Scripts.CoreLib;
 using _00_Members._KTH._02_Scripts.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,31 +14,39 @@ namespace _00_Members._JJB.Script
         [SerializeField] private GameObject pausePopup;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Image popupBackdrop;
+        [SerializeField] private TMP_Text battleSpeedText;
 
         private bool isPaused;
-        private float previousTimeScale;
+        private const int MaxBattleSpeed = 3;
+        private int battleSpeed = 1;
+        private JJBCombatStateMachine combatStateMachine;
 
         protected override void Awake()
         {
             WaveManager = GetComponent<JJBWaveManager>();
+            combatStateMachine = GetComponent<JJBCombatStateMachine>();
             base.Awake();
         }
 
         private void OnEnable()
         {
-            if (panels != null)
-                panels.PopupChanged += OnPopupChanged;
-            if (resumeButton != null)
-                resumeButton.onClick.AddListener(Resume);
+            combatStateMachine.OnStateChanged += OnCombatStateChanged;
+            panels.PopupChanged += OnPopupChanged;
+            resumeButton.onClick.AddListener(Resume);
+            ApplyBattleSpeed();
         }
 
         private void OnDisable()
         {
+            if (combatStateMachine != null)
+                combatStateMachine.OnStateChanged -= OnCombatStateChanged;
             if (panels != null)
                 panels.PopupChanged -= OnPopupChanged;
             if (resumeButton != null)
                 resumeButton.onClick.RemoveListener(Resume);
-            SetPaused(false);
+            isPaused = false;
+            battleSpeed = 1;
+            ApplyBattleSpeed();
         }
 
         private void OnPopupChanged(GameObject popup)
@@ -53,20 +62,31 @@ namespace _00_Members._JJB.Script
 
         private void SetPaused(bool paused)
         {
-            if (paused == isPaused)
-                return;
-
-            if (paused)
-            {
-                previousTimeScale = Time.timeScale;
-                Time.timeScale = 0f;
-            }
-            else
-            {
-                Time.timeScale = previousTimeScale;
-            }
-
             isPaused = paused;
+            ApplyBattleSpeed();
+        }
+
+        public void CycleBattleSpeed()
+        {
+            if (isPaused) return;
+
+            battleSpeed = battleSpeed % MaxBattleSpeed + 1;
+            ApplyBattleSpeed();
+        }
+
+        private void OnCombatStateChanged(JJBCombatState state)
+        {
+            if (state != JJBCombatState.GameStart) return;
+
+            battleSpeed = 1;
+            ApplyBattleSpeed();
+        }
+
+        private void ApplyBattleSpeed()
+        {
+            Time.timeScale = isPaused ? 0f : battleSpeed;
+            if (battleSpeedText != null)
+                battleSpeedText.SetText($"x{battleSpeed}");
         }
     }
 }

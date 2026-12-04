@@ -18,7 +18,6 @@ public class UnitSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IPo
     public UnitDataSO _currentUnit;
     
     [SerializeField] private Image cardIcon;
-    [SerializeField] private TMP_Text cardName;
     [SerializeField] private TMP_Text rankText;
     [SerializeField] private Image rankBadge;
     [SerializeField] private Image cardFrame;
@@ -29,8 +28,6 @@ public class UnitSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IPo
 
         var unit = _currentUnit;
         cardIcon.sprite = unit.Visual?.Icon;
-
-        cardName.text = unit.Name;
         rankText.text = unit.Rank.ToString();
 
         var sprite = Utility_HTY.Instance.unitList.UnitFrame(unit);

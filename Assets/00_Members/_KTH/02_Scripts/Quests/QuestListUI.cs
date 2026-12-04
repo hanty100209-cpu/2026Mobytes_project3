@@ -56,13 +56,13 @@ namespace _KTH._02_Scripts.Quests
             bool claimed = target.IsComplete;
             bool canClaim = !claimed && (target.CanAdvanceTaskGroup || target.IsComplatable);
             claimBtn.gameObject.SetActive(canClaim);
-            claimBackground.enabled = canClaim;
+            claimBackground.enabled = claimed;
+            progressText.enabled = !canClaim;
 
             if (claimed)
             {
                 processBar.fillAmount = 1f;
                 progressText.text = claimedLabel;
-                claimBackground.enabled = true;
                 return;
             }
 
@@ -70,9 +70,7 @@ namespace _KTH._02_Scripts.Quests
             processBar.fillAmount = task.NeedSuccessToComplete > 0
                 ? Mathf.Clamp01((float)task.CurrentSuccess / task.NeedSuccessToComplete)
                 : (canClaim ? 1f : 0f);
-            if (canClaim)
-                progressText.text = "받기";
-            else
+            if (!canClaim)
                 progressText.SetText("{0}/{1}", task.CurrentSuccess, task.NeedSuccessToComplete);
         }
 

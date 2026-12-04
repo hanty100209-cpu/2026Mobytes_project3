@@ -31,6 +31,12 @@ public class QuestSystem : MonoBehaviour
         isApplicationQuitting = false;
     }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void InitializeOnStartup()
+    {
+        _ = Instance;
+    }
+
     public static QuestSystem Instance
     {
         get
@@ -39,10 +45,7 @@ public class QuestSystem : MonoBehaviour
             {
                 instance = FindObjectOfType<QuestSystem>();
                 if (instance == null)
-                {
                     instance = new GameObject("Quest System").AddComponent<QuestSystem>();
-                    DontDestroyOnLoad(instance.gameObject);
-                }
             }
             return instance;
         }
@@ -116,6 +119,14 @@ public class QuestSystem : MonoBehaviour
 
     private void Awake()
     {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        instance = this;
+        DontDestroyOnLoad(gameObject);
         questDatatabase = Resources.Load<QuestDatabase>("QuestDatabase");
         achievementDatabase = Resources.Load<QuestDatabase>("AchievementDatabase");
 
