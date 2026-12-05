@@ -12,31 +12,23 @@ namespace _KTH._02_Scripts.CoreLib.Effect
         private static readonly Dictionary<Texture2D, Sprite[]> PixelFrames = new();
 
         [SerializeField] private Texture2D pixelStrip;
+        [SerializeField] private Texture2D pixelImpactStrip;
         [SerializeField] private bool pixelDirectional;
         [SerializeField] private float pixelDuration = 0.36f;
+        [SerializeField] private float pixelDelay;
+        [SerializeField] private float pixelForwardOffset;
 
         private WaitForSeconds _delaySec;
         private float _duration;
 
         private ParticleSystem _particle;
         private SpriteRenderer _pixelRenderer;
-        private Sprite[] _frames;
 
         private void Awake()
         {
             _particle = GetComponent<ParticleSystem>();
             if (pixelStrip != null)
             {
-                if (!PixelFrames.TryGetValue(pixelStrip, out _frames))
-                {
-                    int width = pixelStrip.width / PixelFrameCount;
-                    _frames = new Sprite[PixelFrameCount];
-                    for (int i = 0; i < _frames.Length; i++)
-                        _frames[i] = Sprite.Create(pixelStrip, new Rect(width * i, 0, width, pixelStrip.height),
-                            new Vector2(0.5f, 0.5f), 48f, 0, SpriteMeshType.FullRect);
-                    PixelFrames.Add(pixelStrip, _frames);
-                }
-
                 var particleRenderer = GetComponent<ParticleSystemRenderer>();
                 var visual = new GameObject("Pixel Effect");
                 visual.transform.SetParent(transform, false);
@@ -57,6 +49,7 @@ namespace _KTH._02_Scripts.CoreLib.Effect
 
         public void ResetItem()
         {
+            StopAllCoroutines();
             if (_pixelRenderer != null)
             {
                 _pixelRenderer.enabled = false;
@@ -66,28 +59,45 @@ namespace _KTH._02_Scripts.CoreLib.Effect
             _particle.Simulate(0);
         }
 
-        public void SetPositionAndPlay(Vector3 position, float visualScale = 1f)
+        public void SetPositionAndPlay(Vector3 position, float visualScale = 1f, bool impactOnly = false)
         {
             transform.position = position;
             if (_pixelRenderer != null)
             {
-                if (!pixelDirectional) transform.rotation = Quaternion.identity;
+                if (!pixelDirectional || impactOnly) transform.rotation = Quaternion.identity;
+                if (!impactOnly) transform.position += transform.right * pixelForwardOffset;
                 _pixelRenderer.transform.localScale = Vector3.one * visualScale;
-                StartCoroutine(PlayPixelEffect());
+                var strip = impactOnly && pixelImpactStrip != null ? pixelImpactStrip : pixelStrip;
+                StartCoroutine(PlayPixelEffect(GetPixelFrames(strip)));
                 return;
             }
             _particle.Play();
             StartCoroutine(DelayAndGotoPool());
         }
 
-        private IEnumerator PlayPixelEffect()
+        private static Sprite[] GetPixelFrames(Texture2D strip)
         {
+            if (PixelFrames.TryGetValue(strip, out var frames)) return frames;
+
+            int width = strip.width / PixelFrameCount;
+            frames = new Sprite[PixelFrameCount];
+            for (int i = 0; i < frames.Length; i++)
+                frames[i] = Sprite.Create(strip, new Rect(width * i, 0, width, strip.height),
+                    new Vector2(0.5f, 0.5f), 48f, 0, SpriteMeshType.FullRect);
+            PixelFrames.Add(strip, frames);
+            return frames;
+        }
+
+        private IEnumerator PlayPixelEffect(Sprite[] frames)
+        {
+            if (pixelDelay > 0f) yield return new WaitForSeconds(pixelDelay);
+
             _pixelRenderer.enabled = true;
             float elapsed = 0f;
             while (elapsed < pixelDuration)
             {
-                int frame = Mathf.Min((int)(elapsed / pixelDuration * _frames.Length), _frames.Length - 1);
-                _pixelRenderer.sprite = _frames[frame];
+                int frame = Mathf.Min((int)(elapsed / pixelDuration * frames.Length), frames.Length - 1);
+                _pixelRenderer.sprite = frames[frame];
                 yield return null;
                 elapsed += Time.deltaTime;
             }

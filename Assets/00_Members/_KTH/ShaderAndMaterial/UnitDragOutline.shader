@@ -12,6 +12,8 @@ Shader "Mobytes/Unit Drag Outline"
         _OutlineAlpha ("Outline Alpha", Range(0, 1)) = 0
         _OutlineColor ("Outline Color", Color) = (1,1,1,1)
         [PerRendererData] _AuraOutline ("Aura Outline", Color) = (0,0,0,0)
+        [PerRendererData] _PoisonBladeTexture ("Poison Blade Mask", 2D) = "black" {}
+        [PerRendererData] _PoisonBladeActive ("Poison Blade Active", Float) = 0
         _OutlineWidth ("Width (sprite pixels)", Range(1, 3)) = 1
     }
 
@@ -47,12 +49,16 @@ Shader "Mobytes/Unit Drag Outline"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl"
 
+            TEXTURE2D(_PoisonBladeTexture);
+            SAMPLER(sampler_PoisonBladeTexture);
+
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 float4 _MainTex_TexelSize;
                 float _OutlineAlpha;
                 half4 _OutlineColor;
                 half4 _AuraOutline;
+                float _PoisonBladeActive;
                 float _OutlineWidth;
             CBUFFER_END
 
@@ -74,6 +80,11 @@ Shader "Mobytes/Unit Drag Outline"
             half4 Fragment(Varyings input) : SV_Target
             {
                 half4 color = CommonUnlitFragment(input, input.color);
+                if (_PoisonBladeActive > 0 && color.a > 0)
+                {
+                    half4 poison = SAMPLE_TEXTURE2D(_PoisonBladeTexture, sampler_PoisonBladeTexture, input.uv);
+                    color.rgb = lerp(color.rgb, poison.rgb, poison.a);
+                }
                 if ((_OutlineAlpha <= 0 && _AuraOutline.a <= 0) || color.a <= 0) return color;
 
                 float2 uv = input.uv;

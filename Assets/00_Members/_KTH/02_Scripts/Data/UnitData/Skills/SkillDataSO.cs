@@ -45,7 +45,7 @@ namespace _00_Members._KTH._02_Scripts.Data
 
         public abstract void Execute(Unit caster, JHY_HealthModule target);
 
-        public void PlaySkillEffect(Vector3 position, Vector2 dir, float visualScale = 1f)
+        public void PlaySkillEffect(Vector3 position, Vector2 dir, float visualScale = 1f, bool impactOnly = false)
         {
             if (skillPrefabs == null) return;
 
@@ -60,7 +60,7 @@ namespace _00_Members._KTH._02_Scripts.Data
             bool isLeft = dir.x < 0f;
             float angle = Mathf.Atan2(dir.y, isLeft ? -dir.x : dir.x) * Mathf.Rad2Deg;
             fx.transform.rotation = Quaternion.Euler(0f, isLeft ? 180f : 0f, angle);
-            fx.SetPositionAndPlay(position, visualScale);
+            fx.SetPositionAndPlay(position, visualScale, impactOnly);
         }
 
         protected int GetSkillDamage(Unit caster, float scale)

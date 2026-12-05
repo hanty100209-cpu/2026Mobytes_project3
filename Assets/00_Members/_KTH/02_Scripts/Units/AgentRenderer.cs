@@ -9,6 +9,9 @@ namespace _00_Members._KTH._02_Scripts.Units
         private static readonly int SkillTrigger = Animator.StringToHash("Skill");
         private static readonly int OutlineAlpha = Shader.PropertyToID("_OutlineAlpha");
         private static readonly int AuraOutline = Shader.PropertyToID("_AuraOutline");
+        private static readonly int PoisonBladeTexture = Shader.PropertyToID("_PoisonBladeTexture");
+        private static readonly int PoisonBladeActive = Shader.PropertyToID("_PoisonBladeActive");
+        private static Texture2D poisonBladeTexture;
         private static readonly Color32[] AuraColors =
         {
             new(139, 255, 31, 230), new(61, 173, 255, 230),
@@ -21,6 +24,8 @@ namespace _00_Members._KTH._02_Scripts.Units
         private MaterialPropertyBlock outlineProperties;
         private EffekseerHandle aura = new(-1);
         private int auraStage;
+        private bool hasPoisonBlade;
+        private float poisonBladeUntil;
 
         public void SetByproductAura(int stage)
         {
@@ -57,6 +62,8 @@ namespace _00_Members._KTH._02_Scripts.Units
         {
             if (aura.enabled && characterSprite != null)
                 aura.SetLocation(characterSprite.bounds.center);
+            if (poisonBladeUntil > 0f && Time.time >= poisonBladeUntil)
+                SetPoisonBlade(false);
         }
 
         private void OnEnable()
@@ -64,7 +71,11 @@ namespace _00_Members._KTH._02_Scripts.Units
             if (auraStage > 0 && characterSprite != null) PlayAura();
         }
 
-        private void OnDisable() => StopAura();
+        private void OnDisable()
+        {
+            StopAura();
+            if (poisonBladeUntil > 0f) SetPoisonBlade(false);
+        }
 
         private void StopAura()
         {
@@ -82,7 +93,7 @@ namespace _00_Members._KTH._02_Scripts.Units
             characterSprite.SetPropertyBlock(outlineProperties);
         }
 
-        public void Init(GameObject visualPrefab, SpriteRenderer fallbackRenderer, Sprite fallbackSprite)
+        public void Init(GameObject visualPrefab, SpriteRenderer fallbackRenderer, Sprite fallbackSprite, bool usePoisonBlade = false)
         {
             characterSprite = fallbackRenderer;
             if (!fallbackRenderer.TryGetComponent(out animator))
@@ -118,16 +129,39 @@ namespace _00_Members._KTH._02_Scripts.Units
                 outlineMaterial = Resources.Load<Material>("UnitDragOutline");
             if (outlineMaterial != null)
                 characterSprite.sharedMaterial = outlineMaterial;
+
+            hasPoisonBlade = usePoisonBlade && outlineMaterial != null;
+        }
+
+        private void SetPoisonBlade(bool active)
+        {
+            poisonBladeUntil = 0f;
+            if (characterSprite == null) return;
+
+            characterSprite.GetPropertyBlock(outlineProperties);
+            if (active)
+            {
+                if (poisonBladeTexture == null)
+                    poisonBladeTexture = Resources.Load<Texture2D>("CombatVfx/DuskPoisonBlade");
+                if (poisonBladeTexture == null) return;
+
+                outlineProperties.SetTexture(PoisonBladeTexture, poisonBladeTexture);
+                poisonBladeUntil = Time.time + 0.38f;
+            }
+            outlineProperties.SetFloat(PoisonBladeActive, active ? 1f : 0f);
+            characterSprite.SetPropertyBlock(outlineProperties);
         }
 
         public void PlayAttack()
         {
+            if (poisonBladeUntil > 0f) SetPoisonBlade(false);
             if (animator != null)
                 animator.SetTrigger(AttackTrigger);
         }
 
         public void PlaySkill()
         {
+            if (hasPoisonBlade) SetPoisonBlade(true);
             if (animator != null)
                 animator.SetTrigger(SkillTrigger);
         }

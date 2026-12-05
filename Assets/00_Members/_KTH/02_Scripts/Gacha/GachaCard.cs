@@ -20,8 +20,6 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         [SerializeField] private Sprite srBackground;
         [SerializeField] private Sprite ssrBackground;
         [SerializeField] private Image rankBadge;
-        [SerializeField] private GameObject skillFrame;
-        [SerializeField] private Image skillIcon;
         [SerializeField] private Image icon;
         [SerializeField] private TextMeshProUGUI rankText;
         [SerializeField] private TextMeshProUGUI unitNameText;
@@ -81,10 +79,6 @@ namespace _00_Members._KTH._02_Scripts.Gacha
                 _ => rBackground
             };
             rankBadge.sprite = badge;
-
-            var skillSprite = unit.Combat?.Skill?.Icon;
-            skillIcon.sprite = skillSprite;
-            skillFrame.SetActive(skillSprite != null);
 
             Color closedTint;
             (revealColor, revealDuration, closedTint) = unit.Rank switch

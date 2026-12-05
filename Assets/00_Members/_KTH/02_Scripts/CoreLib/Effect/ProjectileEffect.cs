@@ -48,13 +48,15 @@ namespace _KTH._02_Scripts.CoreLib.Effect
             if (pixelRenderer != null) pixelRenderer.enabled = false;
         }
 
-        public void Launch(Vector3 start, Vector3 target)
+        public void Launch(Vector3 start, Vector3 target, float visualDelay = 0f)
         {
-            StartCoroutine(FlyRoutine(start, target));
+            StartCoroutine(FlyRoutine(start, target, visualDelay));
         }
 
-        private IEnumerator FlyRoutine(Vector3 start, Vector3 target)
+        private IEnumerator FlyRoutine(Vector3 start, Vector3 target, float visualDelay)
         {
+            if (visualDelay > 0f) yield return new WaitForSeconds(visualDelay);
+
             target.z = start.z;
             transform.position = start;
 

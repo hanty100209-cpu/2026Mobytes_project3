@@ -139,9 +139,9 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
             _nextSkillDamageMultiplier += bonus;
         }
 
-        public void PlayAttackEffect(Vector3 targetPos) => PlaySlash(targetPos);
+        public void PlayAttackEffect(Vector3 targetPos) => PlaySlash(targetPos, 2f / 12f);
 
-        private void PlaySlash(Vector3 targetPos)
+        private void PlaySlash(Vector3 targetPos, float launchDelay = 3f / 12f)
         {
             if (attackEffect == null) return;
 
@@ -152,7 +152,12 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
             {
                 Vector3 start = transform.position;
                 if (projectile.UsesPixelVisual)
+                {
                     start = _owner.CenterPosition;
+                    start.x += Mathf.Sign(targetPos.x - start.x) * 0.24f;
+                    projectile.Launch(start, targetPos, launchDelay);
+                    return;
+                }
                 projectile.Launch(start, targetPos);
                 return;
             }
