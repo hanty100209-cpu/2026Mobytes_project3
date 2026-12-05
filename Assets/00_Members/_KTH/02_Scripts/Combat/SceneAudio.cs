@@ -9,6 +9,7 @@ public sealed class SceneAudio : MonoBehaviour
     [SerializeField] private SoundManager soundManager;
     [SerializeField] private string backgroundMusic;
     [SerializeField] private bool battle;
+    [SerializeField] private bool playButtonClicks = true;
 
     private JJBWaveManager waves;
     private JHY_HealthModule core;
@@ -18,10 +19,13 @@ public sealed class SceneAudio : MonoBehaviour
     private void Start()
     {
         soundManager.PlaySound(backgroundMusic);
-        foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+        if (playButtonClicks)
         {
-            foreach (Button button in root.GetComponentsInChildren<Button>(true))
-                button.onClick.AddListener(PlayButton);
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+            {
+                foreach (Button button in root.GetComponentsInChildren<Button>(true))
+                    button.onClick.AddListener(PlayButton);
+            }
         }
 
         if (!battle) return;
