@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using csiimnida.CSILib.SoundManager.RunTime;
 using TMPro;
 using UnityEngine;
 
@@ -59,6 +60,7 @@ namespace _KTH._02_Scripts.Shop
             
             if (!isCollectCharacter)
                 ownedItemList.AddOne(data);
+            SoundManager.Instance?.PlaySound("Buy");
             return true;
         }
         private void OnItemSlotClicked(ShopItemData selectedData)

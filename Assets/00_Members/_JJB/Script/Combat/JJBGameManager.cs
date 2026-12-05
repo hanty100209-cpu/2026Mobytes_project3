@@ -1,5 +1,6 @@
 ﻿using _KTH._02_Scripts.CoreLib;
 using _00_Members._KTH._02_Scripts.UI;
+using csiimnida.CSILib.SoundManager.RunTime;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,11 +21,13 @@ namespace _00_Members._JJB.Script
         private const int MaxBattleSpeed = 3;
         private int battleSpeed = 1;
         private JJBCombatStateMachine combatStateMachine;
+        private SoundManager soundManager;
 
         protected override void Awake()
         {
             WaveManager = GetComponent<JJBWaveManager>();
             combatStateMachine = GetComponent<JJBCombatStateMachine>();
+            soundManager = FindAnyObjectByType<SoundManager>();
             base.Awake();
         }
 
@@ -45,6 +48,8 @@ namespace _00_Members._JJB.Script
             if (resumeButton != null)
                 resumeButton.onClick.RemoveListener(Resume);
             isPaused = false;
+            if (soundManager != null)
+                soundManager.SetBackgroundHighPass(false);
             battleSpeed = 1;
             ApplyBattleSpeed();
         }
@@ -63,6 +68,8 @@ namespace _00_Members._JJB.Script
         private void SetPaused(bool paused)
         {
             isPaused = paused;
+            if (soundManager != null)
+                soundManager.SetBackgroundHighPass(paused);
             ApplyBattleSpeed();
         }
 

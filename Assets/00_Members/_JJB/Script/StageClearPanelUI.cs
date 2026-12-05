@@ -10,6 +10,7 @@ using _KTH._02_Scripts.Combat;
 using TMPro;
 using UnityEngine;
 using _KTH._02_Scripts.Loading;
+using csiimnida.CSILib.SoundManager.RunTime;
 
 namespace _00_Members._JJB.Script
 {
@@ -153,6 +154,7 @@ namespace _00_Members._JJB.Script
             }
 
             hasGranted = true;
+            SoundManager.Instance?.PlaySound("Win");
             GrantRewards();
             ShowPanel();
         }
@@ -162,6 +164,7 @@ namespace _00_Members._JJB.Script
             if (hasGranted || defeatPanel.gameObject.activeSelf) return;
 
             FindAnyObjectByType<JJBCombatStateMachine>()?.LoseGame();
+            SoundManager.Instance?.PlaySound("Lose");
             Time.timeScale = 0f;
             resultPanel.SetActive(true);
             defeatPanel.alpha = 0f;
