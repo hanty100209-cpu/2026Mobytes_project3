@@ -9,6 +9,7 @@ using DG.Tweening;
 using _KTH._02_Scripts.Combat;
 using TMPro;
 using UnityEngine;
+using _KTH._02_Scripts.Loading;
 
 namespace _00_Members._JJB.Script
 {
@@ -29,9 +30,11 @@ namespace _00_Members._JJB.Script
         [SerializeField] private TMP_Text mvpKills;
         [SerializeField] private TMP_Text mvpDps;
         [SerializeField] private float fadeDuration = 0.4f;
+        [SerializeField] private CanvasGroup defeatPanel;
         
         private Tween fadeTween;
         private bool hasGranted;
+        private JHY_HealthModule coreHealth;
         private readonly Dictionary<UnitDataSO, (long damage, int kills)> unitStats = new();
         private float waveStartedAt = -1f;
         private float combatSeconds;
@@ -43,6 +46,17 @@ namespace _00_Members._JJB.Script
 
         private void Start()
         {
+            if (defeatPanel != null)
+            {
+                var tower = FindAnyObjectByType<Tower>();
+                if (tower != null)
+                {
+                    coreHealth = tower.HealthCompo;
+                    if (coreHealth != null)
+                        coreHealth.OnDead += ShowDefeat;
+                }
+            }
+
             if (mvpCard != null)
                 JHY_HealthModule.DamageApplied += TrackDamage;
 
@@ -59,6 +73,8 @@ namespace _00_Members._JJB.Script
 
         private void OnDestroy()
         {
+            if (coreHealth != null)
+                coreHealth.OnDead -= ShowDefeat;
             JHY_HealthModule.DamageApplied -= TrackDamage;
 
             if (JJBWaveManager.Instance != null)
@@ -131,7 +147,7 @@ namespace _00_Members._JJB.Script
 
         private void HandleWaveCompleted(bool isVictory)
         {
-            if (!isVictory || hasGranted)
+            if (!isVictory || hasGranted || (coreHealth != null && coreHealth.IsDead))
             {
                 return;
             }
@@ -139,6 +155,30 @@ namespace _00_Members._JJB.Script
             hasGranted = true;
             GrantRewards();
             ShowPanel();
+        }
+
+        private void ShowDefeat()
+        {
+            if (hasGranted || defeatPanel.gameObject.activeSelf) return;
+
+            FindAnyObjectByType<JJBCombatStateMachine>()?.LoseGame();
+            Time.timeScale = 0f;
+            resultPanel.SetActive(true);
+            defeatPanel.alpha = 0f;
+            defeatPanel.interactable = false;
+            defeatPanel.gameObject.SetActive(true);
+            fadeTween = defeatPanel.DOFade(1f, fadeDuration).SetUpdate(true)
+                .OnComplete(() => defeatPanel.interactable = true);
+        }
+
+        public void RestartStage()
+        {
+            var loader = LoadManager.Instance;
+            if (loader == null || loader.CurrentStageNum < 1) return;
+
+            defeatPanel.interactable = false;
+            Time.timeScale = 1f;
+            loader.LoadStage(loader.CurrentStageNum);
         }
 
         private void GrantRewards()
