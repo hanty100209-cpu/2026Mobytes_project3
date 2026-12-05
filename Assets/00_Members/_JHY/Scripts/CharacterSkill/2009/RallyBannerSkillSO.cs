@@ -20,6 +20,7 @@ namespace _00_Members._KTH._02_Scripts.Data
             foreach (UnitAttackBase ally in allies)
             {
                 ally.ApplyAttackSpeedBuff(attackSpeedMultiplier, duration);
+                PlaySkillEffect(ally.transform.position, Vector2.right, 0.55f);
             }
         }
     }

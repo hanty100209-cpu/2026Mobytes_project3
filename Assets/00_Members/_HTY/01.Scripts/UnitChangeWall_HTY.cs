@@ -1,8 +1,10 @@
+using _00_Members._KTH._02_Scripts.UI;
+using _00_Members._KTH._02_Scripts.Units;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using static TileMap_HTY;
 
-public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     private Vector2 _unitPos; // 리백용
     private Vector2Int _unitTilePos; // 리백용
@@ -123,5 +125,13 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
             }
         }
         return true;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Left) return;
+
+        if (transform.root.TryGetComponent(out Unit unit))
+            UnitBuffInfoUI.Instance.Show(unit);
     }
 }

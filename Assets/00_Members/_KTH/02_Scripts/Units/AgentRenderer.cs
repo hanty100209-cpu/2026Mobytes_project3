@@ -1,5 +1,4 @@
-using System.Collections;
-using System.Collections.Generic;
+using Effekseer;
 using UnityEngine;
 
 namespace _00_Members._KTH._02_Scripts.Units
@@ -8,100 +7,117 @@ namespace _00_Members._KTH._02_Scripts.Units
     {
         private static readonly int AttackTrigger = Animator.StringToHash("Attack");
         private static readonly int SkillTrigger = Animator.StringToHash("Skill");
+        private static readonly int OutlineAlpha = Shader.PropertyToID("_OutlineAlpha");
+        private static readonly int AuraOutline = Shader.PropertyToID("_AuraOutline");
+        private static readonly Color32[] AuraColors =
+        {
+            new(139, 255, 31, 230), new(61, 173, 255, 230),
+            new(169, 90, 255, 230), new(255, 197, 53, 230)
+        };
+        private static readonly EffekseerEffectAsset[] AuraEffects = new EffekseerEffectAsset[4];
+        private static Material outlineMaterial;
         private Animator animator;
+        private SpriteRenderer characterSprite;
+        private MaterialPropertyBlock outlineProperties;
+        private EffekseerHandle aura = new(-1);
+        private int auraStage;
 
-        private readonly Dictionary<SpriteRenderer, Color> selectionColors = new();
-
-        private Coroutine tintPulse;
-
-        public void FlashSelectionTint(Color tint, float duration)
+        public void SetByproductAura(int stage)
         {
-            if (tintPulse != null)
-                StopCoroutine(tintPulse);
+            auraStage = stage;
+            if (characterSprite == null) return;
 
-            SetSelectionTint(tint);
-            tintPulse = StartCoroutine(ClearTintAfter(duration));
+            characterSprite.GetPropertyBlock(outlineProperties);
+            Color color = Color.clear;
+            if (stage > 0) color = AuraColors[stage - 1];
+            outlineProperties.SetColor(AuraOutline, color);
+            characterSprite.SetPropertyBlock(outlineProperties);
+
+            StopAura();
+            if (stage > 0 && isActiveAndEnabled) PlayAura();
         }
 
-        private IEnumerator ClearTintAfter(float duration)
+        private void PlayAura()
         {
-            yield return new WaitForSeconds(duration);
-            tintPulse = null;
-            ClearSelectionTint();
+            int index = auraStage - 1;
+            if (AuraEffects[index] == null)
+                AuraEffects[index] = Resources.Load<EffekseerEffectAsset>($"ByproductAura/ByproductAura_Stage{auraStage}");
+
+            var effect = AuraEffects[index];
+            if (effect == null || EffekseerSystem.Instance == null) return;
+
+            effect.LoadEffect();
+            aura = EffekseerSystem.PlayEffect(effect, characterSprite.bounds.center);
+            aura.layer = gameObject.layer;
+            var size = characterSprite.bounds.size;
+            aura.SetScale(Vector3.one * Mathf.Max(size.x, size.y) / 1.47f);
         }
 
-        public bool ContainsWorldPoint(Vector2 position)
+        private void LateUpdate()
         {
-            foreach (var sprite in GetComponentsInChildren<SpriteRenderer>())
-            {
-                if (!sprite.enabled || sprite.sprite == null) continue;
-
-                var bounds = sprite.bounds;
-                if (bounds.Contains(new Vector3(position.x, position.y, bounds.center.z)))
-                    return true;
-            }
-
-            return false;
+            if (aura.enabled && characterSprite != null)
+                aura.SetLocation(characterSprite.bounds.center);
         }
 
-        public void SetSelectionTint(Color tint)
+        private void OnEnable()
         {
-            foreach (var sprite in GetComponentsInChildren<SpriteRenderer>())
-            {
-                if (!sprite.enabled || sprite.sprite == null) continue;
-
-                if (!selectionColors.TryGetValue(sprite, out Color original))
-                {
-                    original = sprite.color;
-                    selectionColors.Add(sprite, original);
-                }
-
-                sprite.color = original * tint;
-            }
+            if (auraStage > 0 && characterSprite != null) PlayAura();
         }
 
-        public void ClearSelectionTint()
-        {
-            foreach (var entry in selectionColors)
-            {
-                if (entry.Key != null)
-                    entry.Key.color = entry.Value;
-            }
+        private void OnDisable() => StopAura();
 
-            selectionColors.Clear();
+        private void StopAura()
+        {
+            if (!aura.enabled) return;
+            aura.Stop();
+            aura = new EffekseerHandle(-1);
         }
 
-        private void OnDisable()
+        public void SetOutlineAlpha(float value)
         {
-            if (tintPulse != null)
-                StopCoroutine(tintPulse);
+            if (characterSprite == null) return;
 
-            tintPulse = null;
-            ClearSelectionTint();
+            characterSprite.GetPropertyBlock(outlineProperties);
+            outlineProperties.SetFloat(OutlineAlpha, Mathf.Clamp01(value));
+            characterSprite.SetPropertyBlock(outlineProperties);
         }
 
         public void Init(GameObject visualPrefab, SpriteRenderer fallbackRenderer, Sprite fallbackSprite)
         {
-            if (fallbackRenderer.TryGetComponent(out animator))
-                return;
-
-            if (visualPrefab == null)
+            characterSprite = fallbackRenderer;
+            if (!fallbackRenderer.TryGetComponent(out animator))
             {
-                if (fallbackSprite != null)
-                    fallbackRenderer.sprite = fallbackSprite;
-                return;
+                if (visualPrefab == null)
+                {
+                    if (fallbackSprite != null) fallbackRenderer.sprite = fallbackSprite;
+                }
+                else
+                {
+                    var visual = Instantiate(visualPrefab, transform, false);
+                    if (visual.TryGetComponent(out SpriteRenderer characterRenderer))
+                    {
+                        characterRenderer.sortingLayerID = fallbackRenderer.sortingLayerID;
+                        characterRenderer.sortingOrder = fallbackRenderer.sortingOrder;
+                        fallbackRenderer.enabled = false;
+                        characterSprite = characterRenderer;
+                        animator = visual.GetComponent<Animator>();
+                    }
+                    else
+                    {
+                        Destroy(visual);
+                    }
+                }
             }
 
-            var visual = Instantiate(visualPrefab, transform, false);
-            if (!visual.TryGetComponent(out SpriteRenderer characterRenderer))
-            {
-                Destroy(visual);
-                return;
-            }
-            characterRenderer.sortingLayerID = fallbackRenderer.sortingLayerID;
-            characterRenderer.sortingOrder = fallbackRenderer.sortingOrder;
-            fallbackRenderer.enabled = false;
-            animator = visual.GetComponent<Animator>();
+            outlineProperties ??= new MaterialPropertyBlock();
+            var shaderName = characterSprite.sharedMaterial?.shader.name;
+            if (shaderName != "Sprites/Default" &&
+                shaderName != "Universal Render Pipeline/2D/Sprite-Unlit-Default") return;
+
+            if (outlineMaterial == null)
+                outlineMaterial = Resources.Load<Material>("UnitDragOutline");
+            if (outlineMaterial != null)
+                characterSprite.sharedMaterial = outlineMaterial;
         }
 
         public void PlayAttack()
