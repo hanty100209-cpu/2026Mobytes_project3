@@ -11,14 +11,14 @@ public class GachaHistoryRow : MonoBehaviour
 
     public void Bind(long drawnAt, int[] unitIds, UnitDataListSO unitList, SetGachaStack_JCY rewardTemplate)
     {
-        drawCount.SetText($"뽑기 {unitIds.Length}회");
+        drawCount.SetText($"{unitIds.Length}회 뽑기");
         timestamp.SetText(DateTimeOffset.FromUnixTimeSeconds(drawnAt).ToLocalTime().ToString("MM.dd HH:mm"));
 
         foreach (int id in unitIds)
         {
             var unit = unitList.unitList.Find(data => data != null && data.ID == id);
             var reward = Instantiate(rewardTemplate, rewards);
-            reward.SetCompact(unit, id);
+            reward.SetCompact(unit, id, unitList);
         }
     }
 }

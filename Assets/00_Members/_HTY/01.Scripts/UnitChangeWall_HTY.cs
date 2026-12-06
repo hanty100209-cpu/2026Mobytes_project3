@@ -1,8 +1,10 @@
+using _00_Members._KTH._02_Scripts.UI;
+using _00_Members._KTH._02_Scripts.Units;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using static TileMap_HTY;
 
-public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     private Vector2 _unitPos; // 리백용
     private Vector2Int _unitTilePos; // 리백용
@@ -10,6 +12,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
     private Vector2Int _unitPosTileChange;
     private Vector2Int _lastHighlightPos;
     private TileHighlights_HTY _highlighter;
+    private SpawnManager_HTY placementHud;
 
     private bool _isDrag = false;
 
@@ -22,9 +25,11 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left) return;
+        if (_isDrag || eventData.button != PointerEventData.InputButton.Left) return;
 
         _isDrag = true;
+        placementHud = FindAnyObjectByType<SpawnManager_HTY>();
+        placementHud?.SetPlacementDrag(this, true);
         _unitPosTileChange = _unitTilePos;
         _lastHighlightPos = _unitTilePos;
 
@@ -75,6 +80,12 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void EndDragUnit(bool forceCancel = false)
     {
+        if (!_isDrag) return;
+
+        if (placementHud != null)
+            placementHud.SetPlacementDrag(this, false);
+        placementHud = null;
+
         if (!forceCancel && CanSpawn())
         {
             foreach (var cell in _highlighter._selectCellList)
@@ -123,5 +134,13 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
             }
         }
         return true;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Left) return;
+
+        if (transform.root.TryGetComponent(out Unit unit))
+            UnitBuffInfoUI.Instance.Show(unit);
     }
 }

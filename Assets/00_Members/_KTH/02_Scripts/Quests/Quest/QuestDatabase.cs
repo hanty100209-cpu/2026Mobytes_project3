@@ -15,7 +15,7 @@ public class QuestDatabase : ScriptableObject
 
     public IReadOnlyList<Quest> Quests => quests;
 
-    public Quest FindQuestBy(string codeName) => quests.FirstOrDefault(x => x.CodeName == codeName);
+    public Quest FindQuestBy(string codeName) => quests?.FirstOrDefault(x => x != null && x.CodeName == codeName);
 
 #if UNITY_EDITOR 
     [ContextMenu("FindQuests")]

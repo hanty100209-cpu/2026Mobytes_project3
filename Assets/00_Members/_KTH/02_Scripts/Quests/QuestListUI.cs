@@ -1,5 +1,6 @@
 ﻿using System;
 using TMPro;
+using _01_Scripts.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,7 @@ namespace _KTH._02_Scripts.Quests
         private Quest target;
         private Quest nextAchievement;
         private string claimedLabel;
+        private ResourceUI resourceUI;
 
         private void Awake()
         {
@@ -26,6 +28,7 @@ namespace _KTH._02_Scripts.Quests
                 ? "✓ 수령 완료"
                 : "수령 완료";
             claimBtn.onClick.AddListener(OnClaimClicked);
+            resourceUI = FindFirstObjectByType<ResourceUI>();
         }
 
         private void OnDestroy()
@@ -56,13 +59,13 @@ namespace _KTH._02_Scripts.Quests
             bool claimed = target.IsComplete;
             bool canClaim = !claimed && (target.CanAdvanceTaskGroup || target.IsComplatable);
             claimBtn.gameObject.SetActive(canClaim);
-            claimBackground.enabled = canClaim;
+            claimBackground.enabled = claimed;
+            progressText.enabled = !canClaim;
 
             if (claimed)
             {
                 processBar.fillAmount = 1f;
                 progressText.text = claimedLabel;
-                claimBackground.enabled = true;
                 return;
             }
 
@@ -70,17 +73,29 @@ namespace _KTH._02_Scripts.Quests
             processBar.fillAmount = task.NeedSuccessToComplete > 0
                 ? Mathf.Clamp01((float)task.CurrentSuccess / task.NeedSuccessToComplete)
                 : (canClaim ? 1f : 0f);
-            if (canClaim)
-                progressText.text = "받기";
-            else
+            if (!canClaim)
                 progressText.SetText("{0}/{1}", task.CurrentSuccess, task.NeedSuccessToComplete);
         }
 
         private void OnClaimClicked()
         {
-            if (target == null || (!target.CanAdvanceTaskGroup && !target.IsComplatable))
+            if (target == null || target.IsComplete || (!target.CanAdvanceTaskGroup && !target.IsComplatable))
                 return;
 
+            int before = 0;
+            bool animate = resourceUI != null && resourceUI.TryGetQuestGold(out before);
+            Vector2 origin = default;
+            if (animate)
+                origin = resourceUI.GetRewardOrigin((RectTransform)claimBtn.transform);
+
+            ClaimReward();
+
+            if (animate && resourceUI.TryGetQuestGold(out int after) && after > before)
+                resourceUI.PlayQuestGold(origin, after - before);
+        }
+
+        private void ClaimReward()
+        {
             if (target.CanAdvanceTaskGroup)
                 target.CurrentReward?.Give(target);
             

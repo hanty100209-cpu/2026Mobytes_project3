@@ -9,8 +9,10 @@ using Google;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 public class GoogleLogeIn : MonoBehaviour
 {
+    [SerializeField] private int mainSceneIndex = 1;   // 로그인 후 이동할 신 번호 (Build Settings 기준)
     public TextMeshProUGUI infoText;
     public string webClientId = "570383027657-ao9nc3rnvrqnka6shemo093qu1mnoipl.apps.googleusercontent.com";
 
@@ -22,8 +24,15 @@ public class GoogleLogeIn : MonoBehaviour
     public TextMeshProUGUI noticeText;     // 유저에게 보여줄 안내 문구
     public GameObject linkGoogleButton;    // "구글 연동" 버튼 (게스트일 때만 표시)
 
+    [Header("팝업 (PopUpManager로 띄움)")]
+    public PopUp previousLoginPopUp;   // "이전 계정으로 로그인 하시겠어요?" (예/아니오)
+    public PopUp noticePopUp;          // 안내 문구 팝업 (확인 버튼만). 비어 있으면 noticeText에 표시
+
     private void Awake()
     {
+        if (previousLoginPopUp != null) previousLoginPopUp.gameObject.SetActive(false);
+        if (noticePopUp != null) noticePopUp.gameObject.SetActive(false);
+
         configuration = new GoogleSignInConfiguration { WebClientId = webClientId, RequestEmail = true, RequestIdToken = true };
         CheckFirebaseDependencies();
     }
@@ -40,13 +49,40 @@ public class GoogleLogeIn : MonoBehaviour
     public async void SignInAsGuest()
     {
         if (auth == null || isBusy) return;
-        if (auth.CurrentUser != null) return;   // 이미 로그인된 상태면 새로 만들지 않음
         isBusy = true;
+        PopUpManager.Instance.Close(previousLoginPopUp);
 
         try
         {
-            await auth.SignInAnonymouslyAsync();
-            AddToInformation("Guest Sign In Successful.");
+            FirebaseUser current = auth.CurrentUser;
+
+            if (current != null && current.IsAnonymous)
+            {
+                // 기존 게스트 계정이 남아 있으면 새로 만들지 않고 그대로 사용
+                AddToInformation("Reuse Existing Guest Account.");
+            }
+            else
+            {
+                if (current != null)
+                {
+                    // 구글 계정이 남아 있는 상태에서 게스트를 선택한 경우: 구글 세션만 정리
+                    // (이번 실행에서 세이브를 불러오지 않았으므로 SaveAsync 하지 않음 - 서버 데이터 덮어쓰기 방지)
+                    try
+                    {
+                        GoogleSignIn.Configuration = configuration;   // 이번 실행에서 구글 로그인을 안 했을 수 있으므로 설정
+                        GoogleSignIn.DefaultInstance.SignOut();
+                    }
+                    catch (Exception e)
+                    {
+                        AddToInformation("Google SignOut Skipped = " + e.Message);
+                    }
+                    auth.SignOut();
+                }
+
+                await auth.SignInAnonymouslyAsync();
+                AddToInformation("Guest Sign In Successful.");
+            }
+
             await OnLoginSuccess();
         }
         catch (Exception e)
@@ -74,9 +110,11 @@ public class GoogleLogeIn : MonoBehaviour
 
             auth = FirebaseAuth.DefaultInstance;
 
-            // 이전 로그인이 남아 있으면 자동 로그인
+            RefreshButtons();
+
+            // 이전 로그인이 남아 있으면 바로 넘어가지 않고 팝업으로 물어봄
             if (auth.CurrentUser != null)
-                await OnLoginSuccess();
+                ShowPreviousLoginPopup();
         }
         catch (Exception e)
         {
@@ -84,6 +122,45 @@ public class GoogleLogeIn : MonoBehaviour
         }
     }
  
+    private void ShowPreviousLoginPopup()
+    {
+        if (previousLoginPopUp == null)
+        {
+            Debug.LogWarning("previousLoginPopUp이 연결되지 않았습니다. 이전 계정 자동 로그인을 건너뜁니다.");
+            return;
+        }
+
+        FirebaseUser user = auth.CurrentUser;
+        string account = user.IsAnonymous
+            ? "게스트 계정"
+            : (string.IsNullOrEmpty(user.Email) ? "구글 계정" : user.Email);
+
+        PopUpManager.Instance.Show(previousLoginPopUp,
+            $"이전 계정({account})으로 로그인 하시겠어요?",
+            onYes: OnClickPreviousLoginYes,
+            onNo: null);   // 아니오: 팝업만 닫히고 타이틀에 머무름
+    }
+
+    // 팝업 "예"
+    private async void OnClickPreviousLoginYes()
+    {
+        if (auth == null || auth.CurrentUser == null || isBusy) return;
+        isBusy = true;
+
+        try
+        {
+            await OnLoginSuccess();
+        }
+        catch (Exception e)
+        {
+            AddToInformation("Previous Login Error = " + e.Message);
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
     public void SignOutFromGoogle()
     {
         if (auth != null && auth.CurrentUser != null && auth.CurrentUser.IsAnonymous)
@@ -193,12 +270,17 @@ public class GoogleLogeIn : MonoBehaviour
         }
     }
     
-    // 로그인이 확정된 뒤 서버에서 세이브 불러오기
+    // 로그인이 확정된 뒤 서버에서 세이브를 불러오고 Main 신으로 이동
     private async Task OnLoginSuccess()
     {
         AddToInformation(auth.CurrentUser.IsAnonymous ? "Guest Login" : "Google Login");
 
-        await SaveManager.Instance.LoadAsync();
+        await SaveManager.Instance.LoadAsync();   // 세이브 로드가 끝난 뒤에
+
+        // 이미 Main 신이면 다시 로드하지 않음 (무한 재로딩 방지)
+        if (SceneManager.GetActiveScene().buildIndex == mainSceneIndex) return;
+
+        SceneManager.LoadScene(mainSceneIndex);   // Main 신으로 이동
     }
     
     private void AddToInformation(string str)
@@ -224,7 +306,11 @@ public class GoogleLogeIn : MonoBehaviour
     private void ShowNotice(string msg)
     {
         AddToInformation(msg);                       // 로그에도 남김
-        if (noticeText != null) noticeText.text = msg;
+
+        if (noticePopUp != null)
+            PopUpManager.Instance.Show(noticePopUp, msg);
+        else if (noticeText != null)
+            noticeText.text = msg;
     }
 
     private void RefreshButtons()

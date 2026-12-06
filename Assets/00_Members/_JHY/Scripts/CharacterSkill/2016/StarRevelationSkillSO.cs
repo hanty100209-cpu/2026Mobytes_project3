@@ -24,6 +24,7 @@ namespace _00_Members._KTH._02_Scripts.Data
                 ally.ApplyAttackSpeedBuff(attackSpeedMultiplier, buffDuration);
                 ally.AddNextSkillDamageBonus(skillDamageBonus);
                 ally.ReduceRemainingAttacks(reduceCount);
+                PlaySkillEffect(ally.transform.position, Vector2.right, 0.55f);
             }
         }
     }

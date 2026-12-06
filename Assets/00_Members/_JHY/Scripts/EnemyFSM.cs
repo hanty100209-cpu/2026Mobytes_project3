@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using _JHY.Scripts;
+using _KTH._02_Scripts.Byproduct;
 using _KTH._02_Scripts.Combat;
 using _KTH._02_Scripts.CoreLib.Pool;
 using _KTH._02_Scripts.Data;
@@ -13,6 +14,8 @@ using Random = UnityEngine.Random;
 public class EnemyFSM : MonoBehaviour, IPoolable
 {
     public UnityEvent OnHitEvent;
+
+    public static event Action<EnemyFSM> OnBossSpawned;
     
     [SerializeField] private LayerMask whatIsBase;
     [SerializeField] private EnemyData data;
@@ -90,6 +93,9 @@ public class EnemyFSM : MonoBehaviour, IPoolable
 
         targetPosition = new Vector3(x, y, transform.position.z);
         navMeshAgent.SetDestination(targetPosition);
+
+        if (IsBoss)
+            OnBossSpawned?.Invoke(this);
     }
 
     private void AfterInitialize()
@@ -119,10 +125,10 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         isDead = true;
 
         CombatRewardTracker.Instance.Add(data.reward.gold);
+        ByproductDropManager.Instance.Drop(transform.position, IsBoss ? 5 : 1, IsBoss);
 
         onDeadCallback?.Invoke();
         onDeadCallback = null;
-        
         StartCoroutine(DeadRoutine());
     }
 

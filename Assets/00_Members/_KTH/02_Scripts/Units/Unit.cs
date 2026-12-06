@@ -1,4 +1,6 @@
-﻿using _00_Members._KTH._02_Scripts.Units.UnitComponent;
+﻿using System.Collections.Generic;
+using _00_Members._KTH._02_Scripts.Units.UnitComponent;
+using _KTH._02_Scripts.UnitBuff;
 using UnityEngine;
 using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
 
@@ -6,10 +8,22 @@ namespace _00_Members._KTH._02_Scripts.Units
 {
     public class Unit : MonoBehaviour
     {
+        public UnitData Data { get; private set; }
         public UnitAttackBase AttackCompo { get; protected set; }
         public AgentRenderer RendererCompo { get; protected set; }
 
         public Vector3 FootPosition => RendererCompo != null ? RendererCompo.transform.position : transform.position;
+        public int AbsorbedByproduct { get; private set; }
+        public UnitBuffInfo BuffInfo { get; private set; }
+        
+        private readonly List<ByproductBuff> acquiredBuffs = new();
+        private readonly List<ByproductBuff> remainingBuffs = new()
+        {
+            ByproductBuff.AttackDamage,
+            ByproductBuff.AttackRange,
+            ByproductBuff.SkillDamage,
+            ByproductBuff.AttackSpeed
+        };
 
         public Vector3 CenterPosition
         {
@@ -43,9 +57,50 @@ namespace _00_Members._KTH._02_Scripts.Units
                 return false;
             }
 
-            RendererCompo.Init(data.Visual.Prefab, spriteRenderer, data.Visual.VisualSprite);
+            Data = data;
+            RendererCompo.Init(data.Visual.Prefab, spriteRenderer, data.Visual.VisualSprite, data.ID == 2007);
+            RendererCompo.SetByproductAura(0);
             AttackCompo.Initialize(data, this);
+            BuffInfo = new UnitBuffInfo(Data.Name, 0, 0, StageCosts[0], acquiredBuffs);
             return true;
+        }
+        
+        private static readonly int[] StageCosts = { 3, 8, 10, 14 };
+
+        public void AbsorbByproduct(int amount)
+        {
+            AbsorbedByproduct += amount;
+
+            int stage = BuffInfo.Stage;
+            int progress = BuffInfo.Progress + amount;
+
+            while (stage < StageCosts.Length && progress >= StageCosts[stage])
+            {
+                progress -= StageCosts[stage];
+                stage++;
+
+                int index = Random.Range(0, remainingBuffs.Count);
+                acquiredBuffs.Add(remainingBuffs[index]);
+                remainingBuffs.RemoveAt(index);
+            }
+
+            int required = stage < StageCosts.Length ? StageCosts[stage] : 0;
+            if (stage != BuffInfo.Stage) RendererCompo.SetByproductAura(stage);
+            BuffInfo = new UnitBuffInfo(Data.Name, stage, progress, required, acquiredBuffs);
+        }
+        
+        public float GetByproductBonus(ByproductBuff buff)
+        {
+            if (!acquiredBuffs.Contains(buff)) return 0f;
+
+            return BuffInfo.Stage switch
+            {
+                1 => 0.25f,
+                2 => 1f / 3f,
+                3 => 0.5f,
+                4 => 1f,
+                _ => 0f
+            };
         }
     }
 }

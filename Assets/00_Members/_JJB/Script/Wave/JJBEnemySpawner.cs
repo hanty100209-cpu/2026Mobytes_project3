@@ -7,6 +7,8 @@ namespace _00_Members._JJB.Script
 {
     public class JJBEnemySpawner : MonoBehaviour
     {
+        public event System.Action EnemyKilled;
+
         [Header("Spawn Settings")]
         [SerializeField] private Transform[] spawnPoints;
         [SerializeField] private Transform tower;
@@ -49,7 +51,13 @@ namespace _00_Members._JJB.Script
                    return;
             }
 
-            enemy.Setup(tower, waveManager.NotifyEnemyRemoved);
+            enemy.Setup(tower, HandleEnemyKilled);
+        }
+
+        private void HandleEnemyKilled()
+        {
+            waveManager.NotifyEnemyRemoved();
+            EnemyKilled?.Invoke();
         }
     }
 }

@@ -1,6 +1,7 @@
 using _00_Members._KTH._02_Scripts.Data;
 using _00_Members._KTH._02_Scripts.Units;
 using System.Collections.Generic;
+using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
 
 using static TileMap_HTY;
@@ -40,22 +41,26 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 
     public void SelectEnd(UnitDataSO unit,bool canSpawn)
     {
+        bool placed = false;
         if (CheckRange(unit, canSpawn))
         {
             if(unit.Role == Role.Wall)
             {
                 CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
-                SpawnSomething(unit, changeState);
+                placed = SpawnSomething(unit, changeState);
             }
             else
             {
                 if (CheckTile(unit))
                 {
                     CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
-                    SpawnSomething(unit, changeState);
+                    placed = SpawnSomething(unit, changeState);
+                    if (!placed) _spawnList.Remove(unit);
                 }
             }
         }
+        if (!placed)
+            SoundManager.Instance?.PlaySound("실패불가음");
         _highlighter.TilesReset();
         Utility_HTY.Instance.BakeNav();
     }//선택 끝내기(드롭 단계)
@@ -73,17 +78,17 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         return false;
     }//중복 캐릭터 배치 방지 & 6명 제한
 
-    public void SpawnSomething(UnitDataSO unitData, CellState state)
+    public bool SpawnSomething(UnitDataSO unitData, CellState state)
     {
         GameObject prefab = unitData.Visual.Prefab;
 
         if (prefab == null)
         {
             Debug.LogError($"{unitData.name}에 배치할 프리팹이 없음.", unitData);
-            return;
+            return false;
         }
 
-        if (_highlighter._selectCellList.Count == 0) return;
+        if (_highlighter._selectCellList.Count == 0) return false;
 
         Vector2Int targetCell = _highlighter._selectCellList[0];
         Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
@@ -95,13 +100,13 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         {
             Debug.LogError($"{prefab.name} 프리팹에 Unit 컴포넌트가 없습니다.", towerObj);
             Destroy(towerObj);
-            return;
+            return false;
         }
 
         if (hasUnit && !unit.Initialize(unitData))
         {
             Destroy(towerObj);
-            return;
+            return false;
         }
         foreach (var cell in _highlighter._selectCellList)
             _tileMap.GetCellData(cell).currentState = state;
@@ -109,6 +114,8 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         if(unitData.IsUnit) GiveUnitPosData(towerObj,spawnWorldPos);
 
         Utility_HTY.Instance.BakeNav();
+        SoundManager.Instance?.PlaySound(unitData.IsUnit ? "UnitBatch" : "WallBatch");
+        return true;
     }
 
     public void GiveUnitPosData(GameObject unit,Vector3 cell)

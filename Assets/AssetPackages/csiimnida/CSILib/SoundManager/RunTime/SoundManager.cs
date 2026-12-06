@@ -10,6 +10,15 @@ namespace csiimnida.CSILib.SoundManager.RunTime
     
         [SerializeField] private SoundListSo _soundListSo;
         [SerializeField] private AudioMixer _mixer;
+        private AudioHighPassFilter backgroundFilter;
+        private bool backgroundHighPassEnabled;
+
+        public void SetBackgroundHighPass(bool enabled)
+        {
+            backgroundHighPassEnabled = enabled;
+            if (backgroundFilter != null)
+                backgroundFilter.enabled = enabled;
+        }
 
         private void Awake()
         {
@@ -24,10 +33,21 @@ namespace csiimnida.CSILib.SoundManager.RunTime
         }
         public void PlaySound(string soundName)
         {
+            if (_soundListSo == null ||
+                !_soundListSo.SoundsDictionary.TryGetValue(soundName, out SoundSo so) ||
+                so.clip == null)
+                return;
+
             GameObject obj = new GameObject();
             obj.name = soundName + " Sound";
+            obj.transform.SetParent(transform, false);
             AudioSource source = obj.AddComponent<AudioSource>();
-            SoundSo so = _soundListSo.SoundsDictionary[soundName];
+            if (so.soundType == SoundType.BGM)
+            {
+                backgroundFilter = obj.AddComponent<AudioHighPassFilter>();
+                backgroundFilter.cutoffFrequency = 850f;
+                backgroundFilter.enabled = backgroundHighPassEnabled;
+            }
             if (_mixer == null)
             {
                 Debug.LogWarning("Mixer가 할당되지 않았습니다. SoundManager를 사용하기 전에 할당해주세요.");
