@@ -16,10 +16,27 @@ public class CharactorCollector : MonoBehaviour
     public bool IsOwned(int unitId) => ownedUnits.ContainsKey(unitId);
 
 #if UNITY_EDITOR
+    private const int TestingMaxEnhancementStage = 3;
+    private bool grantedAllUnitsForTesting;
+
     private void Update()
     {
-        if (UnityEngine.InputSystem.Keyboard.current?.tKey.wasPressedThisFrame == true)
-            _characterListUI?.GrantAllUnitsForTesting();
+        if (UnityEngine.InputSystem.Keyboard.current?.tKey.wasPressedThisFrame != true ||
+            _characterListUI == null)
+            return;
+
+        _characterListUI.GrantAllUnitsForTesting(grantedAllUnitsForTesting);
+        grantedAllUnitsForTesting = true;
+    }
+
+    public void MaxEnhanceForTesting(UnitDataSO unit)
+    {
+        if (!ownedUnits.TryGetValue(unit.ID, out var progress))
+            return;
+
+        progress.enhancementStage = TestingMaxEnhancementStage;
+        unit.SetEnhancementStage(TestingMaxEnhancementStage);
+        RefreshOwnedCard(unit);
     }
 #endif
 

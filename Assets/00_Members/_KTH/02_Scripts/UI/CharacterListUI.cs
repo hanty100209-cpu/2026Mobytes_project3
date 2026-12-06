@@ -48,15 +48,23 @@ namespace _00_Members._KTH._02_Scripts.UI
         }
 
 #if UNITY_EDITOR
-        public void GrantAllUnitsForTesting()
+        public void GrantAllUnitsForTesting(bool maxEnhance = false)
         {
             if (unitList?.unitList == null) return;
 
             foreach (var unit in unitList.unitList)
             {
-                if (unit != null && unit.IsUnit && !_charactorCollector.IsOwned(unit.ID))
+                if (unit == null || !unit.IsUnit) continue;
+
+                if (!_charactorCollector.IsOwned(unit.ID))
                     _charactorCollector.RegisterOwnedUnit(unit);
+
+                if (maxEnhance)
+                    _charactorCollector.MaxEnhanceForTesting(unit);
             }
+
+            if (maxEnhance && characterInfo != null && characterInfo.SelectedUnit != null)
+                ShowInfo(characterInfo.SelectedUnit);
         }
 #endif
 

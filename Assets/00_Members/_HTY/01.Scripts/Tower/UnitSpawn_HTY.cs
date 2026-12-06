@@ -6,13 +6,14 @@ using UnityEngine.UI;
 using TMPro;
 using _00_Members._KTH._02_Scripts.Data;
 
-public class UnitSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IPointerUpHandler
+public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPointerDownHandler, IPointerUpHandler
 {
     private Vector2Int _unitPos;
     private Vector2Int _currentPos;
     
     public Action<Vector2Int> OnChangePos;
     public Action<UnitDataSO> OnSelect;
+    public Action<UnitDataSO> OnDragStarted;
     public Action<UnitDataSO> OffSelect;
 
     public UnitDataSO _currentUnit;
@@ -39,6 +40,11 @@ public class UnitSpawn_HTY : MonoBehaviour, IDragHandler,IPointerDownHandler,IPo
     public void OnPointerDown(PointerEventData eventData)
     {
         OnSelect?.Invoke(_currentUnit);
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        OnDragStarted?.Invoke(_currentUnit);
     }
 
     public void OnDrag(PointerEventData eventData)

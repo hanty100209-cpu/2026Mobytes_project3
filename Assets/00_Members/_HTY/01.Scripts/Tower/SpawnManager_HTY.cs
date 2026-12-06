@@ -13,6 +13,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     [SerializeField] private List<UnitSpawn_HTY> _towerDrager;
     [SerializeField] private TowerGhost_HTY _towerGhost;
     [SerializeField] private TileHighlights_HTY _highlight;
+    [SerializeField] private CanvasGroup combatTabs;
 
     public UnitDataSO _currentUnit { get; private set; }
     public TileCheckSpawn_HTY _checkTile;
@@ -38,6 +39,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     public void ActionSetup(UnitSpawn_HTY unit)
     {
         unit.OnSelect += SelectEnter;
+        unit.OnDragStarted += HideTabsForDrag;
         unit.OnChangePos += MoveGhost;
         unit.OffSelect += SelectExit;
     }
@@ -59,9 +61,26 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 
     public void SelectExit(UnitDataSO unit)
     {
+        if (_currentUnit == null || _currentUnit != unit) return;
+
+        SetCombatTabsVisible(true);
         _checkTile.SelectEnd(unit,_canSpawn);
         _towerGhost.HideGhost();
         _currentUnit = null;
         _canSpawn = false;
+    }
+
+    private void HideTabsForDrag(UnitDataSO unit)
+    {
+        if (_currentUnit != null && _currentUnit == unit)
+            SetCombatTabsVisible(false);
+    }
+
+    private void SetCombatTabsVisible(bool visible)
+    {
+        if (combatTabs == null) return;
+
+        combatTabs.alpha = visible ? 1f : 0f;
+        combatTabs.blocksRaycasts = visible;
     }
 }
