@@ -16,6 +16,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private Image progressFill;
 
         private UnitBuffInput input;
+        private Unit displayedUnit;
 
         public float xOffset;
         public float yOffset;
@@ -55,9 +56,17 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             Vector2 anchorPos = mainCam.WorldToScreenPoint(unit.CenterPosition);
             popup.GetComponent<RectTransform>().position = new Vector2(anchorPos.x + xOffset, anchorPos.y + yOffset);
+            displayedUnit = unit;
+            popup.SetActive(true);
+            RefreshIfShowing(unit);
+        }
+
+        public void RefreshIfShowing(Unit unit)
+        {
+            if (!isOpen || displayedUnit != unit) return;
+
             UpdateProgress(unit.BuffInfo);
             ShowEffects(unit);
-            popup.SetActive(true);
         }
         
         private void UpdateProgress(UnitBuffInfo info)
@@ -96,6 +105,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         public void Hide()
         {
+            displayedUnit = null;
             popup.SetActive(false);
         }
     }

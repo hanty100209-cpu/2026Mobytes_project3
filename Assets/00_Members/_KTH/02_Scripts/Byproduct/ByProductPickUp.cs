@@ -74,7 +74,7 @@ namespace _KTH._02_Scripts.Byproduct
             if (unit == null) return;
 
             unit.AbsorbByproduct(amount);
-            UnitBuffInfoUI.Instance.Show(unit);
+            FindAnyObjectByType<UnitBuffInfoUI>()?.RefreshIfShowing(unit);
             Debug.Log($"{unit.Data.Name}가 {amount} 만큼 흡수");
             PoolManager.Instance.Push(this);
         }
