@@ -12,6 +12,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
     private Vector2Int _unitPosTileChange;
     private Vector2Int _lastHighlightPos;
     private TileHighlights_HTY _highlighter;
+    private SpawnManager_HTY placementHud;
 
     private bool _isDrag = false;
 
@@ -24,9 +25,11 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left) return;
+        if (_isDrag || eventData.button != PointerEventData.InputButton.Left) return;
 
         _isDrag = true;
+        placementHud = FindAnyObjectByType<SpawnManager_HTY>();
+        placementHud?.SetPlacementDrag(this, true);
         _unitPosTileChange = _unitTilePos;
         _lastHighlightPos = _unitTilePos;
 
@@ -77,6 +80,12 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void EndDragUnit(bool forceCancel = false)
     {
+        if (!_isDrag) return;
+
+        if (placementHud != null)
+            placementHud.SetPlacementDrag(this, false);
+        placementHud = null;
+
         if (!forceCancel && CanSpawn())
         {
             foreach (var cell in _highlighter._selectCellList)

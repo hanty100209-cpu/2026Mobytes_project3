@@ -14,6 +14,8 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     [SerializeField] private TowerGhost_HTY _towerGhost;
     [SerializeField] private TileHighlights_HTY _highlight;
     [SerializeField] private CanvasGroup combatTabs;
+    [SerializeField] private CanvasGroup placementStartButton;
+    private readonly HashSet<MonoBehaviour> placementDrags = new();
 
     public UnitDataSO _currentUnit { get; private set; }
     public TileCheckSpawn_HTY _checkTile;
@@ -40,6 +42,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     {
         unit.OnSelect += SelectEnter;
         unit.OnDragStarted += HideTabsForDrag;
+        unit.OnDragCancelled += CancelPlacement;
         unit.OnChangePos += MoveGhost;
         unit.OffSelect += SelectExit;
     }
@@ -55,6 +58,8 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 
     public void MoveGhost(Vector2Int unitPos)
     {
+        if (_currentUnit == null) return;
+
         _canSpawn = _highlight.ShowTowerHighlight(unitPos,new Vector2Int(2,2), _currentUnit.IsUnit);
         Utility_HTY.Instance.BakeNav();
     }
@@ -63,9 +68,23 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     {
         if (_currentUnit == null || _currentUnit != unit) return;
 
-        SetCombatTabsVisible(true);
+        SetPlacementDrag(this, false);
         _checkTile.SelectEnd(unit,_canSpawn);
-        _towerGhost.HideGhost();
+        ClearPlacement();
+    }
+
+    private void CancelPlacement(UnitDataSO unit)
+    {
+        if (_currentUnit == null || _currentUnit != unit) return;
+
+        SetPlacementDrag(this, false);
+        if (_highlight != null) _highlight.TilesReset();
+        ClearPlacement();
+    }
+
+    private void ClearPlacement()
+    {
+        if (_towerGhost != null) _towerGhost.HideGhost();
         _currentUnit = null;
         _canSpawn = false;
     }
@@ -73,14 +92,27 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     private void HideTabsForDrag(UnitDataSO unit)
     {
         if (_currentUnit != null && _currentUnit == unit)
-            SetCombatTabsVisible(false);
+            SetPlacementDrag(this, true);
     }
 
-    private void SetCombatTabsVisible(bool visible)
+    public void SetPlacementDrag(MonoBehaviour source, bool dragging)
     {
-        if (combatTabs == null) return;
+        if (dragging)
+            placementDrags.Add(source);
+        else
+            placementDrags.Remove(source);
 
-        combatTabs.alpha = visible ? 1f : 0f;
-        combatTabs.blocksRaycasts = visible;
+        bool visible = placementDrags.Count == 0;
+        SetHudVisible(combatTabs, visible);
+        SetHudVisible(placementStartButton, visible);
+    }
+
+    private static void SetHudVisible(CanvasGroup group, bool visible)
+    {
+        if (group == null) return;
+
+        group.alpha = visible ? 1f : 0f;
+        group.interactable = visible;
+        group.blocksRaycasts = visible;
     }
 }

@@ -125,7 +125,7 @@ public class EnemyFSM : MonoBehaviour, IPoolable
         isDead = true;
 
         CombatRewardTracker.Instance.Add(data.reward.gold);
-        ByproductDropManager.Instance.Drop(transform.position, IsBoss ? 5 : 1);
+        ByproductDropManager.Instance.Drop(transform.position, IsBoss ? 5 : 1, IsBoss);
 
         onDeadCallback?.Invoke();
         onDeadCallback = null;

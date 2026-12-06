@@ -9,12 +9,12 @@ namespace _KTH._02_Scripts.Byproduct
     {
         [SerializeField] private PoolItemSO pickupPool;
 
-        public void Drop(Vector3 position, int amount)
+        public void Drop(Vector3 position, int amount, bool isBoss = false)
         {
             if (pickupPool == null) return;
 
             if (PoolManager.Instance.Pop(pickupPool.ItemName, position) is ByProductPickUp pickup)
-                pickup.Init(amount);
+                pickup.Init(amount, isBoss);
         }
     }
 }

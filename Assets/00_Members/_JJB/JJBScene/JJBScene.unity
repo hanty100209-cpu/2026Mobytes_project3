@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 2134141}
   - component: {fileID: 2134140}
   - component: {fileID: 2134139}
+  - component: {fileID: 2109065201}
   m_Layer: 5
   m_Name: NextButton
   m_TagString: Untagged
@@ -138,6 +139,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!225 &2109065201
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134137}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!224 &2134138
 RectTransform:
   m_ObjectHideFlags: 0
@@ -400,6 +413,7 @@ MonoBehaviour:
   _towerGhost: {fileID: 1337846670}
   _highlight: {fileID: 1387218339}
   combatTabs: {fileID: 2109065200}
+  placementStartButton: {fileID: 2109065201}
   _checkTile: {fileID: 1387218340}
   _canSpawn: 0
 --- !u!4 &80980511

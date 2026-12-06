@@ -56,22 +56,42 @@ namespace _00_Members._KTH._02_Scripts.UI
             Vector2 anchorPos = mainCam.WorldToScreenPoint(unit.CenterPosition);
             popup.GetComponent<RectTransform>().position = new Vector2(anchorPos.x + xOffset, anchorPos.y + yOffset);
             UpdateProgress(unit.BuffInfo);
-            ShowEffects(unit.BuffInfo.Effects);
+            ShowEffects(unit);
             popup.SetActive(true);
         }
         
         private void UpdateProgress(UnitBuffInfo info)
         {
             unitNameText.SetText(info.UnitName);
-            stageText.SetText($"흡수 {info.Stage+1}단계");
+            stageText.SetText($"흡수 {info.Stage}단계");
             progressText.SetText(info.Required > 0 ? $"{info.Progress} / {info.Required}" : "최대 단계");
-            progressFill.fillAmount = Mathf.Clamp01((float)info.Progress / info.Required);
+            progressFill.fillAmount = info.Required > 0
+                ? Mathf.Clamp01((float)info.Progress / info.Required)
+                : 1f;
         }
         
-        private void ShowEffects(IReadOnlyList<ByproductBuff> effects)
+        private void ShowEffects(Unit unit)
         {
-            effectRows.ForEach(r => r.SetActive(false));
-            foreach (var e in effects) effectRows[(int)e].SetActive(true);
+            for (int i = 0; i < effectRows.Count; i++)
+            {
+                var effect = (ByproductBuff)i;
+                float bonus = unit.GetByproductBonus(effect);
+                var row = effectRows[i];
+                row.SetActive(bonus > 0f);
+                if (bonus <= 0f) continue;
+
+                string label = effect switch
+                {
+                    ByproductBuff.AttackDamage => "공격력",
+                    ByproductBuff.AttackRange => "사거리",
+                    ByproductBuff.SkillDamage => "스킬 피해량",
+                    ByproductBuff.AttackSpeed => "공격 속도",
+                    _ => effect.ToString()
+                };
+                var effectLabel = row.GetComponentInChildren<TMP_Text>();
+                if (effectLabel != null)
+                    effectLabel.SetText($"{label} +{bonus * 100f:0.#}%");
+            }
         }
 
         public void Hide()

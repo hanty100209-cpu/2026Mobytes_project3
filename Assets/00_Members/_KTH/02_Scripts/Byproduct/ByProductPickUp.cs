@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using _KTH._02_Scripts.CoreLib.Pool;
 using UnityEngine.UI;
+using _00_Members._KTH._02_Scripts.UI;
 
 namespace _KTH._02_Scripts.Byproduct
 {
@@ -11,6 +12,7 @@ namespace _KTH._02_Scripts.Byproduct
     {
         [SerializeField] private int amount = 1;
         [SerializeField] private PoolItemSO poolItem;
+        [SerializeField] private Sprite bossSprite;
 
         public PoolItemSO Item => poolItem;
         public GameObject GameObject => gameObject;
@@ -18,10 +20,19 @@ namespace _KTH._02_Scripts.Byproduct
         private Vector3 startPos;
         private bool dragging;
         private Unit outlinedUnit;
+        private SpriteRenderer pickupRenderer;
+        private Sprite normalSprite;
 
-        public void Init(int count)
+        private void Awake()
+        {
+            pickupRenderer = GetComponent<SpriteRenderer>();
+            normalSprite = pickupRenderer.sprite;
+        }
+
+        public void Init(int count, bool isBoss = false)
         {
             amount = count;
+            pickupRenderer.sprite = isBoss && bossSprite != null ? bossSprite : normalSprite;
         }
 
         public void ResetItem()
@@ -63,6 +74,7 @@ namespace _KTH._02_Scripts.Byproduct
             if (unit == null) return;
 
             unit.AbsorbByproduct(amount);
+            UnitBuffInfoUI.Instance.Show(unit);
             Debug.Log($"{unit.Data.Name}가 {amount} 만큼 흡수");
             PoolManager.Instance.Push(this);
         }

@@ -14,7 +14,9 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
     public Action<Vector2Int> OnChangePos;
     public Action<UnitDataSO> OnSelect;
     public Action<UnitDataSO> OnDragStarted;
+    public Action<UnitDataSO> OnDragCancelled;
     public Action<UnitDataSO> OffSelect;
+    private bool dragging;
 
     public UnitDataSO _currentUnit;
     
@@ -44,6 +46,7 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        dragging = true;
         OnDragStarted?.Invoke(_currentUnit);
     }
 
@@ -60,7 +63,23 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        dragging = false;
         OffSelect?.Invoke(_currentUnit);
         InputSystem.ResetDevice(Pointer.current, true);
+    }
+
+    private void OnDisable() => CancelDrag();
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus) CancelDrag();
+    }
+
+    private void CancelDrag()
+    {
+        if (!dragging) return;
+
+        dragging = false;
+        OnDragCancelled?.Invoke(_currentUnit);
     }
 }
