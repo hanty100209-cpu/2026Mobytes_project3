@@ -1,4 +1,5 @@
 using Effekseer;
+using _KTH._02_Scripts.Byproduct;
 using UnityEngine;
 
 namespace _00_Members._KTH._02_Scripts.Units
@@ -21,6 +22,7 @@ namespace _00_Members._KTH._02_Scripts.Units
         private static Material outlineMaterial;
         private Animator animator;
         private SpriteRenderer characterSprite;
+        private ByproductAbsorbEffect absorbEffect;
         private MaterialPropertyBlock outlineProperties;
         private EffekseerHandle aura = new(-1);
         private int auraStage;
@@ -93,6 +95,14 @@ namespace _00_Members._KTH._02_Scripts.Units
             characterSprite.SetPropertyBlock(outlineProperties);
         }
 
+        public void PlayByproductAbsorb(Vector2 dropPoint, int newStage)
+        {
+            if (characterSprite == null) return;
+
+            if (absorbEffect != null)
+                absorbEffect.Play(characterSprite, outlineProperties, dropPoint, newStage);
+        }
+
         public void Init(GameObject visualPrefab, SpriteRenderer fallbackRenderer, Sprite fallbackSprite, bool usePoisonBlade = false)
         {
             characterSprite = fallbackRenderer;
@@ -121,6 +131,7 @@ namespace _00_Members._KTH._02_Scripts.Units
             }
 
             outlineProperties ??= new MaterialPropertyBlock();
+            absorbEffect = GetComponentInChildren<ByproductAbsorbEffect>();
             var shaderName = characterSprite.sharedMaterial?.shader.name;
             if (shaderName != "Sprites/Default" &&
                 shaderName != "Universal Render Pipeline/2D/Sprite-Unlit-Default") return;

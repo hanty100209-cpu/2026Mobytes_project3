@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using _JHY.Scripts;
+using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
 
 namespace _KTH._02_Scripts.ShopItems
@@ -79,6 +80,7 @@ namespace _KTH._02_Scripts.ShopItems
             var settings = effect.main;
             settings.stopAction = ParticleSystemStopAction.Destroy;
             effect.Play();
+            SoundManager.Instance?.PlaySound("LightningStrike");
         }
     }
 }

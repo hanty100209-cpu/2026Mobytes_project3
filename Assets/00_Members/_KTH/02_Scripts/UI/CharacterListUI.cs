@@ -45,6 +45,9 @@ namespace _00_Members._KTH._02_Scripts.UI
                 if (unit != null && (unit.IsInitialCharacter || _charactorCollector.IsOwned(unit.ID)))
                     _charactorCollector.RegisterOwnedUnit(unit);
             });
+
+            // 저장된 보유·강화 상태를 모든 카드에 반영 (미보유 카드는 "미보유"로)
+            _charactorCollector.RefreshAllCards();
         }
 
 #if UNITY_EDITOR
