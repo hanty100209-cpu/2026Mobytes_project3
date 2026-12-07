@@ -1,5 +1,6 @@
 ﻿using _KTH._02_Scripts.CoreLib;
 using _00_Members._KTH._02_Scripts.UI;
+using _KTH._02_Scripts.Loading;
 using csiimnida.CSILib.SoundManager.RunTime;
 using TMPro;
 using UnityEngine;
@@ -14,6 +15,9 @@ namespace _00_Members._JJB.Script
         [SerializeField] private Panels panels;
         [SerializeField] private GameObject pausePopup;
         [SerializeField] private Button resumeButton;
+        [SerializeField] private Button restartButton;
+        [SerializeField] private Button giveUpButton;
+        [SerializeField] private SceneLoader sceneLoader;
         [SerializeField] private Image popupBackdrop;
         [SerializeField] private TMP_Text battleSpeedText;
 
@@ -36,6 +40,10 @@ namespace _00_Members._JJB.Script
             combatStateMachine.OnStateChanged += OnCombatStateChanged;
             panels.PopupChanged += OnPopupChanged;
             resumeButton.onClick.AddListener(Resume);
+            if (restartButton != null)
+                restartButton.onClick.AddListener(Restart);
+            if (giveUpButton != null)
+                giveUpButton.onClick.AddListener(GiveUp);
             ApplyBattleSpeed();
         }
 
@@ -47,6 +55,10 @@ namespace _00_Members._JJB.Script
                 panels.PopupChanged -= OnPopupChanged;
             if (resumeButton != null)
                 resumeButton.onClick.RemoveListener(Resume);
+            if (restartButton != null)
+                restartButton.onClick.RemoveListener(Restart);
+            if (giveUpButton != null)
+                giveUpButton.onClick.RemoveListener(GiveUp);
             isPaused = false;
             if (soundManager != null)
                 soundManager.SetBackgroundHighPass(false);
@@ -63,6 +75,26 @@ namespace _00_Members._JJB.Script
         {
             if (panels != null)
                 panels.Close(pausePopup);
+        }
+
+        private void Restart()
+        {
+            if (!isPaused) return;
+
+            var loader = FindFirstObjectByType<LoadManager>();
+            if (loader == null || loader.CurrentStageNum < 1) return;
+
+            Resume();
+            Time.timeScale = 1f;
+            loader.LoadStage(loader.CurrentStageNum);
+        }
+
+        private void GiveUp()
+        {
+            if (!isPaused || sceneLoader == null) return;
+
+            Resume();
+            sceneLoader.LoadScene();
         }
 
         private void SetPaused(bool paused)
