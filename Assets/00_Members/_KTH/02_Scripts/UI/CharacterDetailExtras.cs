@@ -68,6 +68,18 @@ namespace _00_Members._KTH._02_Scripts.UI
                 rows[i].gameObject.SetActive(false);
         }
 
+        public void PlayEnhancementUnlock(int stageNumber, Color tint)
+        {
+            if (enhancementData == null) return;
+
+            for (int i = 0; i < enhancementData.Stages.Count; i++)
+            {
+                if (enhancementData.Stages[i].number != stageNumber) continue;
+                rows[i].PlayUnlock(tint);
+                return;
+            }
+        }
+
         private void OnDisable()
         {
             HideTooltip();

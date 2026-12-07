@@ -1,4 +1,5 @@
 using _00_Members._KTH._02_Scripts.Data;
+using Coffee.UIExtensions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -46,7 +47,10 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private CharactorCollector characterCollector;
         [SerializeField] private EnhancementConfirmUI enhancementConfirmUI;
 
-        [SerializeField] private EnhancementResultUI enhancementResult;
+        [SerializeField] private UIParticle enhancementParticles;
+        [SerializeField] private ParticleSystem enhancementBeam;
+        [SerializeField] private ParticleSystem enhancementSparks;
+        [SerializeField] private ParticleSystem enhancementStars;
 
         private UnitData selectedUnit;
         public UnitData SelectedUnit => selectedUnit;
@@ -66,6 +70,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         public void ShowInfo(UnitDataListSO unitList, UnitData unit, int enhancementStage)
         {
+            if (selectedUnit != unit) enhancementParticles?.Clear();
             selectedUnit = unit;
             selectedUnitList = unitList;
             portraitBackground.sprite = unit.Rank switch
@@ -113,8 +118,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         private void OnDisable()
         {
             selectedUnit = null;
-            if (enhancementResult != null)
-                enhancementResult.Close();
+            enhancementParticles?.Clear();
         }
 
         private void BindSkill(UnitCombatData combat)
@@ -134,6 +138,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             requiredCharacterName.SetText(unit.Name);
             ownedRequiredText.SetText($"{ownedCount} / {requiredCount}");
             conditionCheck.SetActive(ownedCount >= requiredCount);
+            upgradeButton.interactable = characterCollector != null && characterCollector.CanEnhance(unit);
         }
         
         private void OpenEnhancementConfirm()
@@ -147,9 +152,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             var unit = selectedUnit;
             var collector = characterCollector;
-            
-            int previousStage = collector.GetEnhancementStage(unit.ID);
-            if (!collector.TryEnhance(unit)) return;
+            if (unit == null || collector == null || !collector.TryEnhance(unit)) return;
             
             int ownedCount = collector.GetDuplicateCount(unit.ID);
             
@@ -157,8 +160,57 @@ namespace _00_Members._KTH._02_Scripts.UI
             int currentStage = collector.GetEnhancementStage(unit.ID);
             ShowInfo(selectedUnitList, unit, currentStage);
 
-            if (enhancementResult != null)
-                enhancementResult.Show(unit, previousStage, currentStage);
+            PlayEnhancementParticles(unit.Rank);
+            if (TryGetComponent(out CharacterDetailExtras extras))
+                extras.PlayEnhancementUnlock(currentStage, GetEnhancementTint(unit.Rank));
+        }
+
+        private static Color GetEnhancementTint(UnitRank rank) => rank switch
+        {
+            UnitRank.SR => new Color32(174, 72, 255, 255),
+            UnitRank.SSR => new Color32(255, 191, 39, 255),
+            _ => new Color32(45, 151, 255, 255)
+        };
+
+        private void PlayEnhancementParticles(UnitRank rank)
+        {
+            if (enhancementParticles == null || enhancementBeam == null || enhancementStars == null) return;
+
+            Color tint = GetEnhancementTint(rank);
+            float beamOpacity = 0.77f;
+            int sparkCount = 10;
+            int starCount = 12;
+            if (rank == UnitRank.SR)
+            {
+                beamOpacity = 0.89f;
+                sparkCount = 15;
+                starCount = 18;
+            }
+            else if (rank == UnitRank.SSR)
+            {
+                beamOpacity = 1f;
+                sparkCount = 22;
+                starCount = 24;
+            }
+
+            Color beamTint = Color.Lerp(tint, Color.white, 0.16f);
+            beamTint.a = beamOpacity;
+            enhancementParticles.Resume();
+            EmitEnhancementParticles(enhancementBeam, beamTint, 1, false);
+            EmitEnhancementParticles(enhancementSparks, Color.Lerp(tint, Color.white, 0.24f), sparkCount, true);
+            EmitEnhancementParticles(enhancementStars, Color.Lerp(tint, Color.white, 0.12f), starCount, true);
+        }
+
+        private static void EmitEnhancementParticles(ParticleSystem system, Color color, int count, bool useShape)
+        {
+            if (system == null) return;
+            if (system.isStopped) system.Play(false);
+            system.Emit(new ParticleSystem.EmitParams
+            {
+                startColor = color,
+                applyShapeToPosition = useShape
+            }, count);
+            system.Pause(false);
         }
     }
 }
