@@ -40,11 +40,8 @@ namespace _00_Members._KTH._02_Scripts.UI
                 _charactorCollector.allCharactors.Add(card);
             }
             
-            unitList.unitList.ForEach(unit =>
-            {
-                if (unit.IsInitialCharacter)
-                    _charactorCollector.RegisterOwnedUnit(unit);
-            });
+            // 처음 지급 캐릭터 등록 + 저장된 보유·강화 상태를 카드에 반영
+            _charactorCollector.RefreshAllCards();
         }
 
         private void OnDisable()
