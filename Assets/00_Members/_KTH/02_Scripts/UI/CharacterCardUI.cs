@@ -66,6 +66,25 @@ namespace _00_Members._KTH._02_Scripts.UI
             RefreshLabel();
         }
 
+        // 세이브를 불러올 때 보유/미보유 상태를 양쪽으로 맞춘다.
+        public void SetCollected(bool collected)
+        {
+            if (collected)
+            {
+                Collect();
+                return;
+            }
+
+            isCollect = false;
+            ChangeImageAlpha(0.5f);
+            if (button != null)
+                button.interactable = false;
+            if (upgradeAvailable != null)
+                upgradeAvailable.SetActive(false);
+            stageLabel = "미보유";
+            RefreshLabel();
+        }
+
         public void SetEnhancementState(int stage, bool canEnhance)
         {
             enhancementStageLevel = stage;

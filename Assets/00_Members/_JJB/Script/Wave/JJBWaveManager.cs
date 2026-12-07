@@ -11,7 +11,8 @@ namespace _00_Members._JJB.Script
 {
     public class JJBWaveManager : MonoSingleton<JJBWaveManager>
     {
-        private StageData stage;
+        private StageData _stage;
+        public event Action<Action> OnCharacterSelectRequested;
         public event Action<JJBSpawnGroup> SpawnRequested;
         public event Action<JJBWaveData, Action> OnWaveStarted;
         public event Action WaveBeginning;
@@ -25,12 +26,12 @@ namespace _00_Members._JJB.Script
         private int aliveEnemyCount;
         private bool isRunning;
 
-        public int CurrentStageNumber => stage.stageNum-1;
+        public int CurrentStageNumber => _stage.stageNum-1;
         public int CurrentWaveNumber => waveIndex + 1;
 
-        public void Init(StageData _stage)
+        public void Init(StageData stage)
         {
-            stage = _stage;
+            _stage = stage;
         }
         
         public void StartWave()
@@ -38,7 +39,7 @@ namespace _00_Members._JJB.Script
             if (isRunning)
                 return;
 
-            if (stage == null)
+            if (_stage == null)
             {
                 return;
             }
@@ -62,7 +63,7 @@ namespace _00_Members._JJB.Script
 
         private IEnumerator RunAllWaves()
         {
-            List<JJBWaveData> waves = stage != null ? stage.waveList : null;
+            List<JJBWaveData> waves = _stage != null ? _stage.waveList : null;
 
             if (waves == null || waves.Count == 0)
             {
@@ -94,12 +95,18 @@ namespace _00_Members._JJB.Script
 
                 if (waveIndex < waves.Count - 1)
                 {
+                    if (OnCharacterSelectRequested != null)
+                    {
+                        bool selectionDone = false;
+                        OnCharacterSelectRequested.Invoke(() => selectionDone = true);
+                        yield return new WaitUntil(() => selectionDone);
+                    }
+
                     yield return new WaitForSeconds(wave.NextWaveDelay);
                 }
             }
 
             isRunning = false;
-            Debug.Log("Wave");
             OnStageCleared?.Invoke(CurrentStageNumber);
             WaveCompleted?.Invoke(true);
         }

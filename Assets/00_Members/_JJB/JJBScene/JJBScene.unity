@@ -12330,6 +12330,9 @@ MonoBehaviour:
   panels: {fileID: 747162750}
   pausePopup: {fileID: 6043212501493721000}
   resumeButton: {fileID: 6043212501493721003}
+  restartButton: {fileID: 6043212501493721006}
+  giveUpButton: {fileID: 6043212501493721007}
+  sceneLoader: {fileID: 202373456}
   popupBackdrop: {fileID: 747162751}
   battleSpeedText: {fileID: 1931300007}
 --- !u!114 &6043212501493721005
@@ -12345,6 +12348,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.Combat.CombatRewardTracker
   coinType: {fileID: 11400000, guid: c341462375d4b5948aa0ee654221ead1, type: 2}
+--- !u!114 &6043212501493721006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8062481146909419698, guid: cb5025877c9554d208be4eb441a8a7e2, type: 3}
+  m_PrefabInstance: {fileID: 6043212501493721002}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &6043212501493721007 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8062481146509339191, guid: cb5025877c9554d208be4eb441a8a7e2, type: 3}
+  m_PrefabInstance: {fileID: 6043212501493721002}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &6043212501493721010
 GameObject:
   m_ObjectHideFlags: 0

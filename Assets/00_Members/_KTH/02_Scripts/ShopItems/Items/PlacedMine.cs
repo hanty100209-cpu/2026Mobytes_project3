@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using _JHY.Scripts;
+using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
 
 namespace _00_Members._KTH._02_Scripts.ShopItems.Items
@@ -24,6 +25,7 @@ namespace _00_Members._KTH._02_Scripts.ShopItems.Items
 
             yield return new WaitForSeconds(1f);
 
+            SoundManager.Instance?.PlaySound("MineExplosion");
             var damaged = new HashSet<JHY_HealthModule>();
             foreach (var hit in Physics2D.OverlapBoxAll(transform.position, cellSize * 3f, 0f))
             {

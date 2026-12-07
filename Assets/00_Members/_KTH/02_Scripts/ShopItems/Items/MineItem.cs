@@ -2,6 +2,7 @@ using _00_Members._KTH._02_Scripts.Units;
 using _KTH._02_Scripts.Shop;
 using System.Collections.Generic;
 using _KTH._02_Scripts.ShopItems;
+using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
 
 namespace _00_Members._KTH._02_Scripts.ShopItems.Items
@@ -130,6 +131,7 @@ namespace _00_Members._KTH._02_Scripts.ShopItems.Items
             var mine = Instantiate(minePrefab, center, Quaternion.identity, placedMines);
             mine.Init(cellData, cellSize);
             slot.Init(data, inventory.SubtractCount(data));
+            SoundManager.Instance?.PlaySound("MineInstall");
         }
     }
 }
