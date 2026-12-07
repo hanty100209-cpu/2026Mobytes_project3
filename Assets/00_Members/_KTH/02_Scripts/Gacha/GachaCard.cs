@@ -1,4 +1,5 @@
 using System.Collections;
+using csiimnida.CSILib.SoundManager.RunTime;
 using _00_Members._KTH._02_Scripts.Data;
 using TMPro;
 using UnityEngine;
@@ -20,8 +21,6 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         [SerializeField] private Sprite srBackground;
         [SerializeField] private Sprite ssrBackground;
         [SerializeField] private Image rankBadge;
-        [SerializeField] private GameObject skillFrame;
-        [SerializeField] private Image skillIcon;
         [SerializeField] private Image icon;
         [SerializeField] private TextMeshProUGUI rankText;
         [SerializeField] private TextMeshProUGUI unitNameText;
@@ -36,6 +35,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         private Material normalRevealMaterial;
         private Vector3 normalRevealScale;
         private bool isSsr;
+        private string revealSound;
 
         private static readonly int SsrShow = Animator.StringToHash("Base Layer.SSRShow");
         private const float SsrFaceTime = 0.50f / 1.39f;
@@ -69,6 +69,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             result.SetActive(false);
             background.sprite = closedBackground;
             isSsr = unit.Rank == UnitRank.SSR;
+            revealSound = unit.Rank.ToString();
 
             icon.sprite = unit.Visual.Icon;
             rankText.SetText(unit.Rank.ToString());
@@ -81,10 +82,6 @@ namespace _00_Members._KTH._02_Scripts.Gacha
                 _ => rBackground
             };
             rankBadge.sprite = badge;
-
-            var skillSprite = unit.Combat?.Skill?.Icon;
-            skillIcon.sprite = skillSprite;
-            skillFrame.SetActive(skillSprite != null);
 
             Color closedTint;
             (revealColor, revealDuration, closedTint) = unit.Rank switch
@@ -148,6 +145,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             yield return null;
 
             bool faceShown = false;
+            bool impactPlayed = false;
             var state = anim.GetCurrentAnimatorStateInfo(0);
             while (state.fullPathHash == SsrShow && state.normalizedTime < 1f)
             {
@@ -158,6 +156,12 @@ namespace _00_Members._KTH._02_Scripts.Gacha
                     resultGroup.alpha = 1f;
                     result.SetActive(true);
                     faceShown = true;
+                }
+
+                if (progress >= SsrImpactTime && !impactPlayed)
+                {
+                    SoundManager.Instance?.PlaySound(revealSound);
+                    impactPlayed = true;
                 }
 
                 if (ssrShockwaveMaterial != null && progress >= SsrImpactTime)
@@ -171,6 +175,8 @@ namespace _00_Members._KTH._02_Scripts.Gacha
                 state = anim.GetCurrentAnimatorStateInfo(0);
             }
 
+            if (!impactPlayed)
+                SoundManager.Instance?.PlaySound(revealSound);
             ResetRevealGlow();
             ShowOpenedBackground();
             resultGroup.alpha = 1f;
@@ -187,6 +193,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
         private IEnumerator Reveal()
         {
+            SoundManager.Instance?.PlaySound(revealSound);
             resultGroup.alpha = 0f;
             result.SetActive(true);
             revealGlow.color = new Color(revealColor.r, revealColor.g, revealColor.b, 0f);

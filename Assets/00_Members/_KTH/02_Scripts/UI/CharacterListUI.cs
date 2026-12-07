@@ -42,10 +42,31 @@ namespace _00_Members._KTH._02_Scripts.UI
             
             unitList.unitList.ForEach(unit =>
             {
-                if (unit.IsInitialCharacter)
+                if (unit != null && (unit.IsInitialCharacter || _charactorCollector.IsOwned(unit.ID)))
                     _charactorCollector.RegisterOwnedUnit(unit);
             });
         }
+
+#if UNITY_EDITOR
+        public void GrantAllUnitsForTesting(bool maxEnhance = false)
+        {
+            if (unitList?.unitList == null) return;
+
+            foreach (var unit in unitList.unitList)
+            {
+                if (unit == null || !unit.IsUnit) continue;
+
+                if (!_charactorCollector.IsOwned(unit.ID))
+                    _charactorCollector.RegisterOwnedUnit(unit);
+
+                if (maxEnhance)
+                    _charactorCollector.MaxEnhanceForTesting(unit);
+            }
+
+            if (maxEnhance && characterInfo != null && characterInfo.SelectedUnit != null)
+                ShowInfo(characterInfo.SelectedUnit);
+        }
+#endif
 
         private void OnDisable()
         {

@@ -24,10 +24,12 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         [SerializeField] private GameObject[] popups;
         [SerializeField] private Button questCloseButton;
+        [SerializeField] private bool fitPortraitPopups;
 
         private GameObject currentPopup;
         private Coroutine entrance;
         private Vector2 restingPosition;
+        private Vector3 restingScale;
 
         private void Awake()
         {
@@ -57,11 +59,13 @@ namespace _00_Members._KTH._02_Scripts.UI
             currentPopup = popups[index];
             var popupRect = (RectTransform)currentPopup.transform;
             restingPosition = popupRect.anchoredPosition;
+            restingScale = popupRect.localScale;
             var parentRect = (RectTransform)transform;
             float slideDistance = parentRect.rect.height;
             popupRect.anchoredPosition = restingPosition - Vector2.up * slideDistance;
             currentPopup.SetActive(true);
             gameObject.SetActive(true);
+            FitCurrentPopup();
             entrance = StartCoroutine(PlayEntrance(popupRect, slideDistance));
             PopupChanged?.Invoke(currentPopup);
         }
@@ -91,8 +95,30 @@ namespace _00_Members._KTH._02_Scripts.UI
                 return;
 
             currentPopup.SetActive(false);
-            ((RectTransform)currentPopup.transform).anchoredPosition = restingPosition;
+            var popup = (RectTransform)currentPopup.transform;
+            popup.anchoredPosition = restingPosition;
+            if (fitPortraitPopups)
+                popup.localScale = restingScale;
             currentPopup = null;
+        }
+
+        private void OnRectTransformDimensionsChange() => FitCurrentPopup();
+
+        private void FitCurrentPopup()
+        {
+            if (!fitPortraitPopups || currentPopup == null) return;
+
+            var available = ((RectTransform)transform).rect.size;
+            var popup = (RectTransform)currentPopup.transform;
+            Vector2 size = Vector2.Scale(popup.rect.size, restingScale);
+            if (available.x <= 0f || available.y <= 0f || size.x <= 0f || size.y <= 0f)
+                return;
+
+            const float popupMarginScale = 0.92f;
+            float factor = Mathf.Min(PortraitPageFit.GetFittedWidth(available) /
+                Mathf.Max(available.x, size.x), available.y / size.y) * popupMarginScale;
+            popup.localScale = new Vector3(restingScale.x * factor,
+                restingScale.y * factor, restingScale.z);
         }
 
         private IEnumerator PlayEntrance(RectTransform popup, float slideDistance)

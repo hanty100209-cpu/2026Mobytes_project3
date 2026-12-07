@@ -74,7 +74,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
             var stage = stages[stageNumber - 1];
             selectedStage = stageNumber;
-            stageNameText.SetText(stage.stageName);
+            stageNameText.SetText($"스테이지 {stage.stageNum}");
             stagePreview.sprite = stage.previewSprite;
             RefreshLock();
         }

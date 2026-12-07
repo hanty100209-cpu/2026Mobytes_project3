@@ -3,16 +3,10 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.EnhancedTouch;
 using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
-public class TouchCameraScroll_HTY : MonoBehaviour
+public class TouchCameraScroll_HTY : MonoBehaviour//ai 사용 컴포 & 블로그 참고
 {
-    [Header("스크롤 설정")]
-    [Tooltip("손가락 이동 대비 카메라 이동 속도")]
     public float scrollSpeed = 0.01f;
-
-    [Tooltip("체크하면 스크롤 방향이 반대로 바뀝니다")]
-    public bool invertDirection = false;
-
-    [Header("카메라 이동 범위 제한 (Y축)")]
+    public bool invert = false;
     public float minY = -10f;
     public float maxY = 10f; 
     public bool blockOnUI = true;
@@ -59,7 +53,7 @@ public class TouchCameraScroll_HTY : MonoBehaviour
             return;
 
         float deltaY = finger.currentTouch.delta.y;
-        float direction = invertDirection ? 1f : -1f;
+        float direction = invert ? 1f : -1f;
 
         Vector3 pos = transform.position;
         pos.y += deltaY * scrollSpeed * direction;

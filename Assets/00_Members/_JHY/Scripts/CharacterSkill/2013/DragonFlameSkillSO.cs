@@ -22,6 +22,7 @@ namespace _00_Members._KTH._02_Scripts.Data
 
             foreach (JHY_HealthModule enemy in enemies)
             {
+                PlaySkillEffect(enemy.transform.position, Vector2.right, 0.75f, impactOnly: true);
                 int damage = GetSkillDamage(caster, damageScale);
                 DealDamage(caster, enemy, damage);
 
