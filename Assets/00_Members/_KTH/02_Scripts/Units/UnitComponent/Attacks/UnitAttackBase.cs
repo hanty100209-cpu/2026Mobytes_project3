@@ -47,8 +47,16 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
             => attackRange * ByproductMultiplier(ByproductBuff.AttackRange);
         public int RemainingAttacksToSkill => skill == null ? 0 : Mathf.Max(0, skill.AttackCount - _attackCount);
 
-        public float SkillBaseDamage => skillDamage * _nextSkillDamageMultiplier
-                                                    * (1f + _owner.GetByproductBonus(ByproductBuff.SkillDamage));
+        public float SkillBaseDamage
+        {
+            get
+            {
+                int baseDamage = skillDamage;
+                if (baseDamage <= 0) baseDamage = attackDamage;
+
+                return baseDamage * _nextSkillDamageMultiplier * ByproductMultiplier(ByproductBuff.SkillDamage);
+            }
+        }
 
         private float AttackSpeedMultiplier
             => (Time.time < _attackSpeedEndTime ? _attackSpeedMultiplier : 1f)
