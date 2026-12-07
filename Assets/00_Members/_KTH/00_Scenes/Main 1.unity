@@ -2145,6 +2145,7 @@ GameObject:
   m_Component:
   - component: {fileID: 255315877}
   - component: {fileID: 255315878}
+  - component: {fileID: 1990000002}
   m_Layer: 5
   m_Name: Page_1_Gacha
   m_TagString: Untagged
@@ -14302,6 +14303,7 @@ GameObject:
   - component: {fileID: 1710223218}
   - component: {fileID: 1710223219}
   - component: {fileID: 2300000000}
+  - component: {fileID: 1990000003}
   m_Layer: 5
   m_Name: Page_3_Battle
   m_TagString: Untagged
@@ -39171,3 +39173,51 @@ SceneRoots:
   - {fileID: 640332497}
   - {fileID: 1171885698}
   - {fileID: 2109059002}
+--- !u!114 &1990000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 255315876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7c3e91b42d84f019c6e2b8d5f104a32, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.UI.UISparkleSpawner
+  sparkleSprites:
+  - {fileID: 21300000, guid: 93be74ee564b04053816d1bfed959dd6, type: 3}
+  - {fileID: 21300000, guid: 5a6b42d1cb16d4e80a04cea43bc257bd, type: 3}
+  maxParticles: 16
+  minSize: 16
+  maxSize: 42
+  minDuration: 1.8
+  maxDuration: 3.4
+  riseSpeed: 32
+  maxAlpha: 0.75
+  tintA: {r: 1, g: 0.95, b: 0.65, a: 1}
+  tintB: {r: 0.75, g: 0.92, b: 1, a: 1}
+--- !u!114 &1990000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1710223217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7c3e91b42d84f019c6e2b8d5f104a32, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.UI.UISparkleSpawner
+  sparkleSprites:
+  - {fileID: 21300000, guid: 93be74ee564b04053816d1bfed959dd6, type: 3}
+  - {fileID: 21300000, guid: 5a6b42d1cb16d4e80a04cea43bc257bd, type: 3}
+  maxParticles: 14
+  minSize: 16
+  maxSize: 42
+  minDuration: 1.8
+  maxDuration: 3.4
+  riseSpeed: 32
+  maxAlpha: 0.65
+  tintA: {r: 1, g: 0.95, b: 0.65, a: 1}
+  tintB: {r: 0.75, g: 0.92, b: 1, a: 1}
