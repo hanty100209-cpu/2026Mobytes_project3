@@ -1,30 +1,47 @@
+using _00_Members._KTH._02_Scripts.UI;
+using _00_Members._KTH._02_Scripts.Units;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using static TileMap_HTY;
 
-public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
-    private Vector2 _unitPos; // 리백용
+    private Transform _unitRoot;
+    private Vector3 _unitPos; // 리백용
     private Vector2Int _unitTilePos; // 리백용
 
     private Vector2Int _unitPosTileChange;
     private Vector2Int _lastHighlightPos;
     private TileHighlights_HTY _highlighter;
+    private SpawnManager_HTY placementHud;
+    private Camera _dragCamera;
+    private Vector2 _grabOffset;
+    private int _dragPointerId;
 
     private bool _isDrag = false;
 
     public void InitData(Vector3 pos, TileHighlights_HTY high)
     {
+        _dragCamera = Camera.main;
         _highlighter = high;
-        _unitPos = new Vector2(pos.x + 0.5f, pos.y + 0.5f);
+        _unitRoot = transform.root;
+        _unitPos = _unitRoot.position;
         _unitTilePos = new Vector2Int(Mathf.FloorToInt(pos.x) + 1, Mathf.FloorToInt(pos.y) + 1);
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left) return;
+        if (_isDrag || eventData.button != PointerEventData.InputButton.Left) return;
 
+        _dragCamera = eventData.pressEventCamera;
+        if (_dragCamera == null) return;
+
+        Vector2 pressPoint = _dragCamera.ScreenToWorldPoint(eventData.pressPosition);
+        _grabOffset = (Vector2)_unitRoot.position - pressPoint;
+        _dragPointerId = eventData.pointerId;
         _isDrag = true;
+        placementHud = FindAnyObjectByType<SpawnManager_HTY>();
+        placementHud?.SetPlacementDrag(this, true);
         _unitPosTileChange = _unitTilePos;
         _lastHighlightPos = _unitTilePos;
 
@@ -41,13 +58,15 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!_isDrag) return;
+        if (!_isDrag || eventData.pointerId != _dragPointerId || _dragCamera == null) return;
 
-        transform.position = Utility_HTY.Instance._pointerPos;
+        Vector2 dragPoint = _dragCamera.ScreenToWorldPoint(eventData.position);
+        Vector2 position = dragPoint + _grabOffset;
+        _unitRoot.position = new Vector3(position.x, position.y, _unitPos.z);
 
         _unitPosTileChange = new Vector2Int(
-            Mathf.RoundToInt(transform.position.x),
-            Mathf.RoundToInt(transform.position.y)
+            Mathf.RoundToInt(position.x),
+            Mathf.RoundToInt(position.y)
         );
 
         if (_unitPosTileChange != _lastHighlightPos)
@@ -59,7 +78,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (!_isDrag) return;
+        if (!_isDrag || eventData.pointerId != _dragPointerId) return;
         EndDragUnit();
     }
 
@@ -75,6 +94,12 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void EndDragUnit(bool forceCancel = false)
     {
+        if (!_isDrag) return;
+
+        if (placementHud != null)
+            placementHud.SetPlacementDrag(this, false);
+        placementHud = null;
+
         if (!forceCancel && CanSpawn())
         {
             foreach (var cell in _highlighter._selectCellList)
@@ -86,13 +111,13 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
                 }
             }
 
-            _unitPos = new Vector2(_unitPosTileChange.x, _unitPosTileChange.y);
+            _unitPos = new Vector3(_unitPosTileChange.x, _unitPosTileChange.y, _unitPos.z);
             _unitTilePos = _unitPosTileChange;
-            transform.position = _unitPos;
+            _unitRoot.position = _unitPos;
         }
         else
         {
-            transform.position = _unitPos;
+            _unitRoot.position = _unitPos;
 
             _highlighter.ShowUnitChangeWall(_unitTilePos, new Vector2Int(2, 2));
             foreach (var cell in _highlighter._selectCellList)
@@ -123,5 +148,13 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
             }
         }
         return true;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Left) return;
+
+        if (transform.root.TryGetComponent(out Unit unit))
+            UnitBuffInfoUI.Instance.Show(unit);
     }
 }

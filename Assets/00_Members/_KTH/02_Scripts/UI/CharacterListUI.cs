@@ -40,9 +40,36 @@ namespace _00_Members._KTH._02_Scripts.UI
                 _charactorCollector.allCharactors.Add(card);
             }
             
-            // 처음 지급 캐릭터 등록 + 저장된 보유·강화 상태를 카드에 반영
+            unitList.unitList.ForEach(unit =>
+            {
+                if (unit != null && (unit.IsInitialCharacter || _charactorCollector.IsOwned(unit.ID)))
+                    _charactorCollector.RegisterOwnedUnit(unit);
+            });
+
+            // 저장된 보유·강화 상태를 모든 카드에 반영 (미보유 카드는 "미보유"로)
             _charactorCollector.RefreshAllCards();
         }
+
+#if UNITY_EDITOR
+        public void GrantAllUnitsForTesting(bool maxEnhance = false)
+        {
+            if (unitList?.unitList == null) return;
+
+            foreach (var unit in unitList.unitList)
+            {
+                if (unit == null || !unit.IsUnit) continue;
+
+                if (!_charactorCollector.IsOwned(unit.ID))
+                    _charactorCollector.RegisterOwnedUnit(unit);
+
+                if (maxEnhance)
+                    _charactorCollector.MaxEnhanceForTesting(unit);
+            }
+
+            if (maxEnhance && characterInfo != null && characterInfo.SelectedUnit != null)
+                ShowInfo(characterInfo.SelectedUnit);
+        }
+#endif
 
         private void OnDisable()
         {

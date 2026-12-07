@@ -10,9 +10,8 @@ public class SetGachaStack_JCY : MonoBehaviour
 
     [SerializeField] private Image rankBadge;
     [SerializeField] private TMP_Text rankText;
-    [SerializeField] private Image slotBackground;
 
-    public void SetCompact(UnitDataSO unit, int unitId)
+    public void SetCompact(UnitDataSO unit, int unitId, UnitDataListSO unitList)
     {
         if (unit == null)
         {
@@ -27,14 +26,7 @@ public class SetGachaStack_JCY : MonoBehaviour
         charctorTxt.SetText(unit.Name);
 
         rankBadge.gameObject.SetActive(true);
-        Color tint = unit.Rank switch
-        {
-            UnitRank.SR => new Color32(190, 125, 255, 255),
-            UnitRank.SSR => new Color32(255, 202, 94, 255),
-            _ => new Color32(102, 189, 255, 255)
-        };
-        rankBadge.color = tint;
-        slotBackground.color = tint;
+        rankBadge.sprite = unitList.UnitFrame(unit);
         rankText.SetText(unit.Rank.ToString());
     }
 

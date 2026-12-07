@@ -7,6 +7,7 @@ using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using UnityEngine;
 using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
 using _00_Members._KTH._02_Scripts.Data;
+using _KTH._02_Scripts.UnitBuff;
 
 namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 {
@@ -34,27 +35,36 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         public Unit Owner => _owner;
         public bool IsDealer { get; private set; }
         public LayerMask EnemyLayer => whatIsEnemy;
-        public int AttackDamage => attackDamage;
         public PoolItemSO AttackEffect => attackEffect;
         public SkillDataSO Skill => skill;
 
-        public float SkillBaseDamage => (skillDamage > 0 ? skillDamage : attackDamage) * _nextSkillDamageMultiplier;
+        private float ByproductMultiplier(ByproductBuff buff)
+            => 1f + (_owner != null ? _owner.GetByproductBonus(buff) : 0f);
+        public int AttackDamage
+            => Mathf.RoundToInt(attackDamage * ByproductMultiplier(ByproductBuff.AttackDamage));
 
+        private float EffectiveAttackRange
+            => attackRange * ByproductMultiplier(ByproductBuff.AttackRange);
         public int RemainingAttacksToSkill => skill == null ? 0 : Mathf.Max(0, skill.AttackCount - _attackCount);
 
-        private float AttackSpeedMultiplier => Time.time < _attackSpeedEndTime ? _attackSpeedMultiplier : 1f;
-        public bool MagnifierActive { get; set; }
-        public bool EnhancementDeviceActive { get; set; }
+        public float SkillBaseDamage
+        {
+            get
+            {
+                int baseDamage = skillDamage;
+                if (baseDamage <= 0) baseDamage = attackDamage;
 
-        private int EffectiveAttackDamage =>
-            EnhancementDeviceActive ? Mathf.RoundToInt(attackDamage * 1.3f) : attackDamage;
+                return baseDamage * _nextSkillDamageMultiplier * ByproductMultiplier(ByproductBuff.SkillDamage);
+            }
+        }
 
-        private float EnhancementSpeedMultiplier => EnhancementDeviceActive ? 1.3f : 1f;
+        private float AttackSpeedMultiplier
+            => (Time.time < _attackSpeedEndTime ? _attackSpeedMultiplier : 1f)
+               * ByproductMultiplier(ByproductBuff.AttackSpeed);
 
         private void OnEnable() => ActiveUnits.Add(this);
         private void OnDisable()
         {
-            EnhancementDeviceActive = false;
             ActiveUnits.Remove(this);
         }
 
@@ -88,7 +98,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
                 float timer = 0f;
                 while (timer < attackCoolTime)
                 {
-                    timer += Time.deltaTime * AttackSpeedMultiplier * EnhancementSpeedMultiplier;
+                    timer += Time.deltaTime * AttackSpeedMultiplier;
                     yield return null;
                 }
 
@@ -107,7 +117,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 
                 _owner.RendererCompo.PlayAttack();
                 PlaySlash(target.transform.position);
-                target.GetDamage(gameObject, EffectiveAttackDamage);
+                target.GetDamage(gameObject, AttackDamage);
                 _attackCount++;
             }
         }
@@ -137,9 +147,9 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
             _nextSkillDamageMultiplier += bonus;
         }
 
-        public void PlayAttackEffect(Vector3 targetPos) => PlaySlash(targetPos);
+        public void PlayAttackEffect(Vector3 targetPos) => PlaySlash(targetPos, 2f / 12f);
 
-        private void PlaySlash(Vector3 targetPos)
+        private void PlaySlash(Vector3 targetPos, float launchDelay = 3f / 12f)
         {
             if (attackEffect == null) return;
 
@@ -148,7 +158,15 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 
             if (item is ProjectileEffect projectile)
             {
-                projectile.Launch(transform.position, targetPos);
+                Vector3 start = transform.position;
+                if (projectile.UsesPixelVisual)
+                {
+                    start = _owner.CenterPosition;
+                    start.x += Mathf.Sign(targetPos.x - start.x) * 0.24f;
+                    projectile.Launch(start, targetPos, launchDelay);
+                    return;
+                }
+                projectile.Launch(start, targetPos);
                 return;
             }
 
@@ -163,12 +181,12 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 
             float angle = Mathf.Atan2(dir.y, targetIsLeft ? -dir.x : dir.x) * Mathf.Rad2Deg;
             fx.transform.rotation = Quaternion.Euler(0f, targetIsLeft ? 180f : 0f, angle);
-            fx.SetPositionAndPlay(transform.position);
+            fx.SetPositionAndPlay(_owner.CenterPosition);
         }
 
         public JHY_HealthModule CheckRange()
         {
-            var hits = Physics2D.OverlapCircleAll( transform.position, attackRange + (MagnifierActive ? 1f : 0f), whatIsEnemy);
+            var hits = Physics2D.OverlapCircleAll(transform.position, EffectiveAttackRange, whatIsEnemy);
 
 
             Vector2 origin = transform.position;

@@ -16,6 +16,7 @@ namespace _KTH._02_Scripts.Combat
         private JHY_HealthModule towerHealth;
 
         public int EarnedCoin => earnedCoin;
+        public int VictoryCoins { get; private set; }
 
         private void Start()
         {
@@ -48,7 +49,12 @@ namespace _KTH._02_Scripts.Combat
             earnedCoin += amount;
         }
 
-        private void HandleWaveCompleted(bool _) => Settle();
+        private void HandleWaveCompleted(bool isVictory)
+        {
+            if (!settled && isVictory && coinType != null)
+                VictoryCoins = earnedCoin;
+            Settle();
+        }
 
         private void Settle()
         {

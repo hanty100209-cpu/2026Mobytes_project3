@@ -10,6 +10,7 @@ public class CharactorCollector : MonoBehaviour, ISaveable
     private const string SaveKey = "OwnedUnits";
 
     [SerializeField] private CharacterListUI _characterListUI;
+    [SerializeField] private Category enhancementQuestCategory;
     public List<CharacterCardUI> allCharactors;
 
     private readonly Dictionary<int, OwnedUnitProgress> ownedUnits = new();
@@ -27,6 +28,33 @@ public class CharactorCollector : MonoBehaviour, ISaveable
         if (saveManager != null)
             saveManager.Unregister(this);
     }
+
+    public bool IsOwned(int unitId) => ownedUnits.ContainsKey(unitId);
+
+#if UNITY_EDITOR
+    private const int TestingMaxEnhancementStage = 3;
+    private bool grantedAllUnitsForTesting;
+
+    private void Update()
+    {
+        if (UnityEngine.InputSystem.Keyboard.current?.tKey.wasPressedThisFrame != true ||
+            _characterListUI == null)
+            return;
+
+        _characterListUI.GrantAllUnitsForTesting(grantedAllUnitsForTesting);
+        grantedAllUnitsForTesting = true;
+    }
+
+    public void MaxEnhanceForTesting(UnitDataSO unit)
+    {
+        if (!ownedUnits.TryGetValue(unit.ID, out var progress))
+            return;
+
+        progress.enhancementStage = TestingMaxEnhancementStage;
+        unit.SetEnhancementStage(TestingMaxEnhancementStage);
+        RefreshOwnedCard(unit);
+    }
+#endif
 
     public void Collect(UnitDataSO unit)
     {
@@ -130,6 +158,14 @@ public class CharactorCollector : MonoBehaviour, ISaveable
             unit.SetEnhancementStage(progress.enhancementStage);
         RefreshOwnedCard(unit);
         RequestSave();
+
+        if (unit.IsUnit && enhancementQuestCategory != null)
+        {
+            var quests = QuestSystem.Instance;
+            quests.ReceiveReport(enhancementQuestCategory.CodeName, null, progress.enhancementStage);
+            quests.Save();
+        }
+
         return true;
     }
 

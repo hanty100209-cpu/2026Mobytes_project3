@@ -113,6 +113,7 @@ namespace _KTH._02_Scripts.Loading
             
             SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList.unitList);
             BattleItemManager.Instance?.Init(ownedItemList);
+            JJBWaveManager.Instance?.Init(CurrentStageData);
 
             yield return null;
             OnProgressChanged?.Invoke(1.0f);

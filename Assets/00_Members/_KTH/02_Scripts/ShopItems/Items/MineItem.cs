@@ -1,7 +1,8 @@
 using _00_Members._KTH._02_Scripts.Units;
-using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using _KTH._02_Scripts.Shop;
+using System.Collections.Generic;
 using _KTH._02_Scripts.ShopItems;
+using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
 
 namespace _00_Members._KTH._02_Scripts.ShopItems.Items
@@ -20,6 +21,7 @@ namespace _00_Members._KTH._02_Scripts.ShopItems.Items
         private bool hasDrop;
         private AgentRenderer highlightedCharacter;
         private static readonly Color HoverTint = new Color(0.66f, 1f, 0.42f);
+        private readonly Dictionary<SpriteRenderer, Color> originalColors = new();
 
         public void Init(Transform parent, TileHighlights_HTY sceneHighlighter, ShopItemListSO items, ShopItemData item, BattleItemUI itemSlot)
         {
@@ -83,29 +85,31 @@ namespace _00_Members._KTH._02_Scripts.ShopItems.Items
 
         private void HighlightCharacter(Vector2 position)
         {
-            AgentRenderer target = null;
-            foreach (var attack in UnitAttackBase.ActiveUnits)
-            {
-                var renderer = attack.Owner?.RendererCompo;
-                if (renderer == null || !renderer.ContainsWorldPoint(position)) continue;
-
-                target = renderer;
-                break;
-            }
+            var target = FindUnitAt(position)?.Owner?.RendererCompo;
 
             if (target == highlightedCharacter) return;
 
             ClearCharacterHighlight();
             highlightedCharacter = target;
-            if (highlightedCharacter != null)
-                highlightedCharacter.SetSelectionTint(HoverTint);
+            if (highlightedCharacter == null) return;
+
+            foreach (var sprite in highlightedCharacter.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (!sprite.enabled || sprite.sprite == null) continue;
+
+                originalColors.Add(sprite, sprite.color);
+                sprite.color *= HoverTint;
+            }
         }
 
         private void ClearCharacterHighlight()
         {
-            if (highlightedCharacter != null)
-                highlightedCharacter.ClearSelectionTint();
+            foreach (var entry in originalColors)
+            {
+                if (entry.Key != null) entry.Key.color = entry.Value;
+            }
 
+            originalColors.Clear();
             highlightedCharacter = null;
         }
 
@@ -127,6 +131,7 @@ namespace _00_Members._KTH._02_Scripts.ShopItems.Items
             var mine = Instantiate(minePrefab, center, Quaternion.identity, placedMines);
             mine.Init(cellData, cellSize);
             slot.Init(data, inventory.SubtractCount(data));
+            SoundManager.Instance?.PlaySound("MineInstall");
         }
     }
 }

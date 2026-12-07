@@ -1,5 +1,6 @@
 ﻿using System;
 using UnityEngine;
+using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -27,6 +28,25 @@ namespace _KTH._02_Scripts.ShopItems
             DroppedOnUI = data.pointerCurrentRaycast.module is GraphicRaycaster;
             Dropped?.Invoke(GetWorldPosition(data));
             Apply();
+        }
+
+        protected static UnitAttackBase FindUnitAt(Vector2 position)
+        {
+            foreach (var attack in UnitAttackBase.ActiveUnits)
+            {
+                var renderer = attack.Owner?.RendererCompo;
+                if (renderer == null) continue;
+
+                foreach (var sprite in renderer.GetComponentsInChildren<SpriteRenderer>())
+                {
+                    if (!sprite.enabled || sprite.sprite == null) continue;
+                    var bounds = sprite.bounds;
+                    if (bounds.Contains(new Vector3(position.x, position.y, bounds.center.z)))
+                        return attack;
+                }
+            }
+
+            return null;
         }
 
         private static Vector2 GetWorldPosition(PointerEventData data)

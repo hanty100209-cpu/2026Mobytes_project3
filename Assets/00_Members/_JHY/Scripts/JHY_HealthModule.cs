@@ -10,6 +10,8 @@ namespace _JHY.Scripts
 
     public class JHY_HealthModule : MonoBehaviour
     {
+        public static event Action<GameObject, int, bool> DamageApplied;
+
         public event Action OnDead;
         public event Action OnDamaged;
         public event Action OnHealed;
@@ -51,7 +53,10 @@ namespace _JHY.Scripts
         {
             if (IsDead) return;
 
+            int previousHealth = Health;
             Health -= amount;
+            if (Health < previousHealth)
+                DamageApplied?.Invoke(dealer, previousHealth - Health, IsDead);
             
             DamageUI.Instance.ShowDamageTMP(transform, amount);
             

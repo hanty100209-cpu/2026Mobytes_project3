@@ -10,6 +10,8 @@ namespace _KTH._02_Scripts.CoreLib.Effect
         [SerializeField] private ParticleSystem head;  
         [SerializeField] private ParticleSystem trail; 
         [SerializeField] private ParticleSystem impact;
+        [SerializeField] private Sprite flightSprite;
+        [SerializeField] private Sprite[] hitFrames;
 
         [SerializeField] private float speed = 30f;
         [SerializeField] private float maxTravelTime = 0.18f;
@@ -23,6 +25,19 @@ namespace _KTH._02_Scripts.CoreLib.Effect
 
         [field: SerializeField] public PoolItemSO Item { get; private set; }
         public GameObject GameObject => gameObject;
+        public bool UsesPixelVisual => flightSprite != null;
+        private SpriteRenderer pixelRenderer;
+
+        private void Awake()
+        {
+            if (flightSprite == null) return;
+
+            var headRenderer = head.GetComponent<ParticleSystemRenderer>();
+            pixelRenderer = gameObject.AddComponent<SpriteRenderer>();
+            pixelRenderer.sortingLayerID = headRenderer.sortingLayerID;
+            pixelRenderer.sortingOrder = headRenderer.sortingOrder;
+            pixelRenderer.enabled = false;
+        }
 
         public void ResetItem()
         {
@@ -30,22 +45,36 @@ namespace _KTH._02_Scripts.CoreLib.Effect
             head.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             trail.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             impact.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            if (pixelRenderer != null) pixelRenderer.enabled = false;
         }
 
-        public void Launch(Vector3 start, Vector3 target)
+        public void Launch(Vector3 start, Vector3 target, float visualDelay = 0f)
         {
-            StartCoroutine(FlyRoutine(start, target));
+            StartCoroutine(FlyRoutine(start, target, visualDelay));
         }
 
-        private IEnumerator FlyRoutine(Vector3 start, Vector3 target)
+        private IEnumerator FlyRoutine(Vector3 start, Vector3 target, float visualDelay)
         {
+            if (visualDelay > 0f) yield return new WaitForSeconds(visualDelay);
+
             target.z = start.z;
             transform.position = start;
 
             float travelTime = Mathf.Min(Vector3.Distance(start, target) / speed, maxTravelTime);
+            if (UsesPixelVisual && travelTime > 0f)
+                travelTime = Mathf.Clamp(Vector3.Distance(start, target) / speed, 0.14f, 0.28f);
 
-            head.Play();
-            trail.Play();
+            if (pixelRenderer != null)
+            {
+                LookAt(target - start);
+                pixelRenderer.sprite = flightSprite;
+                pixelRenderer.enabled = true;
+            }
+            else
+            {
+                head.Play();
+                trail.Play();
+            }
 
             Vector3 prev = start;
             float trailDistance = 0f;
@@ -61,12 +90,15 @@ namespace _KTH._02_Scripts.CoreLib.Effect
                 LookAt(pos - prev);
                 transform.position = pos;
 
-                float step = Vector3.Distance(prev, pos);
-                trailDistance += step;
-                while (trailDistance >= trailSpacing)
+                if (pixelRenderer == null)
                 {
-                    trailDistance -= trailSpacing;
-                    EmitTrail(Vector3.Lerp(pos, prev, trailDistance / step)); 
+                    float step = Vector3.Distance(prev, pos);
+                    trailDistance += step;
+                    while (trailDistance >= trailSpacing)
+                    {
+                        trailDistance -= trailSpacing;
+                        EmitTrail(Vector3.Lerp(pos, prev, trailDistance / step));
+                    }
                 }
 
                 prev = pos;
@@ -75,9 +107,25 @@ namespace _KTH._02_Scripts.CoreLib.Effect
 
             transform.position = target;
             head.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            impact.Play();
+            float remainingDelay = returnDelay;
+            if (pixelRenderer != null && hitFrames != null && hitFrames.Length > 0)
+            {
+                const float frameTime = 1f / 30f;
+                foreach (var frame in hitFrames)
+                {
+                    pixelRenderer.sprite = frame;
+                    yield return new WaitForSeconds(frameTime);
+                }
+                pixelRenderer.enabled = false;
+                remainingDelay = Mathf.Max(0f, returnDelay - hitFrames.Length * frameTime);
+            }
+            else
+            {
+                if (pixelRenderer != null) pixelRenderer.enabled = false;
+                impact.Play();
+            }
 
-            yield return new WaitForSeconds(returnDelay);
+            yield return new WaitForSeconds(remainingDelay);
             PoolManager.Instance.Push(this);
         }
 

@@ -52,8 +52,12 @@ namespace _KTH._02_Scripts.Shop
 
         private void OnBuyClicked()
         {
-            if (currentData != null && shopUI != null && shopUI.TryBuy(currentData))
+            if (currentData == null || shopUI == null) return;
+
+            if (shopUI.TryBuy(currentData))
                 CloseInfo();
+            else
+                csiimnida.CSILib.SoundManager.RunTime.SoundManager.Instance?.PlaySound("실패불가음");
         }
 
         public void CloseInfo()

@@ -11,30 +11,34 @@ namespace _00_Members._JJB.Script
 {
     public class JJBWaveManager : MonoSingleton<JJBWaveManager>
     {
-        [Header("Stage Settings")]
-        [SerializeField] private StageData[] stages = new StageData[4];
-
+        private StageData stage;
         public event Action<JJBSpawnGroup> SpawnRequested;
         public event Action<JJBWaveData, Action> OnWaveStarted;
+        public event Action WaveBeginning;
         public event Action<int, int> OnWaveCleared;
         public event Action<int> OnStageCleared;
         public event Action<bool> WaveCompleted;
         public event Action<Action> OnBossIncoming;
-        private int stageIndex;
+        
         private int waveIndex;
 
         private int aliveEnemyCount;
         private bool isRunning;
 
-        public int CurrentStageNumber => stageIndex + 1;
+        public int CurrentStageNumber => stage.stageNum-1;
         public int CurrentWaveNumber => waveIndex + 1;
+
+        public void Init(StageData _stage)
+        {
+            stage = _stage;
+        }
         
         public void StartWave()
         {
             if (isRunning)
                 return;
 
-            if (stages == null || stages.Length != 4)
+            if (stage == null)
             {
                 return;
             }
@@ -58,7 +62,6 @@ namespace _00_Members._JJB.Script
 
         private IEnumerator RunAllWaves()
         {
-            StageData stage = stages[stageIndex];
             List<JJBWaveData> waves = stage != null ? stage.waveList : null;
 
             if (waves == null || waves.Count == 0)
@@ -77,6 +80,7 @@ namespace _00_Members._JJB.Script
                     yield break;
                 }
 
+                WaveBeginning?.Invoke();
                 if (OnWaveStarted != null)
                 {
                     bool readyToSpawn = false;
