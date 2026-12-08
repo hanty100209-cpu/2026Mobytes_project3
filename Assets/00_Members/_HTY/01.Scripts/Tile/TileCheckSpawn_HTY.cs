@@ -126,7 +126,8 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 
         var unitChangeWall = addChild.AddComponent<UnitChangeWall_HTY>();
         var unitColl = addChild.AddComponent<CircleCollider2D>();
-        unitColl.radius = 0.45f;
+        unitColl.offset = new Vector2(0f, 0.38f);
+        unitColl.radius = 0.48f;
         unitColl.isTrigger = true;
         unitChangeWall.InitData(cell,_highlighter);
     }

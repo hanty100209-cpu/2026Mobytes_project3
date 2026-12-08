@@ -12,6 +12,7 @@ namespace _KTH._02_Scripts.CoreLib.Effect
         [SerializeField] private ParticleSystem impact;
         [SerializeField] private Sprite flightSprite;
         [SerializeField] private Sprite[] hitFrames;
+        [SerializeField] private Vector2 launchOffset;
 
         [SerializeField] private float speed = 30f;
         [SerializeField] private float maxTravelTime = 0.18f;
@@ -48,15 +49,21 @@ namespace _KTH._02_Scripts.CoreLib.Effect
             if (pixelRenderer != null) pixelRenderer.enabled = false;
         }
 
-        public void Launch(Vector3 start, Vector3 target, float visualDelay = 0f)
+        public void Launch(Transform origin, Vector3 target, float visualDelay = 0f)
         {
-            StartCoroutine(FlyRoutine(start, target, visualDelay));
+            StartCoroutine(FlyRoutine(origin, target, visualDelay));
         }
 
-        private IEnumerator FlyRoutine(Vector3 start, Vector3 target, float visualDelay)
+        private IEnumerator FlyRoutine(Transform origin, Vector3 target, float visualDelay)
         {
             if (visualDelay > 0f) yield return new WaitForSeconds(visualDelay);
+            if (origin == null)
+            {
+                PoolManager.Instance?.Push(this);
+                yield break;
+            }
 
+            Vector3 start = origin.TransformPoint(launchOffset);
             target.z = start.z;
             transform.position = start;
 
@@ -81,6 +88,7 @@ namespace _KTH._02_Scripts.CoreLib.Effect
             float timer = 0f;
             while (timer < travelTime)
             {
+                yield return null;
                 timer += Time.deltaTime;
                 float t = Mathf.Clamp01(timer / travelTime);
 
@@ -102,7 +110,6 @@ namespace _KTH._02_Scripts.CoreLib.Effect
                 }
 
                 prev = pos;
-                yield return null;
             }
 
             transform.position = target;

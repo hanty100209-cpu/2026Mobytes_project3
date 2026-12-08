@@ -316,7 +316,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerSpawn_HTY
   _currentUnit: {fileID: 11400000, guid: 9bb3a982d11bcbb4aa66a91f9297a419, type: 2}
   cardIcon: {fileID: 6099999999720493311}
-  cardName: {fileID: 675422954020236795}
   rankText: {fileID: 930713584437961766}
   rankBadge: {fileID: 6099999999720493285}
   cardFrame: {fileID: 6089866597163488240}
@@ -400,6 +399,8 @@ MonoBehaviour:
   - {fileID: 57183435}
   _towerGhost: {fileID: 1337846670}
   _highlight: {fileID: 1387218339}
+  combatTabs: {fileID: 0}
+  placementStartButton: {fileID: 0}
   _checkTile: {fileID: 1387218340}
   _canSpawn: 0
 --- !u!4 &80980511
@@ -589,50 +590,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 119134144}
   m_CullTransparentMesh: 1
---- !u!1 &126528661
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 126528663}
-  - component: {fileID: 126528662}
-  m_Layer: 0
-  m_Name: ResourceManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &126528662
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 126528661}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0c8d863df4ad470ab85b61874bde668c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_00_Members._JJB.Script.Resource.JJBWaveRewardGiver
---- !u!4 &126528663
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 126528661}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &147552656
 GameObject:
   m_ObjectHideFlags: 0
@@ -1031,10 +988,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._JJB.Script.StageClearPanelUI
   rewardList: {fileID: 0}
+  resultPanel: {fileID: 0}
   panel: {fileID: 1974371576}
   panelCanvasGroup: {fileID: 1974371578}
   rewardText: {fileID: 0}
+  clearTitle: {fileID: 0}
+  rewardCard: {fileID: 0}
+  returnButton: {fileID: 0}
+  mvpCard: {fileID: 0}
+  mvpPortrait: {fileID: 0}
+  mvpName: {fileID: 0}
+  mvpDamage: {fileID: 0}
+  mvpKills: {fileID: 0}
+  mvpDps: {fileID: 0}
   fadeDuration: 0.4
+  defeatPanel: {fileID: 0}
 --- !u!1 &283535818
 GameObject:
   m_ObjectHideFlags: 0
@@ -1097,11 +1065,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f413c496c38b9541af57db18bb79a67, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_JJB.Script.JJBWaveManager
-  stages:
-  - {fileID: 11400000, guid: 1ee396826f351e34c99db7b39fa67beb, type: 2}
-  - {fileID: 11400000, guid: f80b50b85ea76594e81a49af66c5bf6d, type: 2}
-  - {fileID: 11400000, guid: c3c6ebc752e95b44492bda86f6982b51, type: 2}
-  - {fileID: 11400000, guid: ed10b9b71be6f9b4fb41a7ea4435a0ce, type: 2}
 --- !u!114 &283535822
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2262,6 +2225,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 6043212501493721000}
   questCloseButton: {fileID: 0}
+  fitPortraitPopups: 0
 --- !u!114 &747162751
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2570,55 +2534,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 790719994}
   m_CullTransparentMesh: 1
---- !u!1 &817106188
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 817106190}
-  - component: {fileID: 817106189}
-  m_Layer: 0
-  m_Name: ScrollingManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &817106189
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 817106188}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b92fe0ca0587884187b14962cf5e597, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TouchCameraScroll_HTY
-  scrollSpeed: 0.01
-  invertDirection: 0
-  minY: -10
-  maxY: 10
-  blockOnUI: 1
---- !u!4 &817106190
+--- !u!4 &817106190 stripped
 Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+  m_PrefabInstance: {fileID: 6250746814928592799}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 817106188}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &914396141
 GameObject:
   m_ObjectHideFlags: 0
@@ -4749,6 +4669,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b528d8dc628f14049a38dfe3b4c90598, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Utilti_HTY
+  _mainCam: {fileID: 0}
   unitList: {fileID: 11400000, guid: 02bf76ef6c6eceb40bc5740a5af70861, type: 2}
   _ghost: {fileID: 1337846669}
   _surface: {fileID: 2093492070}
@@ -6792,6 +6713,7 @@ MonoBehaviour:
   pausePopup: {fileID: 6043212501493721000}
   resumeButton: {fileID: 6043212501493721003}
   popupBackdrop: {fileID: 747162751}
+  battleSpeedText: {fileID: 0}
 --- !u!114 &6043212501493721005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7560,6 +7482,63 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1001 &6250746814928592799
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 117590953783490069, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9193075005491542851, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
+      propertyPath: m_Name
+      value: ScrollingManager
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
 --- !u!114 &6937609719510461856
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7976,11 +7955,10 @@ SceneRoots:
   - {fileID: 89051077}
   - {fileID: 2093492072}
   - {fileID: 77720799}
-  - {fileID: 126528663}
   - {fileID: 19810931}
   - {fileID: 437568654}
   - {fileID: 202373457}
-  - {fileID: 817106190}
+  - {fileID: 6250746814928592799}
   - {fileID: 1422622571}
   - {fileID: 1224260093}
   - {fileID: 583977428}
