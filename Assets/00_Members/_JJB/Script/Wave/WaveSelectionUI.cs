@@ -5,14 +5,14 @@ namespace _00_Members._JJB.Script.Wave
 {
     public class WaveSelectionUI : MonoBehaviour
     {
-        [SerializeField] private GameObject selectPanel;
-
-        private JJBWaveManager waveManager;
+        [SerializeField] private GameObject[] selectPanels;
+        [SerializeField] private JJBWaveManager waveManager;
+        
         private Action onSelectionComplete;
-
+        
         private void Awake()
         {
-            selectPanel.SetActive(false);
+            SetPanelsActive(true);
         }
 
         private void Start()
@@ -24,7 +24,7 @@ namespace _00_Members._JJB.Script.Wave
                 return;
             }
             
-            waveManager.OnCharacterSelectRequested += OpenPanel;
+            waveManager.OnCharacterSelectRequested += OpenPanels;
         }
 
         private void OnDestroy()
@@ -34,27 +34,68 @@ namespace _00_Members._JJB.Script.Wave
                 return;
             }
 
-            waveManager.OnCharacterSelectRequested -= OpenPanel;
+            waveManager.OnCharacterSelectRequested -= OpenPanels;
         }
 
-        private void OpenPanel(Action onComplete)
+        private void OpenPanels(Action onComplete)
         {
             onSelectionComplete = onComplete;
-            selectPanel.SetActive(true);
+            SetPanelsActive(true);
         }
 
         public void CompleteSelection()
         {
-            if (onSelectionComplete == null)
+            if (!IsAnyPanelActive())
             {
                 return;
             }
-            
-            selectPanel.SetActive(false);
 
-            Action callback = onSelectionComplete;
-            onSelectionComplete = null;
-            callback?.Invoke();
+            SetPanelsActive(false);
+
+            if (onSelectionComplete != null)
+            {
+                Action callback = onSelectionComplete;
+                onSelectionComplete = null;
+                callback.Invoke();
+            }
+            else if (waveManager != null)
+            {
+                waveManager.StartWave();
+            }
+        }
+
+        private void SetPanelsActive(bool isActive)
+        {
+            if (selectPanels == null)
+            {
+                return;
+            }
+
+            foreach (GameObject panel in selectPanels)
+            {
+                if (panel != null)
+                {
+                    panel.SetActive(isActive);
+                }
+            }
+        }
+
+        private bool IsAnyPanelActive()
+        {
+            if (selectPanels == null)
+            {
+                return false;
+            }
+
+            foreach (GameObject panel in selectPanels)
+            {
+                if (panel != null && panel.activeSelf)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

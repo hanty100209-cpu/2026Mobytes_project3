@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using _KTH._02_Scripts.UnitBuff;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace _00_Members._KTH._02_Scripts.Units
         public Vector3 FootPosition => RendererCompo != null ? RendererCompo.transform.position : transform.position;
         public int AbsorbedByproduct { get; private set; }
         public UnitBuffInfo BuffInfo { get; private set; }
+        public bool CanAbsorbByproduct => BuffInfo.Required > 0;
         
         private readonly List<ByproductBuff> acquiredBuffs = new();
         private readonly List<ByproductBuff> remainingBuffs = new()
@@ -58,7 +60,7 @@ namespace _00_Members._KTH._02_Scripts.Units
             }
 
             Data = data;
-            RendererCompo.Init(data.Visual.Prefab, spriteRenderer, data.Visual.VisualSprite, data.ID == 2007);
+            RendererCompo.Init(data.Visual.Prefab, spriteRenderer, data.Visual.VisualSprite);
             RendererCompo.SetByproductAura(0);
             AttackCompo.Initialize(data, this);
             BuffInfo = new UnitBuffInfo(Data.Name, 0, 0, StageCosts[0], acquiredBuffs);
@@ -66,13 +68,17 @@ namespace _00_Members._KTH._02_Scripts.Units
         }
         
         private static readonly int[] StageCosts = { 3, 8, 10, 14 };
+        private static readonly int MaxByproduct = StageCosts.Sum();
 
-        public void AbsorbByproduct(int amount)
+        public int AbsorbByproduct(int amount)
         {
-            AbsorbedByproduct += amount;
+            if (!CanAbsorbByproduct || amount <= 0) return 0;
+
+            int absorbed = Mathf.Min(amount, MaxByproduct - AbsorbedByproduct);
+            AbsorbedByproduct += absorbed;
 
             int stage = BuffInfo.Stage;
-            int progress = BuffInfo.Progress + amount;
+            int progress = BuffInfo.Progress + absorbed;
 
             while (stage < StageCosts.Length && progress >= StageCosts[stage])
             {
@@ -87,6 +93,7 @@ namespace _00_Members._KTH._02_Scripts.Units
             int required = stage < StageCosts.Length ? StageCosts[stage] : 0;
             if (stage != BuffInfo.Stage) RendererCompo.SetByproductAura(stage);
             BuffInfo = new UnitBuffInfo(Data.Name, stage, progress, required, acquiredBuffs);
+            return absorbed;
         }
         
         public float GetByproductBonus(ByproductBuff buff)

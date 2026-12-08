@@ -8,7 +8,7 @@ namespace _00_Members._JJB.Script
     public class JJBTowerHealthBarUI : MonoBehaviour
     {
         [SerializeField] private JHY_HealthModule healthModule;
-        [SerializeField] private Image fillImage;
+        [SerializeField] private Transform fillImage;
 
         private int maxHealth;
 
@@ -32,8 +32,8 @@ namespace _00_Members._JJB.Script
 
         private void Refresh()
         {
-            int current = healthModule.Health;
-            fillImage.fillAmount = maxHealth > 0 ? (float)current / maxHealth : 0f;
+            float health = Mathf.Clamp01((float)healthModule.Health/ healthModule.MaxHealth);
+            fillImage.localScale = new Vector3(health, fillImage.localScale.y, fillImage.localScale.z);
         }
     }
 }
