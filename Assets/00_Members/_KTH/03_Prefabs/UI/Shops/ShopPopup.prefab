@@ -203,6 +203,26 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2100250001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1708156184106802296}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0da6d1aca89a40e3bc9e8b6afef34117, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.Shop.InformUI
+  panelRoot: {fileID: 1708156184106802296}
+  iconImage: {fileID: 4825935655678660854}
+  nameText: {fileID: 3098106443164120763}
+  descText: {fileID: 834737788504847294}
+  priceText: {fileID: 5890315148196761015}
+  countText: {fileID: 0}
+  buyBtn: {fileID: 8224976545286652255}
+  closeBtn: {fileID: 2162394769553517255}
 --- !u!1 &2520550818755945745
 GameObject:
   m_ObjectHideFlags: 0
@@ -562,6 +582,7 @@ GameObject:
   - component: {fileID: 7725567922120151566}
   - component: {fileID: 961457486194240420}
   - component: {fileID: 400694846904901834}
+  - component: {fileID: 5357394235707480388}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -688,6 +709,46 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5357394235707480388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3732091102620673263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:5df7d07de4aaec941bc1aeaaa97c32aa
+    m_TableEntryReference:
+      m_KeyId: 1921616265216
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 400694846904901834}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4135288665988759906
 GameObject:
   m_ObjectHideFlags: 0
@@ -1236,22 +1297,3 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &2100250001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1708156184106802296}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0da6d1aca89a40e3bc9e8b6afef34117, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.Shop.InformUI
-  panelRoot: {fileID: 1708156184106802296}
-  iconImage: {fileID: 4825935655678660854}
-  nameText: {fileID: 3098106443164120763}
-  descText: {fileID: 834737788504847294}
-  priceText: {fileID: 5890315148196761015}
-  buyBtn: {fileID: 8224976545286652255}
-  closeBtn: {fileID: 2162394769553517255}

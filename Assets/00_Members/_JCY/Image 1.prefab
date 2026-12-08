@@ -280,6 +280,7 @@ GameObject:
   - component: {fileID: 502603598259444327}
   - component: {fileID: 8556612805855895322}
   - component: {fileID: 6913198075579085310}
+  - component: {fileID: 2053017011989565072}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -406,6 +407,46 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2053017011989565072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4679239125129655928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:5df7d07de4aaec941bc1aeaaa97c32aa
+    m_TableEntryReference:
+      m_KeyId: 1913424789504
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 6913198075579085310}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5221201293586053591
 GameObject:
   m_ObjectHideFlags: 0
@@ -501,7 +542,11 @@ MonoBehaviour:
   name: {fileID: 7362797191272197624}
   _image: {fileID: 5783529791459162316}
   buttonImage: {fileID: 4108887856354704901}
+  buttonglow: {fileID: 0}
   duration: 1
+  _particleUI: {fileID: 0}
+  _particle: {fileID: 0}
   rareBackground: {r: 0.41960785, g: 0.49803922, b: 0.6156863, a: 1}
   superRareBackground: {r: 0.5176471, g: 0.37254903, b: 0.6862745, a: 1}
   ultraRareBackground: {r: 0.70980394, g: 0.5137255, b: 0.19215687, a: 1}
+  tum: 0.15

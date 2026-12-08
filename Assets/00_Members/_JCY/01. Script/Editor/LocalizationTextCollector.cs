@@ -50,12 +50,22 @@ public class LocalizationTextCollector : EditorWindow
     Vector2 scroll;
     bool scanned;
 
+    int tab;
+
     [MenuItem("Tools/Localization/한국어 텍스트 수집기")]
     static void Open() => GetWindow<LocalizationTextCollector>("한국어 텍스트 수집기");
 
     // ───────────────────────────── 화면 ─────────────────────────────
 
     void OnGUI()
+    {
+        tab = GUILayout.Toolbar(tab, new[] { "텍스트 수집", "연결 해제" }, GUILayout.Height(24));
+        EditorGUILayout.Space();
+        if (tab == 0) DrawCollectTab();
+        else DrawUnlinkTab();
+    }
+
+    void DrawCollectTab()
     {
         EditorGUILayout.LabelField("1. 기본 설정", EditorStyles.boldLabel);
         DrawSetupState();
@@ -571,6 +581,250 @@ public class LocalizationTextCollector : EditorWindow
         string key = Regex.Replace(raw, "[^A-Za-z0-9_]+", "_");
         key = Regex.Replace(key, "_+", "_").Trim('_');
         return string.IsNullOrEmpty(key) ? "text" : key;
+    }
+
+    // ───────────────────────────── 연결 해제 ─────────────────────────────
+
+    class UnlinkEntry
+    {
+        public long Id;
+        public string Key;
+        public string Value;
+        public string Note;
+        public bool Include;
+    }
+
+    // 코드가 실행 중에 내용을 바꾸는 것으로 확인됐거나 거의 확실한 키 (2026-12 검사 결과). 불러올 때 미리 체크됨
+    static readonly HashSet<string> SuggestedUnlinkKeys = new HashSet<string>
+    {
+        // 코드에서 직접 바꾸는 것 확인
+        "ItemTemplate_Owned_Count", "MapSkillTemplate_Owned_Count",
+        "JJBScene_AbsorptionStage", "Unit_Absorption_Stage",
+        "Main_1_Stage_text", "GachaHistoryRow_DrawCount",
+        "Image_Text_TMP", "Image_1_Text_TMP_1",
+        // 캐릭터·스킬 데이터 자리
+        "CharacterInfoPopup_Name", "CharacterInfoPopup_Required_Character_Name",
+        "CharacterInformUI_Name", "CharacterInformUI_Description", "CharacterInformUI_SkillName",
+        "EnhancementResultPopup_Character_Name", "EnhancementResultPopup_Before_After",
+        "EnhancementRowTemplate_Effect", "EffectRowTemplate_EffectLabel",
+        "JJBScene_UnitName", "JJBScene_EffectLabel", "JJBScene_EffectLabel_2", "JJBScene_EffectLabel_3",
+        "Image_Text_TMP_1",
+        // 아이템·상점·맵 스킬 데이터 자리
+        "ItemTemplate_Item_Name", "ItemTemplate_Rarity_Text",
+        "ShopTemplate_Item_Name", "ShopTemplate_Effect_Text", "ShopTemplate_Stage_Text",
+        "MapSkillTemplate_HTYRemake_Skill_Name", "MapSkillTemplate_HTYRemake_Effect_Text",
+        "MapSkillTemplate_Cooldown_Text", "JJBScene_Skill_Name", "JJBScene_Effect_Text",
+        // 퀘스트·메시지
+        "ListTemplate_QuestName", "Main_1_Nickname", "Main_1_Message", "Main_1_Question",
+        "JCY_Title_Text_TMP_1",
+    };
+
+    // 직접 보고 판단해야 하는 키 (체크하지 않고 표시만 함)
+    static readonly HashSet<string> ReviewUnlinkKeys = new HashSet<string>
+    {
+        "Popup_Text_TMP", "Main_1_NoticeMessage", "Main_1_NoticeMessage_2",
+        "EnhancementResultPopup_Stat_Name", "EnhancementResultPopup_Stat_Name_2", "EnhancementResultPopup_Stat_Name_3",
+        "ItemTemplate_NameText", "CharacterInformUI_Text_TMP",
+    };
+
+    readonly List<UnlinkEntry> unlinkEntries = new List<UnlinkEntry>();
+    string unlinkFilter = "";
+    Vector2 unlinkScroll;
+    int removedCount, revertedCount;
+
+    void DrawUnlinkTab()
+    {
+        EditorGUILayout.HelpBox(
+            "코드가 내용을 바꾸는 텍스트처럼 연결하면 안 되는 키를 골라서,\n" +
+            "모든 씬·Prefab에서 Localize String Event를 제거하고 테이블에서도 키를 지웁니다.\n" +
+            "텍스트에 적힌 글 내용은 바뀌지 않습니다.",
+            MessageType.Info);
+
+        tableName = EditorGUILayout.TextField("String Table 이름", tableName);
+        searchFolder = FolderField("찾을 폴더", searchFolder);
+
+        if (GUILayout.Button("테이블에서 키 불러오기", GUILayout.Height(28)))
+            LoadUnlinkEntries();
+
+        if (unlinkEntries.Count == 0) return;
+
+        EditorGUILayout.Space();
+        unlinkFilter = EditorGUILayout.TextField("검색 (키 또는 한국어)", unlinkFilter);
+        var visible = unlinkEntries.Where(e =>
+            string.IsNullOrEmpty(unlinkFilter) ||
+            e.Key.IndexOf(unlinkFilter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+            e.Value.Contains(unlinkFilter)).ToList();
+
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("보이는 것 전체 선택")) visible.ForEach(e => e.Include = true);
+            if (GUILayout.Button("보이는 것 전체 해제")) visible.ForEach(e => e.Include = false);
+            if (GUILayout.Button("추천 항목만 선택")) unlinkEntries.ForEach(e => e.Include = SuggestedUnlinkKeys.Contains(e.Key));
+        }
+
+        EditorGUILayout.LabelField($"선택 {unlinkEntries.Count(e => e.Include)}개 / 전체 {unlinkEntries.Count}개", EditorStyles.miniBoldLabel);
+
+        unlinkScroll = EditorGUILayout.BeginScrollView(unlinkScroll);
+        foreach (var e in visible)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                e.Include = EditorGUILayout.Toggle(e.Include, GUILayout.Width(18));
+                EditorGUILayout.LabelField(e.Key, GUILayout.Width(300));
+                EditorGUILayout.LabelField(OneLine(e.Value), GUILayout.MinWidth(120));
+                if (!string.IsNullOrEmpty(e.Note))
+                    EditorGUILayout.LabelField(e.Note, EditorStyles.miniLabel, GUILayout.Width(70));
+            }
+        }
+        EditorGUILayout.EndScrollView();
+
+        using (new EditorGUI.DisabledScope(!unlinkEntries.Any(e => e.Include)))
+        {
+            if (GUILayout.Button($"선택한 키 연결 해제 ({unlinkEntries.Count(e => e.Include)}개)", GUILayout.Height(32)))
+                ApplyUnlink();
+        }
+    }
+
+    void LoadUnlinkEntries()
+    {
+        unlinkEntries.Clear();
+        var collection = LocalizationEditorSettings.GetStringTableCollection(tableName);
+        if (collection == null)
+        {
+            ShowNotification(new GUIContent($"'{tableName}' 테이블이 없습니다."));
+            return;
+        }
+
+        var ko = collection.GetTable(new LocaleIdentifier(SourceLocale)) as StringTable;
+        foreach (var shared in collection.SharedData.Entries)
+        {
+            string value = "";
+            if (ko != null && ko.TryGetValue(shared.Id, out var entry) && entry != null)
+                value = entry.Value ?? "";
+
+            bool suggested = SuggestedUnlinkKeys.Contains(shared.Key);
+            unlinkEntries.Add(new UnlinkEntry
+            {
+                Id = shared.Id,
+                Key = shared.Key,
+                Value = value,
+                Include = suggested,
+                Note = suggested ? "추천" : ReviewUnlinkKeys.Contains(shared.Key) ? "확인 필요" : "",
+            });
+        }
+        unlinkEntries.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+    }
+
+    void ApplyUnlink()
+    {
+        var selected = unlinkEntries.Where(e => e.Include).ToList();
+        if (!EditorUtility.DisplayDialog("연결 해제",
+                $"{selected.Count}개 키의 Localize String Event를 '{searchFolder}' 안의 모든 씬·Prefab에서 제거하고,\n" +
+                $"'{tableName}' 테이블에서 키를 지웁니다. 씬·Prefab 파일이 수정·저장됩니다.\n\n계속할까요?",
+                "진행", "취소"))
+            return;
+
+        var collection = LocalizationEditorSettings.GetStringTableCollection(tableName);
+        if (collection == null) return;
+
+        var ids = new HashSet<long>(selected.Select(e => e.Id));
+        var idTexts = selected.Select(e => e.Id.ToString()).ToArray();
+        bool Mentions(string path)
+        {
+            string text = System.IO.File.ReadAllText(path);
+            return idTexts.Any(id => text.Contains(id));
+        }
+
+        removedCount = revertedCount = 0;
+
+        // 원본(중첩·베이스) Prefab부터 처리해야 이를 물려받은 Prefab·씬에서 중복 작업이 없음
+        var prefabPaths = FindPrefabPaths().Where(Mentions)
+            .OrderBy(p => AssetDatabase.GetDependencies(p, true).Count(d => d.EndsWith(".prefab")))
+            .ToList();
+        var scenePaths = AssetDatabase.FindAssets("t:Scene", new[] { searchFolder })
+            .Select(AssetDatabase.GUIDToAssetPath)
+            .Where(p => p.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
+            .Where(Mentions)
+            .ToList();
+
+        try
+        {
+            for (int i = 0; i < prefabPaths.Count; i++)
+            {
+                string path = prefabPaths[i];
+                EditorUtility.DisplayProgressBar("연결 해제 (Prefab)", path, (float)i / prefabPaths.Count);
+
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    if (UnlinkIn(new[] { root }, collection, ids))
+                        PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+
+            if (scenePaths.Count > 0)
+                ForEachScene(scenePaths, "연결 해제 (씬)", (scene, path) =>
+                    UnlinkIn(scene.GetRootGameObjects(), collection, ids));
+
+            // 모든 파일에서 연결을 뗀 다음에 테이블에서 키 삭제
+            foreach (var id in ids)
+                collection.RemoveEntry(id);
+        }
+        finally
+        {
+            EditorUtility.ClearProgressBar();
+            foreach (var table in collection.StringTables)
+                EditorUtility.SetDirty(table);
+            EditorUtility.SetDirty(collection.SharedData);
+            AssetDatabase.SaveAssets();
+        }
+
+        EditorUtility.DisplayDialog("완료",
+            $"제거한 Localize String Event: {removedCount}개\n" +
+            $"씬·Prefab 인스턴스에서 되돌린 키 변경: {revertedCount}개\n" +
+            $"테이블에서 지운 키: {ids.Count}개",
+            "확인");
+
+        LoadUnlinkEntries();
+    }
+
+    bool UnlinkIn(IEnumerable<GameObject> roots, StringTableCollection collection, HashSet<long> ids)
+    {
+        bool changed = false;
+        foreach (var root in roots.ToList())
+        foreach (var lse in root.GetComponentsInChildren<LocalizeStringEvent>(true).ToList())
+        {
+            if (!PointsTo(lse, collection, ids)) continue;
+
+            if (!PrefabUtility.IsPartOfPrefabInstance(lse) || PrefabUtility.IsAddedComponentOverride(lse))
+            {
+                // 이 파일에서 붙인 컴포넌트 → 제거
+                DestroyImmediate(lse);
+                removedCount++;
+            }
+            else
+            {
+                // 원본 Prefab에서 물려받은 컴포넌트 → 이 인스턴스에서 바꾼 키만 원래대로 되돌림
+                // (원본 쪽 컴포넌트는 그 Prefab을 처리할 때 제거됨)
+                PrefabUtility.RevertObjectOverride(lse, InteractionMode.AutomatedAction);
+                revertedCount++;
+            }
+            changed = true;
+        }
+        return changed;
+    }
+
+    static bool PointsTo(LocalizeStringEvent lse, StringTableCollection collection, HashSet<long> ids)
+    {
+        var reference = lse.StringReference;
+        if (reference == null || reference.IsEmpty) return false;
+        if (LocalizationEditorSettings.GetStringTableCollection(reference.TableReference) != collection) return false;
+        var entry = collection.SharedData.GetEntryFromReference(reference.TableEntryReference);
+        return entry != null && ids.Contains(entry.Id);
     }
 
     // ───────────────────────────── 경로·씬 도우미 ─────────────────────────────
