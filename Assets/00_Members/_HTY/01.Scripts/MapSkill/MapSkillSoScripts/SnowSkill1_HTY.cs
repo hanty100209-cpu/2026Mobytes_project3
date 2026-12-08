@@ -1,4 +1,5 @@
 using _00_Members._JJB.Script;
+using _JHY.Scripts;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -38,10 +39,7 @@ public class SnowSkill1_HTY : MonoBehaviour
     private void Start()
     {
         _tileMap = TileMap_HTY.Instance;
-
-        Grid grid = _tileMap.GetComponent<Grid>();
-        Vector3Int cellInt = grid.WorldToCell(transform.position);
-        _originCell = new Vector2Int(cellInt.x + TileMap_HTY._offsetX, cellInt.y + TileMap_HTY._offsetY);
+        _originCell = _tileMap.WorldToCell(transform.position);
 
         RegisCells();
         StartCoroutine(CoCheckArea());
@@ -67,7 +65,9 @@ public class SnowSkill1_HTY : MonoBehaviour
     private IEnumerator CoCheckArea()
     {
         WaitForSeconds wait = new WaitForSeconds(_checkInterval);
-        Vector3 centerPos = transform.position + new Vector3(_size.x * 0.5f - 0.5f, _size.y * 0.5f - 0.5f, 0f);
+        Vector3 minCenter = _tileMap.CellToWord(_originCell);
+        Vector3 maxCenter = _tileMap.CellToWord(_originCell + _size - Vector2Int.one);
+        Vector3 centerPos = (minCenter + maxCenter) * 0.5f;
         Vector2 boxSize = new Vector2(_size.x * 0.9f, _size.y * 0.9f);
 
         HashSet<GameObject> detectFrame = new();
@@ -84,8 +84,11 @@ public class SnowSkill1_HTY : MonoBehaviour
 
             foreach (var hit in hits)
             {
-                if (hit.TryGetComponent(out _JHY.Scripts.JHY_HealthModule enemyHealth))
+                JHY_HealthModule enemyHealth = hit.GetComponentInParent<JHY_HealthModule>();
+                if (enemyHealth != null)
                 {
+                    if (enemyHealth.IsDead) continue;
+
                     GameObject enemyObj = enemyHealth.gameObject;
                     detectFrame.Add(enemyObj);
 
@@ -94,13 +97,12 @@ public class SnowSkill1_HTY : MonoBehaviour
                         _currentIn.Add(enemyObj);
                         if (enemyObj.TryGetComponent(out EnemyFSM enemy))
                         {
-                            //enemy.ApplySlow(_slowRate);
+                            enemy.ApplySlow(_slowRate);
                         }
                     }
                 }
             }
 
-            // 범위를 벗어났거나 죽은(null) 적만 필터링
             foreach (var enemyObj in _currentIn)
             {
                 if (enemyObj == null || !detectFrame.Contains(enemyObj))
@@ -113,7 +115,7 @@ public class SnowSkill1_HTY : MonoBehaviour
             {
                 if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
                 {
-                    //enemy.RemoveSlow(_slowRate);
+                    enemy.RemoveSlow();
                 }
                 _currentIn.Remove(enemyObj);
             }
@@ -129,7 +131,7 @@ public class SnowSkill1_HTY : MonoBehaviour
         {
             if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
             {
-                //enemy.RemoveSlow(_slowRate);
+                enemy.RemoveSlow();
             }
         }
 

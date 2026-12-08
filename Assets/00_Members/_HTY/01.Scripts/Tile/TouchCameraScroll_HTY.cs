@@ -53,7 +53,7 @@ public class TouchCameraScroll_HTY : MonoBehaviour//블로그 & ai 사용 컴포
 
     private void OnFingerDown(Finger finger)
     {
-        if (finger.index != 0) return;
+        if (finger.index != 0 || isExternallyLocked) return; 
 
         if (blockOnUI && IsPointerOverUI(finger.screenPosition))
         {
@@ -69,6 +69,7 @@ public class TouchCameraScroll_HTY : MonoBehaviour//블로그 & ai 사용 컴포
                 _targetY = targetCamera.transform.position.y;
         }
     }
+
 
     private void OnFingerMove(Finger finger)
     {
@@ -89,12 +90,13 @@ public class TouchCameraScroll_HTY : MonoBehaviour//블로그 & ai 사용 컴포
 
     private void LateUpdate()
     {
-        if (targetCamera == null) return;
+        if (targetCamera == null || isExternallyLocked) return;
 
         Vector3 pos = targetCamera.transform.position;
         pos.y = Mathf.Lerp(pos.y, _targetY, Time.unscaledDeltaTime * smoothTime);
         targetCamera.transform.position = pos;
     }
+
 
     private void OnFingerUp(Finger finger)
     {
