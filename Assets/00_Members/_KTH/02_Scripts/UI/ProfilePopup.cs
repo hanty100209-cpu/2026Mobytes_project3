@@ -14,6 +14,8 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private TMP_Text nickname;
         [SerializeField] private TMP_Text userId;
         [SerializeField] private Button copyButton;
+        [SerializeField] private TMP_Text inputName;
+        [SerializeField] private Panels panels;
 
         private static readonly Color32 SelectedColor = new(0, 209, 224, 255);
         private static readonly Color32 IdleColor = new(30, 68, 115, 255);
@@ -66,6 +68,18 @@ namespace _00_Members._KTH._02_Scripts.UI
             settingsContent.SetActive(!showInfo);
             infoTab.color = showInfo ? SelectedColor : IdleColor;
             settingsTab.color = showInfo ? IdleColor : SelectedColor;
+        }
+
+        public void NickNameSet()
+        {
+            if (inputName != null && inputName.text.Length < 7)
+            {
+               nickname.text = inputName.text;
+            }
+            else
+            {
+                panels.Open((int)PopupType.NickName);
+            }
         }
     }
 }
