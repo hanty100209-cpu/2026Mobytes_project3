@@ -34,6 +34,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 
         public Unit Owner => _owner;
         public bool IsDealer { get; private set; }
+        public bool IsPlacementDragging { get; set; }
         public LayerMask EnemyLayer => whatIsEnemy;
         public PoolItemSO AttackEffect => attackEffect;
         public SkillDataSO Skill => skill;
@@ -96,9 +97,9 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
             while (true)
             {
                 float timer = 0f;
-                while (timer < attackCoolTime)
+                while (timer < attackCoolTime || IsPlacementDragging)
                 {
-                    timer += Time.deltaTime * AttackSpeedMultiplier;
+                    if (!IsPlacementDragging) timer += Time.deltaTime * AttackSpeedMultiplier;
                     yield return null;
                 }
 

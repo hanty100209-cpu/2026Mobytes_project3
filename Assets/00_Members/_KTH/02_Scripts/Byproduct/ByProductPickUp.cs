@@ -132,14 +132,35 @@ namespace _KTH._02_Scripts.Byproduct
 
             SweepTo(point);
             int previousStage = target.BuffInfo.Stage;
-            target.AbsorbByproduct(totalAmount);
+            int absorbed = target.AbsorbByproduct(totalAmount);
+            if (absorbed == 0)
+            {
+                ResetItem();
+                return;
+            }
             int newStage = target.BuffInfo.Stage;
 
+            int fullPickups = 0;
+            while (fullPickups < collected.Count && absorbed > 0)
+            {
+                ByProductPickUp pickup = collected[fullPickups];
+                if (absorbed < pickup.amount)
+                {
+                    pickup.amount -= absorbed;
+                    break;
+                }
+
+                absorbed -= pickup.amount;
+                fullPickups++;
+            }
+
             var pool = PoolManager.Instance;
-            for (int i = 1; i < collected.Count; i++)
+            for (int i = 1; i < fullPickups; i++)
                 pool.Push(collected[i]);
-            collected.Clear();
-            pool.Push(this);
+            collected.RemoveRange(0, fullPickups);
+            ResetItem();
+            if (fullPickups > 0)
+                pool.Push(this);
 
             int reachedStage = newStage > previousStage ? newStage : 0;
             target.RendererCompo?.PlayByproductAbsorb(point, reachedStage);
@@ -152,7 +173,7 @@ namespace _KTH._02_Scripts.Byproduct
             foreach (var hit in Physics2D.OverlapPointAll(point))
             {
                 if (hit.transform.root.TryGetComponent(out Unit unit) && unit.Data != null)
-                    return unit;
+                    return unit.CanAbsorbByproduct ? unit : null;
             }
             return null;
         }

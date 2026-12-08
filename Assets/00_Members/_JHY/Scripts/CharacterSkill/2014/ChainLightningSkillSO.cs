@@ -28,6 +28,8 @@ namespace _00_Members._KTH._02_Scripts.Data
 
             for (int i = 0; i <= bounceCount; i++)
             {
+                if (caster.AttackCompo.IsPlacementDragging) yield break;
+
                 hitEnemies.Add(current);
 
                 PlaySkillEffect(current.transform.position, Vector2.right);

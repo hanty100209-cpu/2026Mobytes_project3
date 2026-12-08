@@ -1,5 +1,6 @@
 using _00_Members._KTH._02_Scripts.UI;
 using _00_Members._KTH._02_Scripts.Units;
+using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using static TileMap_HTY;
@@ -7,6 +8,7 @@ using static TileMap_HTY;
 public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     private Transform _unitRoot;
+    private UnitAttackBase _attack;
     private Vector3 _unitPos; // 리백용
     private Vector2Int _unitTilePos; // 리백용
 
@@ -25,6 +27,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
         _dragCamera = Camera.main;
         _highlighter = high;
         _unitRoot = transform.root;
+        if (_unitRoot.TryGetComponent(out Unit unit)) _attack = unit.AttackCompo;
         _unitPos = _unitRoot.position;
         _unitTilePos = new Vector2Int(Mathf.FloorToInt(pos.x) + 1, Mathf.FloorToInt(pos.y) + 1);
     }
@@ -40,6 +43,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
         _grabOffset = (Vector2)_unitRoot.position - pressPoint;
         _dragPointerId = eventData.pointerId;
         _isDrag = true;
+        if (_attack != null) _attack.IsPlacementDragging = true;
         placementHud = FindAnyObjectByType<SpawnManager_HTY>();
         placementHud?.SetPlacementDrag(this, true);
         _unitPosTileChange = _unitTilePos;
@@ -131,6 +135,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
         }
 
         _isDrag = false;
+        if (_attack != null) _attack.IsPlacementDragging = false;
         _highlighter?.TilesReset();
     }
 
