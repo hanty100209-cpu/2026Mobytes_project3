@@ -24,7 +24,6 @@ namespace _00_Members._JJB.Script
         private int waveIndex;
 
         private int aliveEnemyCount;
-        private bool isRunning;
 
         public int CurrentStageNumber => _stage.stageNum-1;
         public int CurrentWaveNumber => waveIndex + 1;
@@ -36,9 +35,6 @@ namespace _00_Members._JJB.Script
         
         public void StartWave()
         {
-            if (isRunning)
-                return;
-
             if (_stage == null)
             {
                 return;
@@ -49,8 +45,7 @@ namespace _00_Members._JJB.Script
                 return;
             }
 
-            isRunning = true;
-            StartCoroutine(RunAllWaves());
+            StartCoroutine(RunWave());
         }
 
         public void NotifyEnemyRemoved()
@@ -61,54 +56,44 @@ namespace _00_Members._JJB.Script
             }
         }
 
-        private IEnumerator RunAllWaves()
+        private IEnumerator RunWave()
         {
             List<JJBWaveData> waves = _stage != null ? _stage.waveList : null;
 
             if (waves == null || waves.Count == 0)
             {
-                isRunning = false;
                 yield break;
             }
 
-            for (waveIndex = 0; waveIndex < waves.Count; waveIndex++)
+            JJBWaveData wave = waves[waveIndex];
+
+            if (wave == null)
             {
-                JJBWaveData wave = waves[waveIndex];
-
-                if (wave == null)
-                {
-                    isRunning = false;
-                    yield break;
-                }
-
-                WaveBeginning?.Invoke();
-                if (OnWaveStarted != null)
-                {
-                    bool readyToSpawn = false;
-                    OnWaveStarted.Invoke(wave, () => readyToSpawn = true);
-                    yield return new WaitUntil(() => readyToSpawn);
-                }
-
-                yield return SpawnWave(wave);
-                yield return new WaitUntil(() => aliveEnemyCount == 0);
-                OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
-
-                if (waveIndex < waves.Count - 1)
-                {
-                    if (OnCharacterSelectRequested != null)
-                    {
-                        bool selectionDone = false;
-                        OnCharacterSelectRequested.Invoke(() => selectionDone = true);
-                        yield return new WaitUntil(() => selectionDone);
-                    }
-
-                    yield return new WaitForSeconds(wave.NextWaveDelay);
-                }
+                yield break;
             }
 
-            isRunning = false;
-            OnStageCleared?.Invoke(CurrentStageNumber);
-            WaveCompleted?.Invoke(true);
+            WaveBeginning?.Invoke();
+            if (OnWaveStarted != null)
+            {
+                bool readyToSpawn = false;
+                OnWaveStarted.Invoke(wave, () => readyToSpawn = true);
+                yield return new WaitUntil(() => readyToSpawn);
+            }
+
+            yield return SpawnWave(wave);
+            yield return new WaitUntil(() => aliveEnemyCount == 0);
+
+            if (waveIndex < waves.Count - 1)
+            {
+                waveIndex++;
+                OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
+            }
+
+            else
+            {
+                OnStageCleared?.Invoke(CurrentStageNumber);
+                WaveCompleted?.Invoke(true);
+            }
         }
 
         private IEnumerator SpawnWave(JJBWaveData wave)

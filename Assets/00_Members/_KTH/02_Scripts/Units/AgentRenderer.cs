@@ -24,6 +24,8 @@ namespace _00_Members._KTH._02_Scripts.Units
         private EffekseerHandle aura = new(-1);
         private int auraStage;
 
+        public Transform SpriteTransform => characterSprite.transform;
+
         public void SetByproductAura(int stage)
         {
             auraStage = stage;

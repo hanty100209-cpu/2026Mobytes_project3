@@ -159,15 +159,12 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 
             if (item is ProjectileEffect projectile)
             {
-                Vector3 start = transform.position;
                 if (projectile.UsesPixelVisual)
                 {
-                    start = _owner.CenterPosition;
-                    start.x += Mathf.Sign(targetPos.x - start.x) * 0.24f;
-                    projectile.Launch(start, targetPos, launchDelay);
+                    projectile.Launch(_owner.RendererCompo.SpriteTransform, targetPos, launchDelay);
                     return;
                 }
-                projectile.Launch(start, targetPos);
+                projectile.Launch(transform, targetPos);
                 return;
             }
 

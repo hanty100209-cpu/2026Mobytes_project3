@@ -1,3 +1,5 @@
+using System;
+using _00_Members._JJB.Script;
 using _KTH._02_Scripts.Loading;
 using _KTH._02_Scripts.ShopItems;
 using UnityEngine;
@@ -12,10 +14,12 @@ namespace _JJB.Script
         [SerializeField] private StageData standaloneStage;
 
         private static readonly Color32 Active = new(18, 177, 213, 255);
-        private static readonly Color32 Inactive = new(43, 74, 112, 255);
+        private static readonly Color32 Inactive = new(0, 0, 0, 255);
 
         private void Start()
         {
+            JJBWaveManager.Instance.OnWaveStarted += (JJBWaveData data, Action act) => gameObject.SetActive(false);
+            JJBWaveManager.Instance.OnWaveCleared += (int a, int b) => gameObject.SetActive(true);
             Select(1);
             var loader = FindAnyObjectByType<LoadManager>();
             if (loader != null && loader.CurrentStageData != null)

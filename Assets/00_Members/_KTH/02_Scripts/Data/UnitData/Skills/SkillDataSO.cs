@@ -29,6 +29,7 @@ namespace _00_Members._KTH._02_Scripts.Data
         [field: SerializeField] public GameObject skillPrefabs;
         [field: SerializeField] public SkillEffectAnchor EffectAnchor { get; private set; } = SkillEffectAnchor.Target;
         [field: SerializeField] public bool RotateEffectToTarget { get; private set; } = true;
+        [field: SerializeField] public bool AnchorShaderToCaster { get; private set; }
 
         public void Use(Unit caster, JHY_HealthModule target)
         {
@@ -36,7 +37,7 @@ namespace _00_Members._KTH._02_Scripts.Data
 
             Vector2 dir = target.transform.position - caster.transform.position;
             if (EffectAnchor == SkillEffectAnchor.Target)
-                PlaySkillEffect(target.transform.position, dir);
+                PlaySkillEffect(target.transform.position, dir, shaderOrigin: AnchorShaderToCaster ? caster.CenterPosition : null);
             else if (EffectAnchor == SkillEffectAnchor.Caster)
                 PlaySkillEffect(caster.CenterPosition, dir);
 
@@ -45,7 +46,7 @@ namespace _00_Members._KTH._02_Scripts.Data
 
         public abstract void Execute(Unit caster, JHY_HealthModule target);
 
-        public void PlaySkillEffect(Vector3 position, Vector2 dir, float visualScale = 1f, bool impactOnly = false)
+        public void PlaySkillEffect(Vector3 position, Vector2 dir, float visualScale = 1f, bool impactOnly = false, Vector3? shaderOrigin = null)
         {
             if (skillPrefabs == null) return;
 
@@ -60,7 +61,7 @@ namespace _00_Members._KTH._02_Scripts.Data
             bool isLeft = dir.x < 0f;
             float angle = Mathf.Atan2(dir.y, isLeft ? -dir.x : dir.x) * Mathf.Rad2Deg;
             fx.transform.rotation = Quaternion.Euler(0f, isLeft ? 180f : 0f, angle);
-            fx.SetPositionAndPlay(position, visualScale, impactOnly);
+            fx.SetPositionAndPlay(position, visualScale, impactOnly, shaderOrigin);
         }
 
         protected int GetSkillDamage(Unit caster, float scale)

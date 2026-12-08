@@ -157,7 +157,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left) return;
+        if (eventData.dragging || eventData.button != PointerEventData.InputButton.Left) return;
 
         if (transform.root.TryGetComponent(out Unit unit))
             UnitBuffInfoUI.Instance.Show(unit);

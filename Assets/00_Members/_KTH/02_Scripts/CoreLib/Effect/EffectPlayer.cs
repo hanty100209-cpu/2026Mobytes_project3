@@ -17,16 +17,24 @@ namespace _KTH._02_Scripts.CoreLib.Effect
         [SerializeField] private float pixelDuration = 0.36f;
         [SerializeField] private float pixelDelay;
         [SerializeField] private float pixelForwardOffset;
+        [SerializeField] private ParticleSystem skillShaderParticles;
 
         private WaitForSeconds _delaySec;
         private float _duration;
 
         private ParticleSystem _particle;
         private SpriteRenderer _pixelRenderer;
+        private Vector3 _shaderOffset;
+        private Vector3 _shaderScale;
 
         private void Awake()
         {
             _particle = GetComponent<ParticleSystem>();
+            if (skillShaderParticles != null)
+            {
+                _shaderOffset = skillShaderParticles.transform.localPosition;
+                _shaderScale = skillShaderParticles.transform.localScale;
+            }
             if (pixelStrip != null)
             {
                 var particleRenderer = GetComponent<ParticleSystemRenderer>();
@@ -53,13 +61,15 @@ namespace _KTH._02_Scripts.CoreLib.Effect
             if (_pixelRenderer != null)
             {
                 _pixelRenderer.enabled = false;
+                if (skillShaderParticles != null)
+                    skillShaderParticles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
                 return;
             }
             _particle.Stop();
             _particle.Simulate(0);
         }
 
-        public void SetPositionAndPlay(Vector3 position, float visualScale = 1f, bool impactOnly = false)
+        public void SetPositionAndPlay(Vector3 position, float visualScale = 1f, bool impactOnly = false, Vector3? shaderOrigin = null)
         {
             transform.position = position;
             if (_pixelRenderer != null)
@@ -67,6 +77,12 @@ namespace _KTH._02_Scripts.CoreLib.Effect
                 if (!pixelDirectional || impactOnly) transform.rotation = Quaternion.identity;
                 if (!impactOnly) transform.position += transform.right * pixelForwardOffset;
                 _pixelRenderer.transform.localScale = Vector3.one * visualScale;
+                if (skillShaderParticles != null && !impactOnly)
+                {
+                    skillShaderParticles.transform.position = (shaderOrigin ?? position) + transform.TransformVector(_shaderOffset * visualScale);
+                    skillShaderParticles.transform.localScale = _shaderScale * visualScale;
+                    skillShaderParticles.Play(false);
+                }
                 var strip = impactOnly && pixelImpactStrip != null ? pixelImpactStrip : pixelStrip;
                 StartCoroutine(PlayPixelEffect(GetPixelFrames(strip)));
                 return;
@@ -102,6 +118,8 @@ namespace _KTH._02_Scripts.CoreLib.Effect
                 elapsed += Time.deltaTime;
             }
             _pixelRenderer.enabled = false;
+            while (skillShaderParticles != null && skillShaderParticles.IsAlive(false))
+                yield return null;
             PoolManager.Instance.Push(this);
         }
 
