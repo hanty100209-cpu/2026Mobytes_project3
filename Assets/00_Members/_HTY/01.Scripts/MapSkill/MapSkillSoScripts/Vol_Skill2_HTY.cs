@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using _JHY.Scripts;
+using _00_Members._JJB.Script;
 
 public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
 {
@@ -39,6 +40,7 @@ public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
 
     private IEnumerator CoFireballRoutine()
     {
+        Debug.Log("스킬 사용됨");
         _isActivated = true;
         _coreSrCompo.sprite = _fireIcon;
 
@@ -56,6 +58,14 @@ public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
         JHY_HealthModule[] enemys = FindObjectsByType<JHY_HealthModule>(FindObjectsSortMode.None);
         if (enemys == null || enemys.Length == 0) return;
         List<JHY_HealthModule> sortedEnemies = new List<JHY_HealthModule>(enemys);
+        foreach(var enemy in sortedEnemies)
+        {
+            if(enemy.gameObject.TryGetComponent(out JJBTowerHealthBarUI tower))
+            {
+                sortedEnemies.Remove(enemy);
+                break;
+            }
+        }
         sortedEnemies.RemoveAll(e => e.IsDead);
 
         if (sortedEnemies.Count == 0) return;

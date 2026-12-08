@@ -42,7 +42,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         private float ByproductMultiplier(ByproductBuff buff)
             => 1f + (_owner != null ? _owner.GetByproductBonus(buff) : 0f);
         public int AttackDamage
-            => Mathf.RoundToInt(attackDamage * ByproductMultiplier(ByproductBuff.AttackDamage));
+            => Mathf.RoundToInt(attackDamage * _mapSkillDamageMultiplier * ByproductMultiplier(ByproductBuff.AttackDamage));
 
         private float EffectiveAttackRange
             => attackRange * ByproductMultiplier(ByproductBuff.AttackRange);
@@ -60,7 +60,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         }
 
         private float AttackSpeedMultiplier
-            => (Time.time < _attackSpeedEndTime ? _attackSpeedMultiplier : 1f)
+            => (Time.time < _attackSpeedEndTime ? _attackSpeedMultiplier : 1f) * _mapSkillSpeedMultiplier
                * ByproductMultiplier(ByproductBuff.AttackSpeed);
 
         private void OnEnable() => ActiveUnits.Add(this);
@@ -209,6 +209,22 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         {
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(transform.position, attackRange);
+        }
+
+        //맵 스킬 관련 영역
+        private float _mapSkillDamageMultiplier = 1f;
+        private float _mapSkillSpeedMultiplier = 1f;
+
+        public void ApplyMapSkillBuff(float damageMultiplier, float speedMultiplier)
+        {
+            _mapSkillDamageMultiplier = damageMultiplier;
+            _mapSkillSpeedMultiplier = speedMultiplier;
+        }
+
+        public void ResetMapSkillBuff()
+        {
+            _mapSkillDamageMultiplier = 1f;
+            _mapSkillSpeedMultiplier = 1f;
         }
     }
 }

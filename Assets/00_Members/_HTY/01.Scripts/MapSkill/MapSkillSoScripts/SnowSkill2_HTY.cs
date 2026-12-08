@@ -1,4 +1,5 @@
 using _00_Members._KTH._02_Scripts.Units;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,14 +14,13 @@ public class SnowSkill2_HTY : MonoBehaviour
     private List<Vector2Int> _occupyCells = new List<Vector2Int>();
 
     private HashSet<GameObject> _inEnemy = new();
-    private HashSet<GameObject> _inUntis = new();
+    private HashSet<GameObject> _inUnits = new();
+    private bool _isDestroyed;
 
     private void Start()
     {
         _tileMap = TileMap_HTY.Instance;
-        Grid grid = _tileMap.GetComponent<Grid>();
-        Vector3Int cellInt = grid.WorldToCell(transform.position);
-        _originCell = new Vector2Int(cellInt.x + TileMap_HTY._offsetX, cellInt.y + TileMap_HTY._offsetY);
+        _originCell = _tileMap.WorldToCell(transform.position);
         RegisCells();
         StartCoroutine(CoCheckArea());
     }
@@ -37,63 +37,116 @@ public class SnowSkill2_HTY : MonoBehaviour
         }
     }
 
-    private IEnumerator<WaitForSeconds> CoCheckArea()
+    private IEnumerator CoCheckArea()
     {
         WaitForSeconds wait = new WaitForSeconds(_checkInterval);
-        Vector3 centerPos = transform.position + new Vector3(_size.x * 0.5f - 0.5f, _size.y * 0.5f - 0.5f, 0f);
+        Vector3 minCenter = _tileMap.CellToWord(_originCell);
+        Vector3 maxCenter = _tileMap.CellToWord(_originCell + _size - Vector2Int.one);
+        Vector3 centerPos = (minCenter + maxCenter) * 0.5f;
         Vector2 boxSize = new Vector2(_size.x * 0.9f, _size.y * 0.9f);
 
-        while (true)
+        HashSet<GameObject> currentEnemies = new();
+        HashSet<GameObject> currentAllies = new();
+        List<GameObject> removeEnemy = new();
+        List<GameObject> removeUnits = new();
+
+        while (!_isDestroyed)
         {
             yield return wait;
 
-            HashSet<GameObject> currentEnemies = new();
-            HashSet<GameObject> currentAllies = new();
+            currentEnemies.Clear();
+            currentAllies.Clear();
+            removeEnemy.Clear();
+            removeUnits.Clear();
 
             Collider2D[] hits = Physics2D.OverlapBoxAll(centerPos, boxSize, 0f);
 
             foreach (var hit in hits)
             {
-                if (hit.TryGetComponent(out EnemyFSM enemy))
+                EnemyFSM enemy = hit.GetComponentInParent<EnemyFSM>();
+                if (enemy != null)
                 {
                     GameObject enemyObj = enemy.gameObject;
                     currentEnemies.Add(enemyObj);
                     if (!_inEnemy.Contains(enemyObj))
                     {
                         _inEnemy.Add(enemyObj);
-                        //enemy.ApplySlow(0.1f); // 이속 감소
+                        enemy.ApplySlow(0.1f);
                     }
                 }
-                 if (hit.TryGetComponent(out Unit unit))
+
+                Unit unit = hit.GetComponentInParent<Unit>();
+                if (unit != null)
                 {
                     GameObject unitObj = unit.gameObject;
                     currentAllies.Add(unitObj);
-                    if (!_inUntis.Contains(unitObj))
+                    if (!_inUnits.Contains(unitObj))
                     {
-                        _inUntis.Add(unitObj);
-                        //unit.ApplyDamageBuff(0.1f); // 데미w 증가
+                        _inUnits.Add(unitObj);
+                        unit.AttackCompo.ApplyMapSkillBuff(1.1f, 1f);
                     }
                 }
             }
 
-            HashSet<GameObject> removeEnemy = new();
-
             foreach (var enemyObj in _inEnemy)
-                removeEnemy.Add(enemyObj);
-
+            {
+                if (enemyObj == null || !currentEnemies.Contains(enemyObj))
+                {
+                    removeEnemy.Add(enemyObj);
+                }
+            }
 
             foreach (var enemyObj in removeEnemy)
             {
-                //enemyObj.GetComponent<EnemyFSM>().RemoveSlow(_slowRate);
+                if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
+                {
+                    enemy.RemoveSlow();
+                }
                 _inEnemy.Remove(enemyObj);
+            }
+
+            foreach (var unitObj in _inUnits)
+            {
+                if (unitObj == null || !currentAllies.Contains(unitObj))
+                {
+                    removeUnits.Add(unitObj);
+                }
+            }
+
+            foreach (var unitObj in removeUnits)
+            {
+                if (unitObj != null && unitObj.TryGetComponent(out Unit unit))
+                {
+                    unit.AttackCompo.ResetMapSkillBuff();
+                }
+                _inUnits.Remove(unitObj);
             }
         }
     }
 
     public void DestroySnowCloud()
     {
+        if (_isDestroyed) return;
+        _isDestroyed = true;
+
+        foreach (var enemyObj in _inEnemy)
+        {
+            if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
+            {
+                enemy.RemoveSlow();
+            }
+        }
+
+        foreach (var unitObj in _inUnits)
+        {
+            if (unitObj != null && unitObj.TryGetComponent(out Unit unit))
+            {
+                unit.AttackCompo.ResetMapSkillBuff();
+            }
+        }
+
         _inEnemy.Clear();
-        _inUntis.Clear();
+        _inUnits.Clear();
         _occupyCells.Clear();
         Destroy(gameObject);
     }

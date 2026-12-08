@@ -9,18 +9,23 @@ public class ForestTree_HTY : MonoBehaviour
     [Header("신목 설정")]
     [SerializeField] private Vector2Int _size = new Vector2Int(2, 2);
     [SerializeField] private float _checkTime = 0.5f;
+    [SerializeField] private float _buffMultiplier = 1.15f;
 
     private TileMap_HTY _tileMap;
     private JJBWaveManager _waveManager;
     private Vector2Int _originCell;
     private List<Vector2Int> _occupyCells = new List<Vector2Int>();
+    private List<Vector2Int> _checkCells = new List<Vector2Int>();
     private HashSet<GameObject> _currentUnitsBuff = new HashSet<GameObject>();
     private bool _isDestroyed;
 
     private void OnEnable()
     {
         _waveManager = Utility_HTY.Instance._jBaveManager;
-        _waveManager.OnWaveCleared += HandleWaveCleared;
+        if (_waveManager != null)
+        {
+            _waveManager.OnWaveCleared += HandleWaveCleared;
+        }
     }
 
     private void OnDisable()
@@ -33,17 +38,16 @@ public class ForestTree_HTY : MonoBehaviour
 
     private void Start()
     {
+        Utility_HTY.Instance.BakeNav();
         _tileMap = TileMap_HTY.Instance;
-        Grid grid = _tileMap.GetComponent<Grid>();
 
-        Vector3Int cellInt = grid.WorldToCell(transform.position);
-        _originCell = new Vector2Int(cellInt.x + TileMap_HTY._offsetX, cellInt.y + TileMap_HTY._offsetY);
+        _originCell = _tileMap.WorldToCell(transform.position);
 
         OccupyCells();
+        _checkCells = GetCheckCells();
         StartCoroutine(CoCheckUnits());
     }
 
-    // 웨이브가 클리어되면 신목 파괴
     private void HandleWaveCleared(int stageNum, int waveNum)
     {
         DestroyTree();
@@ -71,7 +75,6 @@ public class ForestTree_HTY : MonoBehaviour
     private IEnumerator CoCheckUnits()
     {
         WaitForSeconds wait = new WaitForSeconds(_checkTime);
-        List<Vector2Int> checkCells = GetCheckCells();
         List<GameObject> unitsToRemove = new List<GameObject>();
 
         while (!_isDestroyed)
@@ -80,14 +83,15 @@ public class ForestTree_HTY : MonoBehaviour
 
             HashSet<GameObject> detectFrame = new HashSet<GameObject>();
 
-            foreach (var cellPos in checkCells)
+            foreach (var cellPos in _checkCells)
             {
                 Vector3 worldPos = _tileMap.CellToWord(cellPos);
-                Collider2D[] hits = Physics2D.OverlapBoxAll(worldPos, new Vector2(0.98f, 0.98f), 0f);
+                Collider2D[] hits = Physics2D.OverlapBoxAll(worldPos, new Vector2(0.95f, 0.95f), 0f);
 
                 foreach (var hit in hits)
                 {
-                    if (hit.TryGetComponent(out Unit unit))
+                    Unit unit = hit.GetComponentInParent<Unit>();
+                    if (unit != null)
                     {
                         GameObject unitObj = unit.gameObject;
                         detectFrame.Add(unitObj);
@@ -95,13 +99,13 @@ public class ForestTree_HTY : MonoBehaviour
                         if (!_currentUnitsBuff.Contains(unitObj))
                         {
                             _currentUnitsBuff.Add(unitObj);
-                            //unit.AttackCompo.ApplyAttacksMapBuff(1.15f); // 버프 적용
+                            unit.AttackCompo.ApplyMapSkillBuff(1, _buffMultiplier);
+                            Debug.Log($"{unitObj.name}에게 {_buffMultiplier}배 버프 적용");
                         }
                     }
                 }
             }
 
-            // 범위를 벗어났거나 파괴된 유닛 버프 해제
             unitsToRemove.Clear();
             foreach (var unitObj in _currentUnitsBuff)
             {
@@ -113,7 +117,8 @@ public class ForestTree_HTY : MonoBehaviour
                 {
                     if (unitObj.TryGetComponent(out Unit unit))
                     {
-                        //unit.AttackCompo.ApplyAttacksMapBuff(1f); // 버프 해제
+                        unit.AttackCompo.ResetMapSkillBuff();
+                        Debug.Log($"{unitObj.name} 버프 해제");
                     }
                     unitsToRemove.Add(unitObj);
                 }
@@ -154,7 +159,8 @@ public class ForestTree_HTY : MonoBehaviour
         {
             if (unitObj != null && unitObj.TryGetComponent(out Unit unit))
             {
-                //unit.AttackCompo.ApplyAttacksMapBuff(1f); // 버프 제거
+                unit.AttackCompo.ResetMapSkillBuff();
+                Debug.Log($"{unitObj.name} 버프 해제");
             }
         }
 
