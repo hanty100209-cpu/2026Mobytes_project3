@@ -60,7 +60,7 @@ namespace _00_Members._KTH._02_Scripts.Units
             }
 
             Data = data;
-            RendererCompo.Init(data.Visual.Prefab, spriteRenderer, data.Visual.VisualSprite, data.ID == 2007);
+            RendererCompo.Init(data.Visual.Prefab, spriteRenderer, data.Visual.VisualSprite);
             RendererCompo.SetByproductAura(0);
             AttackCompo.Initialize(data, this);
             BuffInfo = new UnitBuffInfo(Data.Name, 0, 0, StageCosts[0], acquiredBuffs);
