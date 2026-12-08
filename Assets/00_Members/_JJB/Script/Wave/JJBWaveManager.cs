@@ -92,6 +92,8 @@ namespace _00_Members._JJB.Script
                 yield return SpawnWave(wave);
                 yield return new WaitUntil(() => aliveEnemyCount == 0);
                 OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
+                
+                Debug.Log($"[Select1] waveIndex={waveIndex}, count={waves.Count}, 구독자={OnCharacterSelectRequested?.GetInvocationList().Length ?? 0}");
 
                 if (waveIndex < waves.Count - 1)
                 {
