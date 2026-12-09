@@ -9,7 +9,7 @@ public class FirtNickName : MonoBehaviour
     [SerializeField] private Panels panels;
     public void NickNameSet()
     {
-        if (inputName != null && inputName.text.Length <= 7)
+        if (inputName != null && inputName.text.Length < 7)
         {
             nickname.text = inputName.text;
             panels.Close();
