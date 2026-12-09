@@ -80,9 +80,9 @@ namespace _KTH._02_Scripts.Loading
             StartCoroutine(CoLoadBattleScene());
         }
 
-        private void UnlockNextStage(JJBCombatState state)
+        private void UnlockNextStage(bool isVictory)
         {
-            if (state != JJBCombatState.GameWin || CurrentStageNum < 1 ||
+            if (!isVictory || CurrentStageNum < 1 ||
                 CurrentStageNum >= dataList.stageList.Count) return;
 
             var tower = FindAnyObjectByType<Tower>();
@@ -123,14 +123,16 @@ namespace _KTH._02_Scripts.Loading
             TileMap_HTY tileMap = FindAnyObjectByType<TileMap_HTY>();
             tileMap?.Init(CurrentStageData);
 
-            var combatState = FindAnyObjectByType<JJBCombatStateMachine>();
-            if (combatState != null)
-                combatState.OnStateChanged += UnlockNextStage;
             OnProgressChanged?.Invoke(0.9f);
             
             SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList.unitList);
             BattleItemManager.Instance?.Init(ownedItemList);
-            JJBWaveManager.Instance?.Init(CurrentStageData);
+            var waveManager = JJBWaveManager.Instance;
+            if (waveManager != null)
+            {
+                waveManager.Init(CurrentStageData);
+                waveManager.WaveCompleted += UnlockNextStage;
+            }
 
             yield return null;
             OnProgressChanged?.Invoke(1.0f);
