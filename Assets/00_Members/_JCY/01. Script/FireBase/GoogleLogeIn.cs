@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using _KTH._02_Scripts;
+using _KTH._02_Scripts.Loading;
+using _00_Members._Tutorial;
 using Firebase;
 using Firebase.Auth;
 using Google;
@@ -279,6 +281,13 @@ public class GoogleLogeIn : MonoBehaviour
 
         // 이미 Main 신이면 다시 로드하지 않음 (무한 재로딩 방지)
         if (SceneManager.GetActiveScene().buildIndex == mainSceneIndex) return;
+
+        LoadManager loadManager = FindAnyObjectByType<LoadManager>();
+        if (loadManager != null && TutorialProgress.Current == TutorialStage.Battle)
+        {
+            loadManager.LoadTutorial();
+            return;
+        }
 
         SceneManager.LoadScene(mainSceneIndex);   // Main 신으로 이동
     }
