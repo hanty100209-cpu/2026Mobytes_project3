@@ -15,6 +15,7 @@ namespace _KTH._02_Scripts.Loading
         [Header("Data")]
         [SerializeField] private StageDataList dataList;
         [SerializeField] private ShopItemListSO ownedItemList;
+        [SerializeField] private StageData tutorialStage;
 
         [Header("Scenes")]
         [SerializeField] private string _loadingSceneName = "LoadingScene";
@@ -26,6 +27,7 @@ namespace _KTH._02_Scripts.Loading
         public int CurrentStageNum { get; private set; }
         public StageData CurrentStageData { get; private set; }
         public StageDataList StageList => dataList;
+        public bool IsTutorial { get; private set; }
 
         public event Action<float> OnProgressChanged;
 
@@ -53,8 +55,23 @@ namespace _KTH._02_Scripts.Loading
 
             if (!IsStageUnlocked(stageNumber)) return;
 
+            IsTutorial = false;
             CurrentStageNum = stageNumber;
             CurrentStageData = dataList.stageList[index];
+            SceneManager.LoadScene(_loadingSceneName);
+        }
+
+        public void LoadTutorial()
+        {
+            if (tutorialStage == null)
+            {
+                Debug.LogError("LoadManager에 tutorialStage가 비어 있습니다.");
+                return;
+            }
+
+            IsTutorial = true;
+            CurrentStageNum = 0;
+            CurrentStageData = tutorialStage;
             SceneManager.LoadScene(_loadingSceneName);
         }
 
@@ -63,9 +80,9 @@ namespace _KTH._02_Scripts.Loading
             StartCoroutine(CoLoadBattleScene());
         }
 
-        private void UnlockNextStage(JJBCombatState state)
+        private void UnlockNextStage(bool isVictory)
         {
-            if (state != JJBCombatState.GameWin || CurrentStageNum < 1 ||
+            if (!isVictory || CurrentStageNum < 1 ||
                 CurrentStageNum >= dataList.stageList.Count) return;
 
             var tower = FindAnyObjectByType<Tower>();
@@ -106,14 +123,16 @@ namespace _KTH._02_Scripts.Loading
             TileMap_HTY tileMap = FindAnyObjectByType<TileMap_HTY>();
             tileMap?.Init(CurrentStageData);
 
-            var combatState = FindAnyObjectByType<JJBCombatStateMachine>();
-            if (combatState != null)
-                combatState.OnStateChanged += UnlockNextStage;
             OnProgressChanged?.Invoke(0.9f);
             
             SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList.unitList);
             BattleItemManager.Instance?.Init(ownedItemList);
-            JJBWaveManager.Instance?.Init(CurrentStageData);
+            var waveManager = JJBWaveManager.Instance;
+            if (waveManager != null)
+            {
+                waveManager.Init(CurrentStageData);
+                waveManager.WaveCompleted += UnlockNextStage;
+            }
 
             yield return null;
             OnProgressChanged?.Invoke(1.0f);
