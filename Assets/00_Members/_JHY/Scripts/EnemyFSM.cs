@@ -229,9 +229,12 @@ public class EnemyFSM : MonoBehaviour, IPoolable
     public void ApplySlow(float multipli)
     {
         _enemySlow = multipli;
+        navMeshAgent.speed = data.Speed - (data.Speed * _enemySlow);
+
     }
-    public void RemoveSlow(float multipli)
+    public void RemoveSlow()
     {
-        _enemySlow = multipli;
+        _enemySlow = 0;
+        navMeshAgent.speed = data.Speed - (data.Speed * _enemySlow);
     }
 }

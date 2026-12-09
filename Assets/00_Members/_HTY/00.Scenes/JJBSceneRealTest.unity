@@ -1904,7 +1904,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2932206165198585294, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
       propertyPath: scrollSpeed
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9193075005491542851, guid: cb812d2e50c5a694191225268b51aa74, type: 3}
       propertyPath: m_Name
@@ -2631,11 +2631,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 178650714178837813, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -36.1631
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 178650714178837813, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.88608
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 178650714178837813, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2673,6 +2673,38 @@ PrefabInstance:
       propertyPath: _uiParent
       value: 
       objectReference: {fileID: 1240598559}
+    - target: {fileID: 269171559355390130, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+      propertyPath: '_skillList.Array.data[1]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d892dd3dafce4494da990217a75ed232, type: 2}
+    - target: {fileID: 4370270111610418519, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+      propertyPath: _tileMap
+      value: 
+      objectReference: {fileID: 1387218336}
+    - target: {fileID: 4370270111610418519, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+      propertyPath: _towerGhost
+      value: 
+      objectReference: {fileID: 1337846670}
+    - target: {fileID: 4370270111610418519, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+      propertyPath: _highlighter
+      value: 
+      objectReference: {fileID: 1387218339}
+    - target: {fileID: 4370270111610418519, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+      propertyPath: _setActiveObj.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4370270111610418519, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+      propertyPath: '_setActiveObj.Array.data[0]'
+      value: 
+      objectReference: {fileID: 489175970}
+    - target: {fileID: 4370270111610418519, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+      propertyPath: '_setActiveObj.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1383545881}
+    - target: {fileID: 4370270111610418519, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+      propertyPath: '_setActiveObj.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2134137}
     - target: {fileID: 5481252982127751884, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
       propertyPath: m_Name
       value: SkillManager
@@ -7829,11 +7861,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b528d8dc628f14049a38dfe3b4c90598, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Utilti_HTY
-  _mainCam: {fileID: 0}
+  _mainCam: {fileID: 519420031}
   unitList: {fileID: 11400000, guid: 02bf76ef6c6eceb40bc5740a5af70861, type: 2}
   _ghost: {fileID: 1337846669}
   _surface: {fileID: 2093492070}
-  _jBaveManager: {fileID: 0}
+  _jBaveManager: {fileID: 283535821}
 --- !u!4 &1739628372
 Transform:
   m_ObjectHideFlags: 0
@@ -13221,6 +13253,9 @@ MonoBehaviour:
   panels: {fileID: 747162750}
   pausePopup: {fileID: 6043212501493721000}
   resumeButton: {fileID: 6043212501493721003}
+  restartButton: {fileID: 0}
+  giveUpButton: {fileID: 0}
+  sceneLoader: {fileID: 0}
   popupBackdrop: {fileID: 747162751}
   battleSpeedText: {fileID: 1931300007}
 --- !u!114 &6043212501493721005

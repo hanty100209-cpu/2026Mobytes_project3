@@ -7,7 +7,6 @@ namespace _JJB.Script
     public class JJBPlacementUI : MonoBehaviour
     {
         [SerializeField] private GameObject placementPanel;
-        [SerializeField] private GameObject placementButton;
         [SerializeField] private RectTransform waveItemBar;
 
         private JJBCombatStateMachine stateMachine;
@@ -32,8 +31,6 @@ namespace _JJB.Script
         {
             bool selecting = state == JJBCombatState.Selection;
             placementPanel.SetActive(selecting);
-            if (placementButton != null)
-                placementButton.SetActive(selecting);
 
             if (waveItemBar == null)
                 return;

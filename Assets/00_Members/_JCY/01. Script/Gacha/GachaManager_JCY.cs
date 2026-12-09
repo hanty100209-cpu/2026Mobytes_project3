@@ -9,7 +9,7 @@ namespace _00_Members._JCY._01._Script.Gacha
     {
         [SerializeField] private UnitDataListSO allUnitSO;
         [SerializeField] private CurrentUnitSO currentUnitSO;
-        [SerializeField] private CharactorCollector _charactorCollector;
+        public CharactorCollector _charactorCollector;
         [SerializeField] private GachaResultPanel resultPanel;
         [SerializeField] private GachaStackManager_JCY gachaHistory;
 

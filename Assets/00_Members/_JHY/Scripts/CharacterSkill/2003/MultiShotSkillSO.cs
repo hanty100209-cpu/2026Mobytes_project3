@@ -21,6 +21,8 @@ namespace _00_Members._KTH._02_Scripts.Data
         {
             for (int i = 0; i < shotCount; i++)
             {
+                if (caster.AttackCompo.IsPlacementDragging) yield break;
+
                 if (target.IsDead)
                     target = caster.AttackCompo.CheckRange();
 

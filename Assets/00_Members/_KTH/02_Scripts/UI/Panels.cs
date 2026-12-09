@@ -15,7 +15,8 @@ namespace _00_Members._KTH._02_Scripts.UI
         BuyGacha,
         GachaHistory,
         GachaRates,
-        EmptyFormation
+        EmptyFormation,
+        NickName
     }
 
     public class Panels : MonoBehaviour

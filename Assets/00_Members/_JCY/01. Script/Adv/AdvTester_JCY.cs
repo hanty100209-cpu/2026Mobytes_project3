@@ -1,3 +1,5 @@
+using _00_Members._JCY._01._Script.Gacha;
+using _00_Members._KTH._02_Scripts.Data;
 using GoogleMobileAds.Api;
 using TMPro;
 using UnityEngine;
@@ -20,6 +22,7 @@ public class AdvTester_JCY : MonoBehaviour
 
     [SerializeField] private Button showAdButton;
     [SerializeField] private TextMeshProUGUI statusText;
+    [SerializeField] private UnitDataSO rewardSo;
 
     // ── 내부 상태 ──
     private RewardedAd _rewardedAd;
@@ -95,9 +98,8 @@ public class AdvTester_JCY : MonoBehaviour
 
     // 실제 게임 보상 처리
     private void GiveReward(AdReward  reward)
-    {
-        // 예: 코인 지급, 부활, 아이템 지급 등
-        // PlayerData.Coin += (int)reward.Amount;
+    { 
+        GachaManager_JCY.Instance._charactorCollector.Collect(rewardSo);
     }
 
     // ─────────────────────────────────────────────

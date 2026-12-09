@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using _JHY.Scripts;
+using _00_Members._JJB.Script;
 
 public class Vol_Skill1_HTY : MonoBehaviour, IUseSkill_HTY
 {
@@ -29,13 +30,20 @@ public class Vol_Skill1_HTY : MonoBehaviour, IUseSkill_HTY
 
     private IEnumerator CoDamageRoutine()
     {
+        
         WaitForSeconds wait = new WaitForSeconds(_damageTime);
         while (true)
         {
             yield return wait;
+            Debug.Log("대지가 불타오릅니다");
             JHY_HealthModule[] enemies = FindObjectsByType<JHY_HealthModule>(FindObjectsSortMode.None);
             foreach (var enemyHealth in enemies)
             {
+                if(enemyHealth.gameObject.TryGetComponent(out JJBTowerHealthBarUI tower))
+                {
+                    continue;
+                }
+
                 if (enemyHealth != null && !enemyHealth.IsDead)
                 {
                     enemyHealth.GetDamage(gameObject, Mathf.RoundToInt(_damageAmount));
