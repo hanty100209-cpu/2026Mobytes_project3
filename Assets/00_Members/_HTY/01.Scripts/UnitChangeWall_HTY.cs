@@ -49,6 +49,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
         _unitPosTileChange = _unitTilePos;
         _lastHighlightPos = _unitTilePos;
         SpawnManager_HTY.Instance.SetSpawnObj(false);
+        TouchCameraScroll_HTY.isExternallyLocked = true;
 
         _highlighter.ShowUnitChangeWall(_unitTilePos, new Vector2Int(2, 2));
         foreach (var cell in _highlighter._selectCellList)
@@ -85,6 +86,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
     {
         if (!_isDrag || eventData.pointerId != _dragPointerId) return;
         SpawnManager_HTY.Instance.SetSpawnObj(true);
+        TouchCameraScroll_HTY.isExternallyLocked = false;
         EndDragUnit();
     }
 
