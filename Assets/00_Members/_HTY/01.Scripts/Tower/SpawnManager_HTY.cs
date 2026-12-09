@@ -19,7 +19,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 
     public UnitDataSO _currentUnit { get; private set; }
     public TileCheckSpawn_HTY _checkTile;
-
+    private List<SpriteRenderer> _spawnImages = new();
     public bool _canSpawn;
 
     public void Init(IReadOnlyList<UnitDataSO> cards)
@@ -71,6 +71,9 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         SetPlacementDrag(this, false);
         _checkTile.SelectEnd(unit,_canSpawn);
         ClearPlacement();
+        Color colorA = Color.white;
+        colorA.a = 1f;
+        _spawnImages.ForEach((a) => a.color = colorA);
     }
 
     private void CancelPlacement(UnitDataSO unit)
@@ -93,6 +96,9 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     {
         if (_currentUnit != null && _currentUnit == unit)
             SetPlacementDrag(this, true);
+        Color colorA = Color.white;
+        colorA.a = 0.5f;
+        _spawnImages.ForEach((a) => a.color = colorA);
     }
 
     public void SetPlacementDrag(MonoBehaviour source, bool dragging)
@@ -114,5 +120,19 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         group.alpha = visible ? 1f : 0f;
         group.interactable = visible;
         group.blocksRaycasts = visible;
+    }
+
+
+    public void AddSpawn(GameObject obj)
+    {
+        
+        if(obj.TryGetComponent(out SpriteRenderer spriteCompo))
+        {
+            _spawnImages.Add(spriteCompo);
+        }
+        else
+        {
+            _spawnImages.Add(obj.GetComponentInChildren<SpriteRenderer>());
+        }
     }
 }

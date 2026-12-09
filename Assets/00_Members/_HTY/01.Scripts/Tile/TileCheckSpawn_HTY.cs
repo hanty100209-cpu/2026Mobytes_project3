@@ -95,6 +95,8 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 
         var towerObj = Instantiate(prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y + 0.5f) , Quaternion.identity);
 
+        SpawnManager_HTY.Instance.AddSpawn(towerObj);
+
         bool hasUnit = towerObj.TryGetComponent(out Unit unit);
         if (unitData.IsUnit && !hasUnit)
         {
