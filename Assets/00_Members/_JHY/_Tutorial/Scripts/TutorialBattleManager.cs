@@ -19,6 +19,7 @@ namespace _00_Members._Tutorial
 
         private JJBGameManager gameManager;
         private JJBCombatStateMachine stateMachine;
+        private JJBWaveManager waveManager;
         private SpawnManager_HTY spawnManager;
         private JHY_HealthModule towerHealth;
 
@@ -76,6 +77,7 @@ namespace _00_Members._Tutorial
         {
             gameManager = FindAnyObjectByType<JJBGameManager>();
             stateMachine = FindAnyObjectByType<JJBCombatStateMachine>();
+            waveManager = FindAnyObjectByType<JJBWaveManager>();
             spawnManager = FindAnyObjectByType<SpawnManager_HTY>();
 
             Tower tower = FindAnyObjectByType<Tower>();
@@ -85,6 +87,8 @@ namespace _00_Members._Tutorial
         private void Subscribe()
         {
             stateMachine.OnStateChanged += HandleStateChanged;
+            if (waveManager != null) waveManager.WaveBeginning += HandleWaveBeginning;
+            if (waveManager != null) waveManager.OnStageCleared += HandleStageCleared;
             TutorialEvents.WallPlaced += HandleWallPlaced;
             TutorialEvents.UnitPlaced += HandleUnitPlaced;
             if (invincibleTower && towerHealth != null) towerHealth.OnDamaged += KeepTowerAlive;
@@ -93,6 +97,8 @@ namespace _00_Members._Tutorial
         private void Unsubscribe()
         {
             if (stateMachine != null) stateMachine.OnStateChanged -= HandleStateChanged;
+            if (waveManager != null) waveManager.WaveBeginning -= HandleWaveBeginning;
+            if (waveManager != null) waveManager.OnStageCleared -= HandleStageCleared;
             TutorialEvents.WallPlaced -= HandleWallPlaced;
             TutorialEvents.UnitPlaced -= HandleUnitPlaced;
             if (towerHealth != null) towerHealth.OnDamaged -= KeepTowerAlive;
@@ -232,13 +238,27 @@ namespace _00_Members._Tutorial
                 conditionDone = true;
         }
 
+        // 시작 버튼은 JJBWaveManager.StartWave()를 직접 호출하므로 상태머신이 Waving으로 바뀌지 않음.
+        // 실제 웨이브 시작 이벤트로 WaveStarted 조건을 완료시킨다.
+        private void HandleWaveBeginning()
+        {
+            if (currentStep != null && currentStep.condition == TutorialCondition.WaveStarted)
+                conditionDone = true;
+        }
+
+        // 상태머신이 GameWin으로 바뀌지 않으므로, 스테이지 클리어 이벤트로 튜토리얼 완료를 저장한다.
+        private void HandleStageCleared(int stageNumber)
+        {
+            if (!finished) FinishTutorial();
+        }
+
         private void HandleStateChanged(JJBCombatState state)
         {
             if (state == JJBCombatState.Waving && currentStep != null &&
                 currentStep.condition == TutorialCondition.WaveStarted)
                 conditionDone = true;
 
-            if (state == JJBCombatState.GameWin)
+            if (state == JJBCombatState.GameWin && !finished)
                 FinishTutorial();
         }
 

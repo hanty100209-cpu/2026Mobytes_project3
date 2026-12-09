@@ -44,6 +44,7 @@ namespace _00_Members._Tutorial
         [SerializeField] private TutorialUI ui;
         [SerializeField] private List<MainStep> steps = new();
         [SerializeField] private float targetWaitTime = 5f;   
+        [SerializeField] private float optionalTargetWaitTime = 0.5f; // skipIfHidden 단계: 대상이 안 뜨면 이만큼만 기다리고 넘어감
         [SerializeField] private float tapIgnoreTime = 0.3f;
 
         private MainStep currentStep;
@@ -98,7 +99,8 @@ namespace _00_Members._Tutorial
         private IEnumerator RunStep(MainStep step)
         {
             RectTransform target = GetTarget(step);
-            float endTime = Time.unscaledTime + targetWaitTime;
+            float waitTime = step.skipIfHidden ? optionalTargetWaitTime : targetWaitTime;
+            float endTime = Time.unscaledTime + waitTime;
             while (NeedsTarget(step) && !IsVisible(target) && Time.unscaledTime < endTime)
             {
                 yield return null;
