@@ -2390,6 +2390,7 @@ GameObject:
   - component: {fileID: 582003380}
   - component: {fileID: 582003382}
   - component: {fileID: 582003381}
+  - component: {fileID: 582003383}
   m_Layer: 15
   m_Name: Tower
   m_TagString: Untagged
@@ -2558,6 +2559,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._JJB.Script.JJBTowerHealthBarUI
   healthModule: {fileID: 582003380}
   fillImage: {fileID: 486643052}
+--- !u!114 &582003383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 582003375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a63494027589964a8278046e2a82f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Vol_Skill2_HTY
+  _fireballSpanwTiem: 5
+  _damage: 10
+  _fireCount: 2
+  _fireballPrefab: {fileID: 3857910271234173440, guid: 5a82b1aeae83ca54d814eebbd3f4151e, type: 3}
+  _coreSrCompo: {fileID: 582003379}
+  _fireIcon: {fileID: 5656642857834605250, guid: 039d81078b0ed5841b7fc9217af702cd, type: 3}
 --- !u!1 &624456304
 GameObject:
   m_ObjectHideFlags: 0
@@ -8694,11 +8713,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b528d8dc628f14049a38dfe3b4c90598, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Utilti_HTY
-  _mainCam: {fileID: 0}
+  _mainCam: {fileID: 519420031}
   unitList: {fileID: 11400000, guid: 02bf76ef6c6eceb40bc5740a5af70861, type: 2}
   _ghost: {fileID: 1337846669}
   _surface: {fileID: 2093492070}
-  _jBaveManager: {fileID: 0}
+  _jBaveManager: {fileID: 283535821}
 --- !u!4 &1739628372
 Transform:
   m_ObjectHideFlags: 0
@@ -9148,6 +9167,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1387218339}
     - target: {fileID: 4370270111610418519, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+      propertyPath: fireFieldSkill
+      value: 
+      objectReference: {fileID: 1839122735}
+    - target: {fileID: 4370270111610418519, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
       propertyPath: _setActiveObj.Array.size
       value: 2
       objectReference: {fileID: 0}
@@ -9176,6 +9199,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+--- !u!114 &1839122735 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7387815710947053269, guid: 39aa2694c338f204bbf3a1c18e3f394b, type: 3}
+  m_PrefabInstance: {fileID: 1839122734}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc60e9cf8e60a974dabeac8b65f45e9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Vol_Skill1_HTY
 --- !u!1 &1867923510
 GameObject:
   m_ObjectHideFlags: 0
