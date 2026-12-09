@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using _00_Members._KTH._02_Scripts.Units.UnitComponent;
+using _00_Members._Tutorial;
 
 public class SkillSelectMode_HTY : MonoBehaviour
 {
@@ -29,6 +30,7 @@ public class SkillSelectMode_HTY : MonoBehaviour
         if (skillSo._useType == SkillUseType.CheckUse)
         {
             UseSkill(skillSo);
+            TutorialEvents.RaiseMapSkillUsed(skillSo);
             return;
         }
 
@@ -141,6 +143,7 @@ public class SkillSelectMode_HTY : MonoBehaviour
         if (_currentSkill._spawnPrefab != null)
         {
             Instantiate(_currentSkill._spawnPrefab, spawnWorldPos, Quaternion.identity);
+            TutorialEvents.RaiseMapSkillUsed(_currentSkill);
             foreach (var cellPos in _highlighter._selectCellList)
             {
                 var cellData = _tileMap.GetCellData(cellPos);
@@ -165,7 +168,7 @@ public class SkillSelectMode_HTY : MonoBehaviour
 
         if (targetAttack != null)
         {
-            
+            TutorialEvents.RaiseMapSkillUsed(_currentSkill);
             float dmgMult = _currentSkill._attackDamage;
             float spdMult = _currentSkill._attackSpeed;
 
@@ -175,6 +178,11 @@ public class SkillSelectMode_HTY : MonoBehaviour
 
             if (!_buffedUnits.Contains(targetAttack))
                 _buffedUnits.Add(targetAttack);
+            Debug.Log($"{targetAttack.name}에게 드롭하여 버프 적용 완료!");
+        }
+        else
+        {
+            Debug.Log("드롭 위치에 유닛이 없어 취소되었습니다.");
         }
     }
 
