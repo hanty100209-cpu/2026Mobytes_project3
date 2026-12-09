@@ -72,7 +72,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         public void NickNameSet()
         {
-            if (inputName != null && inputName.text.Length < 7)
+            if (inputName != null && inputName.text.Length <= 7)
             {
                nickname.text = inputName.text;
             }
