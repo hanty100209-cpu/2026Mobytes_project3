@@ -15,6 +15,7 @@ namespace _KTH._02_Scripts.Loading
         [Header("Data")]
         [SerializeField] private StageDataList dataList;
         [SerializeField] private ShopItemListSO ownedItemList;
+        [SerializeField] private StageData tutorialStage;
 
         [Header("Scenes")]
         [SerializeField] private string _loadingSceneName = "LoadingScene";
@@ -26,6 +27,7 @@ namespace _KTH._02_Scripts.Loading
         public int CurrentStageNum { get; private set; }
         public StageData CurrentStageData { get; private set; }
         public StageDataList StageList => dataList;
+        public bool IsTutorial { get; private set; }
 
         public event Action<float> OnProgressChanged;
 
@@ -53,8 +55,23 @@ namespace _KTH._02_Scripts.Loading
 
             if (!IsStageUnlocked(stageNumber)) return;
 
+            IsTutorial = false;
             CurrentStageNum = stageNumber;
             CurrentStageData = dataList.stageList[index];
+            SceneManager.LoadScene(_loadingSceneName);
+        }
+
+        public void LoadTutorial()
+        {
+            if (tutorialStage == null)
+            {
+                Debug.LogError("LoadManager에 tutorialStage가 비어 있습니다.");
+                return;
+            }
+
+            IsTutorial = true;
+            CurrentStageNum = 0;
+            CurrentStageData = tutorialStage;
             SceneManager.LoadScene(_loadingSceneName);
         }
 

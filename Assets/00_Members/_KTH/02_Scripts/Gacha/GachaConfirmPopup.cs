@@ -1,5 +1,6 @@
 using _00_Members._JCY._01._Script.Gacha;
 using _00_Members._KTH._02_Scripts.UI;
+using _00_Members._Tutorial;
 using TMPro;
 using UnityEngine;
 
@@ -25,7 +26,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
             drawCount = count;
             confirmationText.SetText(ConfirmationMessage);
-            costText.SetText((count * SingleDrawCost).ToString("N0"));
+            costText.SetText(TutorialEvents.FreeGacha ? "무료" : (count * SingleDrawCost).ToString("N0"));
             panels.Open((int)PopupType.BuyGacha);
         }
 
@@ -33,6 +34,16 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         {
             if (drawCount == 0 || gachaManager.IsDrawing)
                 return;
+
+            // 튜토리얼 무료 뽑기 (1번만)
+            if (TutorialEvents.FreeGacha)
+            {
+                TutorialEvents.FreeGacha = false;
+                if (drawCount == 10) gachaManager.TenGachaStart();
+                else gachaManager.OneGachaStart();
+                panels.Close(gameObject);
+                return;
+            }
 
             if (!gachaManager.TryPaidDraw(drawCount, currency, drawCount * SingleDrawCost))
             {
