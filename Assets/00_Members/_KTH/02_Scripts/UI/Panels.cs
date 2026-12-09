@@ -37,6 +37,10 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             if (questCloseButton != null)
                 questCloseButton.onClick.AddListener(Close);
+
+            // 씬에 켜진 채로 저장돼 있어도, 열린 팝업이 없으면 반투명 배경이 터치를 막지 않도록 끈다.
+            if (currentPopup == null)
+                gameObject.SetActive(false);
         }
 
         private void OnDestroy()

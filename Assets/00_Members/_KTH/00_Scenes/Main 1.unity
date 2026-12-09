@@ -4613,6 +4613,7 @@ MonoBehaviour:
     blockOtherInput: 1
     flipFinger: 0
   targetWaitTime: 5
+  optionalTargetWaitTime: 0.5
   tapIgnoreTime: 0.3
 --- !u!4 &482907744
 Transform:
@@ -14962,6 +14963,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TutorialCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 3758200885536704660, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6286576624620068190, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -18656,7 +18661,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.6509804}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.34117648}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
