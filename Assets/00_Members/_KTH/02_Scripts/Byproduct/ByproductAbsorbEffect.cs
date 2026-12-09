@@ -34,6 +34,7 @@ namespace _KTH._02_Scripts.Byproduct
         public void Play(SpriteRenderer target, MaterialPropertyBlock outlineProperties,
             Vector2 dropPoint, int newStage)
         {
+            gameObject.SetActive(true);
             if (material == null)
                 material = Resources.Load<Material>("ByproductAbsorb");
             if (material == null) return;
