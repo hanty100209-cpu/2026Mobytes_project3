@@ -29,7 +29,7 @@ namespace _00_Members._Tutorial
         [Range(0f, 1f)] public float dimStrength = 0.6f; 
         public bool blockOtherInput = true;       
 
-        [Header("손가락이 가리킬 대상 (둘 중 하나)")]
+        [Header("손가락이 가리킬 대상")]
         public RectTransform sceneTarget;           
         public UnitDataSO unitCard;                  
         public bool flipFinger;                      
