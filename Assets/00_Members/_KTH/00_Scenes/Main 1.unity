@@ -4414,7 +4414,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &482907743
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8808,7 +8808,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &878307503
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14962,6 +14962,10 @@ PrefabInstance:
     - target: {fileID: 1803569580622305967, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_Name
       value: TutorialCanvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 1803569580622305967, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3758200885536704660, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_IsActive

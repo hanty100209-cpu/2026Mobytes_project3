@@ -6,7 +6,6 @@ namespace _00_Members._JJB.Script.Wave
     public class WaveSelectionUI : MonoBehaviour
     {
         [SerializeField] private GameObject[] selectPanels;
-        [SerializeField] private JJBWaveManager waveManager;
         
         private Action onSelectionComplete;
         
@@ -17,29 +16,16 @@ namespace _00_Members._JJB.Script.Wave
 
         private void Start()
         {
-            waveManager = JJBWaveManager.Instance;
-
-            if (waveManager == null)
-            {
-                return;
-            }
-            
-            waveManager.OnCharacterSelectRequested += OpenPanels;
+            JJBWaveManager.Instance.OnWaveCleared += HandleWaveCleared;
         }
 
         private void OnDestroy()
         {
-            if (waveManager == null)
-            {
-                return;
-            }
-
-            waveManager.OnCharacterSelectRequested -= OpenPanels;
+            JJBWaveManager.Instance.OnWaveCleared -= HandleWaveCleared;
         }
 
-        private void OpenPanels(Action onComplete)
+        private void HandleWaveCleared(int stageNumber, int waveNumber)
         {
-            onSelectionComplete = onComplete;
             SetPanelsActive(true);
         }
 
@@ -51,17 +37,7 @@ namespace _00_Members._JJB.Script.Wave
             }
 
             SetPanelsActive(false);
-
-            if (onSelectionComplete != null)
-            {
-                Action callback = onSelectionComplete;
-                onSelectionComplete = null;
-                callback.Invoke();
-            }
-            else if (waveManager != null)
-            {
-                waveManager.StartWave();
-            }
+            JJBWaveManager.Instance?.StartWave();
         }
 
         private void SetPanelsActive(bool isActive)

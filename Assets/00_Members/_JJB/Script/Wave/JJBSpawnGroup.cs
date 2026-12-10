@@ -1,7 +1,8 @@
 using System;
+using _KTH._02_Scripts.Data;
 using UnityEngine;
 
-namespace _JJB.Script
+namespace _00_Members._JJB.Script.Wave
 {
     [Serializable]
     public class JJBSpawnGroup
@@ -17,5 +18,6 @@ namespace _JJB.Script
         public float SpawnInterval => spawnInterval;
         public float GroupDelay => groupDelay;
         public string PoolItemName => poolItemName;
+        public bool IsBoss => enemyPrefab != null && enemyPrefab.TryGetComponent(out EnemyFSM fsm) && fsm.Data != null && fsm.Data.Type == EnemyType.Boss;
     }
 }
