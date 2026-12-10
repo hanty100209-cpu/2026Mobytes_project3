@@ -66,7 +66,7 @@ public class ForestTree_HTY : MonoBehaviour
                 TileMap_HTY.CellData cellData = _tileMap.GetCellData(cellPos);
                 if (cellData != null)
                 {
-                    cellData.currentState = CellState.Tower; // 타워 셀
+                    cellData.currentState = CellState.SkillTower; // 타워 셀
                 }
             }
         }

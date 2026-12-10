@@ -11,7 +11,8 @@ public enum CellState
     Empty,
     Tower,
     Unit,
-    NotSpawn
+    NotSpawn,
+    SkillTower
 }
 
 public class TileMap_HTY : MonoSingleton<TileMap_HTY>

@@ -86,7 +86,6 @@ public class TileHighlights_HTY : MonoBehaviour
         return _selectCellList.Count == _unitSize.x * _unitSize.y;
     }
 
-
     public void TilesReset()
     {
         if (_selectCellList.Count == 0) return;

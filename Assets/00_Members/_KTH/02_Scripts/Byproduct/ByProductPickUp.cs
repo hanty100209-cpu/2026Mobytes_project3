@@ -51,6 +51,7 @@ namespace _KTH._02_Scripts.Byproduct
         {
             if (claimed || eventData.button != PointerEventData.InputButton.Left) return;
 
+            TouchCameraScroll_HTY.isExternallyLocked = true;
             startPos = transform.position;
             previousPoint = startPos;
             dragPointer = eventData.pointerId;
@@ -120,6 +121,7 @@ namespace _KTH._02_Scripts.Byproduct
 
         public void OnEndDrag(PointerEventData eventData)
         {
+            TouchCameraScroll_HTY.isExternallyLocked = false;
             if (dragPointer != eventData.pointerId) return;
 
             Vector2 point = WorldPoint(eventData);

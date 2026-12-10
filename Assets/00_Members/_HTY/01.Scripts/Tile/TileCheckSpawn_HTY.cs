@@ -96,7 +96,9 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         Vector2Int targetCell = _highlighter._selectCellList[0];
         Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
 
-        var towerObj = Instantiate(prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y + 0.5f) , Quaternion.identity);
+        float offset = state == CellState.Tower ? -0.5f : 0.35f;
+
+        var towerObj = Instantiate(prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y +  offset) , Quaternion.identity);
 
         SpawnManager_HTY.Instance.AddSpawn(towerObj);
 

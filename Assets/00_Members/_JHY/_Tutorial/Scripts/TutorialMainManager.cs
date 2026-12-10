@@ -7,6 +7,7 @@ using _KTH._02_Scripts.Deck;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.UI.Extensions;
 
 namespace _00_Members._Tutorial
 {
@@ -44,8 +45,15 @@ namespace _00_Members._Tutorial
         [SerializeField] private TutorialUI ui;
         [SerializeField] private List<MainStep> steps = new();
         [SerializeField] private float targetWaitTime = 5f;   
-        [SerializeField] private float optionalTargetWaitTime = 0.5f; // skipIfHidden 단계: 대상이 안 뜨면 이만큼만 기다리고 넘어감
+        [SerializeField] private float optionalTargetWaitTime = 0.5f;
         [SerializeField] private float tapIgnoreTime = 0.3f;
+
+        [Header("튜토리얼 종료 후 닉네임 입력")]
+        [SerializeField] private Panels panels;                       
+        [SerializeField] private HorizontalScrollSnap mainScrollSnap; 
+        [SerializeField, TextArea(2, 4)] private string nickNameMessage = "너의 멋진 이름을 입력해줘!!";
+        [Range(0f, 1f)] [SerializeField] private float nickNameDim = 0.6f;
+        [SerializeField] private float pageMoveWait = 0.4f;         
 
         private MainStep currentStep;
         private Button listenedButton;
@@ -78,6 +86,35 @@ namespace _00_Members._Tutorial
 
             TutorialEvents.FreeGacha = false;
             ui.Hide();
+
+            if (TutorialProgress.Current == TutorialStage.Done)
+                yield return AskNickName();
+        }
+
+        private IEnumerator AskNickName()
+        {
+            if (mainScrollSnap == null) mainScrollSnap = FindAnyObjectByType<HorizontalScrollSnap>();
+            if (mainScrollSnap != null)
+            {
+                mainScrollSnap.GoToScreen(mainScrollSnap.StartingScreen);
+                yield return new WaitForSecondsRealtime(pageMoveWait);
+            }
+
+            MainStep guide = new MainStep
+            {
+                memo = "닉네임 안내",
+                message = nickNameMessage,
+                condition = MainCondition.Tap,
+                dimStrength = nickNameDim,
+                blockOtherInput = true
+            };
+            yield return RunStep(guide);
+
+            if (panels == null) panels = FindAnyObjectByType<Panels>(FindObjectsInactive.Include);
+            if (panels != null)
+                panels.Open((int)PopupType.FistNickName);
+            else
+                Debug.LogWarning("[Tutorial] Panels를 찾지 못해 닉네임 팝업을 열지 못함");
         }
 
         private void OnDestroy()
