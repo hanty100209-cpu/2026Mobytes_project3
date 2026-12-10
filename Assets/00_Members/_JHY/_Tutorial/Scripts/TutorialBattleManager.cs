@@ -238,15 +238,12 @@ namespace _00_Members._Tutorial
                 conditionDone = true;
         }
 
-        // 시작 버튼은 JJBWaveManager.StartWave()를 직접 호출하므로 상태머신이 Waving으로 바뀌지 않음.
-        // 실제 웨이브 시작 이벤트로 WaveStarted 조건을 완료시킨다.
         private void HandleWaveBeginning()
         {
             if (currentStep != null && currentStep.condition == TutorialCondition.WaveStarted)
                 conditionDone = true;
         }
 
-        // 상태머신이 GameWin으로 바뀌지 않으므로, 스테이지 클리어 이벤트로 튜토리얼 완료를 저장한다.
         private void HandleStageCleared(int stageNumber)
         {
             if (!finished) FinishTutorial();
