@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace _00_Members._Tutorial
 {
-    public enum TutorialCondition
+    public enum  TutorialCondition
     {
         Tap,        
         WallPlaced,  
