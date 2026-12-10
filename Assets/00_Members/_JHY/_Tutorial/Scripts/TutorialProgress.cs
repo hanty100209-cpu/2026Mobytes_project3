@@ -16,10 +16,19 @@ namespace _00_Members._Tutorial
         private const string Key = "TutorialStage";
         private const string HighestUnlockedStageKey = "HighestUnlockedStage";
 
+#if UNITY_EDITOR
+        // 에디터 테스트용: Tools/Tutorial 메뉴에서 켜면 튜토리얼 전체를 건너뜀 (세이브는 건드리지 않음, 빌드엔 영향 없음)
+        public const string EditorSkipKey = "Tutorial_EditorSkip";
+        public static bool EditorSkip => UnityEditor.EditorPrefs.GetBool(EditorSkipKey, false);
+#endif
+
         public static TutorialStage Current
         {
             get
             {
+#if UNITY_EDITOR
+                if (EditorSkip) return TutorialStage.Done;
+#endif
                 var data = SaveManager.Instance.CurrentData;
                 if (!data.Has(Key))
                 {

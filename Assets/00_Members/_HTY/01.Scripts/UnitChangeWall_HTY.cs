@@ -5,12 +5,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using static TileMap_HTY;
 
-public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
+public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler//ai 사용 -> 유닛 to 유닛 만들떄 사용
 {
     private Transform _unitRoot;
     private UnitAttackBase _attack;
-    private Vector3 _unitPos; // 리백용
-    private Vector2Int _unitTilePos; // 리백용
+    private Vector3 _unitPos; // 원래 위치 복구(롤백)용 월드 좌표
+    private Vector2Int _unitTilePos; // 원래 위치 복구용 타일 기준 좌표
 
     private Vector2Int _unitPosTileChange;
     private Vector2Int _lastHighlightPos;
@@ -48,6 +48,8 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
         placementHud?.SetPlacementDrag(this, true);
         _unitPosTileChange = _unitTilePos;
         _lastHighlightPos = _unitTilePos;
+        SpawnManager_HTY.Instance.SetSpawnObj(false);
+        TouchCameraScroll_HTY.isExternallyLocked = true;
 
         _highlighter.ShowUnitChangeWall(_unitTilePos, new Vector2Int(2, 2));
         foreach (var cell in _highlighter._selectCellList)
@@ -83,6 +85,8 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
     public void OnEndDrag(PointerEventData eventData)
     {
         if (!_isDrag || eventData.pointerId != _dragPointerId) return;
+        SpawnManager_HTY.Instance.SetSpawnObj(true);
+        TouchCameraScroll_HTY.isExternallyLocked = false;
         EndDragUnit();
     }
 
@@ -104,34 +108,35 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
             placementHud.SetPlacementDrag(this, false);
         placementHud = null;
 
-        if (!forceCancel && CanSpawn())
+        if (!forceCancel)
         {
-            foreach (var cell in _highlighter._selectCellList)
+            if (CanSpawn())
             {
-                var cellData = TileMap_HTY.Instance.GetCellData(cell);
-                if (cellData != null)
+                foreach (var cell in _highlighter._selectCellList)
                 {
-                    cellData.currentState = CellState.Unit;
+                    var cellData = TileMap_HTY.Instance.GetCellData(cell);
+                    if (cellData != null)
+                    {
+                        cellData.currentState = CellState.Unit;
+                    }
                 }
-            }
 
-            _unitPos = new Vector3(_unitPosTileChange.x, _unitPosTileChange.y, _unitPos.z);
-            _unitTilePos = _unitPosTileChange;
-            _unitRoot.position = _unitPos;
+                _unitPos = new Vector3(_unitPosTileChange.x, _unitPosTileChange.y, _unitPos.z);
+                _unitTilePos = _unitPosTileChange;
+                _unitRoot.position = _unitPos;
+            }
+            else if (TrySwapTarget(out UnitChangeWall_HTY targetUnit))
+            {
+                SwapUnit(targetUnit);
+            }
+            else
+            {
+                RestoreOriginalPosition();
+            }
         }
         else
         {
-            _unitRoot.position = _unitPos;
-
-            _highlighter.ShowUnitChangeWall(_unitTilePos, new Vector2Int(2, 2));
-            foreach (var cell in _highlighter._selectCellList)
-            {
-                var cellData = TileMap_HTY.Instance.GetCellData(cell);
-                if (cellData != null)
-                {
-                    cellData.currentState = CellState.Unit;
-                }
-            }
+            RestoreOriginalPosition();
         }
 
         _isDrag = false;
@@ -153,6 +158,87 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
             }
         }
         return true;
+    }
+
+    private bool TrySwapTarget(out UnitChangeWall_HTY targetUnit)
+    {
+        targetUnit = null;
+
+        if (_highlighter._selectCellList.Count != 4)
+            return false;
+
+        foreach (var cell in _highlighter._selectCellList)
+        {
+            if (TileMap_HTY.Instance.GetCellData(cell) == null)
+                return false;
+        }
+
+        Vector2 dropSnapPos = new Vector2(_unitPosTileChange.x, _unitPosTileChange.y);
+
+        UnitChangeWall_HTY[] allUnits = FindObjectsByType<UnitChangeWall_HTY>(FindObjectsSortMode.None);
+        foreach (var unit in allUnits)
+        {
+            if (unit == this || unit._isDrag) continue;
+            Vector2 targetPos = new Vector2(unit._unitPos.x, unit._unitPos.y);
+            if (Vector2.Distance(dropSnapPos, targetPos) < 0.2f)
+            {
+                targetUnit = unit;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void SwapUnit(UnitChangeWall_HTY targetUnit)
+    {
+        _highlighter.ShowUnitChangeWall(_unitTilePos, new Vector2Int(2, 2));
+        foreach (var cell in _highlighter._selectCellList)
+        {
+            var cellData = TileMap_HTY.Instance.GetCellData(cell);
+            if (cellData != null)
+            {
+                cellData.currentState = CellState.Unit;
+            }
+        }
+
+        targetUnit.MoveToPosition(_unitPos, _unitTilePos);
+
+        _highlighter.ShowUnitChangeWall(_unitPosTileChange, new Vector2Int(2, 2));
+        foreach (var cell in _highlighter._selectCellList)
+        {
+            var cellData = TileMap_HTY.Instance.GetCellData(cell);
+            if (cellData != null)
+            {
+                cellData.currentState = CellState.Unit;
+            }
+        }
+
+        _unitPos = new Vector3(_unitPosTileChange.x, _unitPosTileChange.y, _unitPos.z);
+        _unitTilePos = _unitPosTileChange;
+        _unitRoot.position = _unitPos;
+    }
+
+    public void MoveToPosition(Vector3 newWorldPos, Vector2Int newTilePos)
+    {
+        _unitPos = new Vector3(newWorldPos.x, newWorldPos.y, _unitPos.z);
+        _unitTilePos = newTilePos;
+        _unitRoot.position = _unitPos;
+    }
+
+    private void RestoreOriginalPosition()
+    {
+        _unitRoot.position = _unitPos;
+
+        _highlighter.ShowUnitChangeWall(_unitTilePos, new Vector2Int(2, 2));
+        foreach (var cell in _highlighter._selectCellList)
+        {
+            var cellData = TileMap_HTY.Instance.GetCellData(cell);
+            if (cellData != null)
+            {
+                cellData.currentState = CellState.Unit;
+            }
+        }
     }
 
     public void OnPointerClick(PointerEventData eventData)

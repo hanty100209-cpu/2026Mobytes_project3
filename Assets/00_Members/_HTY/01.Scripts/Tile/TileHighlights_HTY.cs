@@ -76,8 +76,7 @@ public class TileHighlights_HTY : MonoBehaviour
                     return false;
                 }
 
-                CellState whatState = CellState.Tower;
-                _tileMap.ChangeTile(tilePos, cellData.currentState == whatState ? _canSpawnTile : _notSpawnTile);
+                _tileMap.ChangeTile(tilePos, cellData.currentState == CellState.Tower || cellData.currentState == CellState.Unit ? _canSpawnTile : _notSpawnTile);
                 _selectCellList.Add(tilePos);
 
 
@@ -86,7 +85,6 @@ public class TileHighlights_HTY : MonoBehaviour
 
         return _selectCellList.Count == _unitSize.x * _unitSize.y;
     }
-
 
     public void TilesReset()
     {

@@ -39,6 +39,8 @@ namespace _00_Members._KTH._02_Scripts.Units
 
             StopAura();
             if (stage > 0 && isActiveAndEnabled) PlayAura();
+
+            absorbEffect.gameObject.SetActive(false);
         }
 
         private void PlayAura()
