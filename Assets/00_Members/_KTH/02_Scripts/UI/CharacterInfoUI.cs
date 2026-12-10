@@ -96,7 +96,7 @@ namespace _00_Members._KTH._02_Scripts.UI
                 : "—");
             BindSkill(unit);
             if (TryGetComponent(out CharacterDetailExtras extras))
-                extras.Bind(stats, unit.Enhancement, enhancementStage, unit);
+                extras.Bind(stats, unit.Enhancement, enhancementStage);
 
             Panels panels = GetComponentInParent<Panels>(true);
             if (panels != null)

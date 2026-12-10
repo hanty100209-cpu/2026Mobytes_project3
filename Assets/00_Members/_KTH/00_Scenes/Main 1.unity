@@ -4458,7 +4458,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &482907743
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4575,17 +4575,6 @@ MonoBehaviour:
     dimStrength: 0.85
     blockOtherInput: 1
     flipFinger: 0
-  - memo: "\uD3B8\uC131 \uCE78 \uC120\uD0DD"
-    message: 
-    stage: 2
-    completesStage: 0
-    condition: 1
-    target: {fileID: 1481956961}
-    useOwnedCharacterCard: 0
-    skipIfHidden: 0
-    dimStrength: 0.85
-    blockOtherInput: 1
-    flipFinger: 0
   - memo: "\uAD50\uCCB4 \uD655\uC778 (\uCE78\uC774 \uCC28 \uC788\uC744 \uB54C\uB9CC)"
     message: 
     stage: 2
@@ -4633,8 +4622,8 @@ MonoBehaviour:
     blockOtherInput: 1
     flipFinger: 0
   - memo: "\uC0C1\uC810 \uC124\uBA85"
-    message: "\uBAA8\uC740 \uCF54\uC778\uC73C\uB85C \uC774\uB7F0 \uC544\uC774\uD15C\uC774\uB098
-      \uB3D9\uB8CC\uB97C \uC0B4 \uC218 \uC788\uC5B4!"
+    message: "\uBAA8\uC740 \uCF54\uC778\uC73C\uB85C \uC804\uD22C\uC5D0 \uD544\uC694\uD55C
+      \uC544\uC774\uD15C\uC774\uB098 \uB3D9\uB8CC\uB97C \uC0B4 \uC218 \uC788\uC5B4!"
     stage: 3
     completesStage: 0
     condition: 0
@@ -4659,6 +4648,11 @@ MonoBehaviour:
   targetWaitTime: 5
   optionalTargetWaitTime: 0.5
   tapIgnoreTime: 0.3
+  panels: {fileID: 2100250001}
+  mainScrollSnap: {fileID: 0}
+  nickNameMessage: "\uB108\uC758 \uBA4B\uC9C4 \uC774\uB984\uC744 \uC785\uB825\uD574\uC918!!"
+  nickNameDim: 0.6
+  pageMoveWait: 0.4
 --- !u!4 &482907744
 Transform:
   m_ObjectHideFlags: 0
@@ -15332,7 +15326,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1803569580622305967, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3758200885536704660, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_IsActive
@@ -33387,6 +33381,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1850021162}
     m_Modifications:
+    - target: {fileID: 2100280117, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 46.5
+      objectReference: {fileID: 0}
     - target: {fileID: 2100394103, guid: d31e7eaeda3b09c4dac7a12eefad1156, type: 3}
       propertyPath: m_Enabled
       value: 1
