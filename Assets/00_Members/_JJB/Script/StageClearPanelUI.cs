@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using System.Collections.Generic;
+using _00_Members._JJB.Script.Wave;
 using _00_Members._KTH._02_Scripts.Data;
 using _00_Members._KTH._02_Scripts.Units;
 using _JHY.Scripts;

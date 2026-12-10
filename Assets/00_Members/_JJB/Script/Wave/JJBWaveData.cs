@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using _00_Members._JJB.Script.Wave;
 using UnityEngine;
 
 namespace _JJB.Script

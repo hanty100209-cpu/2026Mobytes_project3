@@ -5,6 +5,7 @@ using _KTH._02_Scripts.Loading;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using _00_Members._JJB.Script.Wave;
 using UnityEngine;
 
 namespace _00_Members._JJB.Script
@@ -12,7 +13,6 @@ namespace _00_Members._JJB.Script
     public class JJBWaveManager : MonoSingleton<JJBWaveManager>
     {
         private StageData _stage;
-        public event Action<Action> OnCharacterSelectRequested;
         public event Action<JJBSpawnGroup> SpawnRequested;
         public event Action<JJBWaveData, Action> OnWaveStarted;
         public event Action WaveBeginning;
@@ -105,9 +105,14 @@ namespace _00_Members._JJB.Script
                     continue;
                 }
                 
+                if (group.IsBoss)
+                {
+                    yield return new WaitUntil(() => aliveEnemyCount == 0);
+                }
+                
                 yield return new WaitForSeconds(group.GroupDelay);
 
-                if (IsBossGroup(group) && OnBossIncoming != null)
+                if (group.IsBoss && OnBossIncoming != null)
                 {
                     bool ready = false;
                     OnBossIncoming.Invoke(() => ready = true);
@@ -124,11 +129,6 @@ namespace _00_Members._JJB.Script
                     }
                 }
             }
-
-        }
-        private bool IsBossGroup(JJBSpawnGroup group)
-        {
-            return group.EnemyPrefab != null&& group.EnemyPrefab.TryGetComponent(out EnemyFSM fsm) && fsm.Data != null && fsm.Data.Type == EnemyType.Boss;
         }
     }
 }
