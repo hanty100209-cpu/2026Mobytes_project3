@@ -4648,7 +4648,7 @@ MonoBehaviour:
   targetWaitTime: 5
   optionalTargetWaitTime: 0.5
   tapIgnoreTime: 0.3
-  panels: {fileID: 2100250001}
+  panels: {fileID: 0}
   mainScrollSnap: {fileID: 0}
   nickNameMessage: "\uB108\uC758 \uBA4B\uC9C4 \uC774\uB984\uC744 \uC785\uB825\uD574\uC918!!"
   nickNameDim: 0.6
@@ -15317,6 +15317,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1262516170791067124, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
+      propertyPath: m_fontSize
+      value: 72
+      objectReference: {fileID: 0}
+    - target: {fileID: 1262516170791067124, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_enableAutoSizing
       value: 1
       objectReference: {fileID: 0}
@@ -21511,6 +21515,7 @@ MonoBehaviour:
   maxSize: 42
   minDuration: 1.8
   maxDuration: 3.4
+  fireflyMotion: 0
   riseSpeed: 32
   maxAlpha: 0.75
   tintA: {r: 1, g: 0.95, b: 0.65, a: 1}
@@ -21535,6 +21540,7 @@ MonoBehaviour:
   maxSize: 42
   minDuration: 1.8
   maxDuration: 3.4
+  fireflyMotion: 0
   riseSpeed: 32
   maxAlpha: 0.65
   tintA: {r: 1, g: 0.95, b: 0.65, a: 1}
@@ -38908,6 +38914,7 @@ GameObject:
   - component: {fileID: 5824982626072525727}
   - component: {fileID: 5824982626072525713}
   - component: {fileID: 5824982626072525712}
+  - component: {fileID: 5824982626072525728}
   m_Layer: 5
   m_Name: Handle
   m_TagString: Untagged
@@ -38934,6 +38941,27 @@ RectTransform:
   m_AnchoredPosition: {x: 43.1, y: -5.4}
   m_SizeDelta: {x: 96, y: 115}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &5824982626072525728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5824982626072525726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a1f3ae22cd97fa4ba5d0aef503e4d12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VibrationToggle_JCY
+  background: {fileID: 5824982625816127028}
+  handle: {fileID: 5824982626072525727}
+  onSprite: {fileID: 21300000, guid: 0363d21a84dc6491e831bae874edc6ad, type: 3}
+  onButtonSprite: {fileID: 21300000, guid: c426b035919094016adb99e1349aa315, type: 3}
+  offSprite: {fileID: 21300000, guid: a1e436d26683241d787e58854a040e63, type: 3}
+  offButtonSprite: {fileID: 21300000, guid: d1b1739b99fa046a78d969b1957e55bb, type: 3}
+  handleOnX: 43.1
+  handleOffX: -43.1
+  feedbackMilliseconds: 50
 --- !u!1 &5824982626259376997
 GameObject:
   m_ObjectHideFlags: 0
@@ -39536,6 +39564,7 @@ GameObject:
   - component: {fileID: 5824982626757975077}
   - component: {fileID: 5824982626757975079}
   - component: {fileID: 5824982626757975078}
+  - component: {fileID: 5824982626757975080}
   m_Layer: 5
   m_Name: Handle
   m_TagString: Untagged
@@ -39600,6 +39629,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5824982626757975076}
   m_CullTransparentMesh: 0
+--- !u!114 &5824982626757975080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5824982626757975076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01aad0f56d44c104c845a1d224175de0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DummyToggle_JCY
+  background: {fileID: 5824982626263927935}
+  handle: {fileID: 5824982626757975077}
+  onSprite: {fileID: 21300000, guid: 0363d21a84dc6491e831bae874edc6ad, type: 3}
+  onButtonSprite: {fileID: 21300000, guid: c426b035919094016adb99e1349aa315, type: 3}
+  offSprite: {fileID: 21300000, guid: a1e436d26683241d787e58854a040e63, type: 3}
+  offButtonSprite: {fileID: 21300000, guid: d1b1739b99fa046a78d969b1957e55bb, type: 3}
+  handleOnX: 43.1
+  handleOffX: -43.1
+  isOn: 0
 --- !u!114 &5824982626819699056
 MonoBehaviour:
   m_ObjectHideFlags: 0
