@@ -33,7 +33,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             stageText.SetText("+{0}", stage.number);
             effectText.SetText(string.IsNullOrWhiteSpace(stage.effectDescription)
-                ? "효과 미정"
+                ? L10n.Get("effect_undecided", "효과 미정")
                 : FormatEffectDescription(stage.effectDescription));
 
             Color stageColor = StageColors[Mathf.Clamp(stage.number - 1, 0, StageColors.Length - 1)];

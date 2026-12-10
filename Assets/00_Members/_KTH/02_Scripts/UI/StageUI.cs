@@ -3,6 +3,8 @@ using _KTH._02_Scripts.Deck;
 using _KTH._02_Scripts.Loading;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 namespace _00_Members._KTH._02_Scripts.UI
@@ -52,6 +54,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             saveManager = SaveManager.Instance;
             saveManager.CurrentDataChanged += RefreshLock;
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             RefreshLock();
         }
 
@@ -59,7 +62,11 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             if (saveManager != null)
                 saveManager.CurrentDataChanged -= RefreshLock;
+            LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         }
+
+        // 언어가 바뀌면 현재 스테이지 이름을 새 언어로 다시 표시
+        private void OnLocaleChanged(Locale _) => SelectStage(selectedStage);
 
         private void Start()
         {
@@ -74,7 +81,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
             var stage = stages[stageNumber - 1];
             selectedStage = stageNumber;
-            stageNameText.SetText($"스테이지 {stage.stageNum}");
+            stageNameText.SetText(L10n.Get("stage_name", "스테이지 {0}", stage.stageNum));
             stagePreview.sprite = stage.previewSprite;
             RefreshLock();
         }

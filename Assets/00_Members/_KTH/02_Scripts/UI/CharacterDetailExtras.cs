@@ -21,6 +21,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         private readonly List<EnhancementRowUI> rows = new();
         private UnitLevelStats? currentStats;
         private UnitCombatData combatData;
+        private UnitDataSO unitData;
         private UnitEnhancementDataSO enhancementData;
         private RectTransform tooltipSource;
 
@@ -33,11 +34,12 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         public void Bind(
             UnitLevelStats? stats,
-            UnitEnhancementDataSO enhancement, int currentStage, UnitCombatData combat)
+            UnitEnhancementDataSO enhancement, int currentStage, UnitDataSO unit)
         {
             rangeValue.SetText(stats.HasValue ? stats.Value.range.ToString("0.##") : "—");
             currentStats = stats;
-            combatData = combat;
+            unitData = unit;
+            combatData = unit?.Combat;
             HideTooltip();
             enhancementData = enhancement != null ? enhancement : defaultEnhancement;
             BindEnhancementRows(enhancementData, currentStage);
@@ -87,7 +89,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void ShowRange()
         {
-            ShowTooltip(rangeCard, $"공격 범위 {rangeValue.text}\n대상을 탐색하는 반경입니다.");
+            ShowTooltip(rangeCard, L10n.Get("tooltip_attack_range", "공격 범위 {0}\n대상을 탐색하는 반경입니다.", rangeValue.text));
         }
 
         private void ShowSkill()
@@ -95,21 +97,24 @@ namespace _00_Members._KTH._02_Scripts.UI
             int attackPattern = currentStats?.attackPattern ?? 0;
             int skillDamage = currentStats?.skillDamage ?? 0;
             string effect = currentStats?.skillEffectDescription;
-            string name = combatData?.SkillName;
-            string description = combatData?.SkillDescription;
+            string name = unitData?.LocalizedSkillName;
+            string description = unitData?.LocalizedSkillDescription;
             if (string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(description) &&
                 attackPattern == 0 && skillDamage == 0 && string.IsNullOrWhiteSpace(effect))
             {
-                ShowTooltip(skillCard, "등록된 스킬이 없습니다.");
+                ShowTooltip(skillCard, L10n.Get("no_skill_tooltip", "등록된 스킬이 없습니다."));
                 return;
             }
 
-            string pattern = attackPattern > 0 ? $"발동 패턴 {attackPattern}" : "발동 주기 미설정";
-            string damage = skillDamage > 0 ? $"\n스킬 피해 {skillDamage:N0}" : string.Empty;
+            string pattern = attackPattern > 0
+                ? L10n.Get("skill_trigger_pattern", "발동 패턴 {0}", attackPattern)
+                : L10n.Get("skill_trigger_unset", "발동 주기 미설정");
+            string damage = skillDamage > 0 ? "\n" + L10n.Get("skill_damage", "스킬 피해 {0:N0}", skillDamage) : string.Empty;
             string detail = string.IsNullOrWhiteSpace(description) ? string.Empty : $"\n{description}";
-            string levelEffect = string.IsNullOrWhiteSpace(effect) || effect == description
+            // effect는 한국어 원문이라, 번역된 description이 아니라 원문과 비교해야 중복 표시를 막는다
+            string levelEffect = string.IsNullOrWhiteSpace(effect) || effect == description || effect == combatData?.SkillDescription
                 ? string.Empty : $"\n{effect}";
-            ShowTooltip(skillCard, $"{name ?? "스킬 정보"}\n{pattern}{damage}{detail}{levelEffect}");
+            ShowTooltip(skillCard, $"{name ?? L10n.Get("skill_info_default", "스킬 정보")}\n{pattern}{damage}{detail}{levelEffect}");
         }
 
         private void ShowEnhancementEffect(int rowIndex)
@@ -120,7 +125,7 @@ namespace _00_Members._KTH._02_Scripts.UI
                 : null;
             string effect = stats?.skillEffectDescription;
             if (string.IsNullOrWhiteSpace(effect) && stats.HasValue && stats.Value.skillDamage > 0)
-                effect = $"스킬 피해 {stats.Value.skillDamage:N0}";
+                effect = L10n.Get("skill_damage", "스킬 피해 {0:N0}", stats.Value.skillDamage);
 
             string detail = string.IsNullOrWhiteSpace(effect) ? string.Empty : $"\n{effect}";
             string description = EnhancementRowUI.FormatEffectDescription(stage.effectDescription);

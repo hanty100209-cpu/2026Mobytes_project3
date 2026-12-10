@@ -16,6 +16,12 @@ MonoBehaviour:
   m_Tables:
   - {fileID: 11400000, guid: 59b548ccc7e968a49837b57b26664ba6, type: 2}
   - {fileID: 11400000, guid: 262f18eee29cd8045b6a9b9f24342d0b, type: 2}
+  - {fileID: 11400000, guid: 003ba82de09812c40a3ba5916a81c460, type: 2}
+  - {fileID: 11400000, guid: 23df0ec373fea734ab18b384a988158c, type: 2}
+  - {fileID: 11400000, guid: 780ec96862d0c4849950a883841a02c7, type: 2}
+  - {fileID: 11400000, guid: 900fb09cc26fa664fb3c8da360c22dc0, type: 2}
+  - {fileID: 11400000, guid: 6d1bf0f1109b34241880cdd05774bf7c, type: 2}
+  - {fileID: 11400000, guid: f157c1ea932b4dc4e9d0b2cccbd2b82f, type: 2}
   m_Extensions:
   - rid: 950786403875160309
   m_Group: String Table
@@ -33,6 +39,12 @@ MonoBehaviour:
         - rid: 950786403875160311
         - rid: 950786403875160312
         - rid: 950786403875160313
+        - rid: 950786415077097587
+        - rid: 950786415077097593
+        - rid: 950786415077097594
+        - rid: 950786415077097595
+        - rid: 950786415077097596
+        - rid: 950786415077097597
         m_RemoveMissingPulledKeys: 1
     - rid: 950786403875160311
       type: {class: KeyColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
@@ -51,4 +63,46 @@ MonoBehaviour:
         m_Column: C
         m_LocaleIdentifier:
           m_Code: en
+        m_IncludeComments: 0
+    - rid: 950786415077097587
+      type: {class: LocaleColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
+      data:
+        m_Column: D
+        m_LocaleIdentifier:
+          m_Code: ja
+        m_IncludeComments: 0
+    - rid: 950786415077097593
+      type: {class: LocaleColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
+      data:
+        m_Column: E
+        m_LocaleIdentifier:
+          m_Code: zh
+        m_IncludeComments: 0
+    - rid: 950786415077097594
+      type: {class: LocaleColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
+      data:
+        m_Column: F
+        m_LocaleIdentifier:
+          m_Code: es
+        m_IncludeComments: 0
+    - rid: 950786415077097595
+      type: {class: LocaleColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
+      data:
+        m_Column: G
+        m_LocaleIdentifier:
+          m_Code: fr
+        m_IncludeComments: 0
+    - rid: 950786415077097596
+      type: {class: LocaleColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
+      data:
+        m_Column: H
+        m_LocaleIdentifier:
+          m_Code: ar
+        m_IncludeComments: 0
+    - rid: 950786415077097597
+      type: {class: LocaleColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
+      data:
+        m_Column: I
+        m_LocaleIdentifier:
+          m_Code: ru
         m_IncludeComments: 0

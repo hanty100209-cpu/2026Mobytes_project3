@@ -34,7 +34,7 @@ namespace _KTH._02_Scripts.Deck
             portrait.sprite = unit?.Visual?.Icon ?? unit?.Visual?.VisualSprite;
             portrait.enabled = portrait.sprite != null;
             name.SetText(unit == null ? string.Empty :
-                string.IsNullOrWhiteSpace(unit.Name) ? unit.name : unit.Name);
+                unit.LocalizedName);
             rank.SetText(unit == null ? string.Empty : unit.Rank.ToString());
             var badge = rank.transform.parent.GetComponent<Image>();
             badge.gameObject.SetActive(unit != null);

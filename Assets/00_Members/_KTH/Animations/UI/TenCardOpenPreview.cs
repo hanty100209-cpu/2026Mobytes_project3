@@ -59,12 +59,12 @@ public sealed class TenCardOpenPreview : MonoBehaviour
                 var rankText = result.transform.Find("Rank").GetComponent<Text>();
                 rankText.text = u.Rank.ToString();
                 rankText.color = RankColor(u.Rank);
-                result.transform.Find("Name").GetComponent<Text>().text = u.Name;
+                result.transform.Find("Name").GetComponent<Text>().text = u.LocalizedName;
             }
         }
 
         ResetCards();
-        SetAction("10회 뽑기", true);
+        SetAction(L10n.Get("gacha_draw_count", "{0}회 뽑기", 10), true);
     }
 
     public void OpenAll()
@@ -107,7 +107,7 @@ public sealed class TenCardOpenPreview : MonoBehaviour
 
     private IEnumerator DealCards()
     {
-        SetAction("카드 배치 중", false);
+        SetAction(L10n.Get("gacha_placing_cards", "카드 배치 중"), false);
         var wait = new WaitForSecondsRealtime(interval);
 
         foreach (var c in previews)
@@ -124,13 +124,13 @@ public sealed class TenCardOpenPreview : MonoBehaviour
         yield return new WaitForSecondsRealtime(Mathf.Max(0f, DealDuration - interval));
         canReveal = true;
         foreach (var c in previews) c.Group.blocksRaycasts = true;
-        SetAction("모두 확인", true);
+        SetAction(L10n.Get("gacha_check_all", "모두 확인"), true);
     }
 
     private IEnumerator RevealAll()
     {
         canReveal = false;
-        SetAction("카드 공개 중", false);
+        SetAction(L10n.Get("gacha_revealing", "카드 공개 중"), false);
         var wait = new WaitForSecondsRealtime(RevealInterval);
 
         for (int i = 0; i < previews.Length; i++)
@@ -165,7 +165,7 @@ public sealed class TenCardOpenPreview : MonoBehaviour
         if (++openedCount == previews.Length)
         {
             canReveal = false;
-            SetAction("다시 뽑기", true);
+            SetAction(L10n.Get("gacha_draw_again", "다시 뽑기"), true);
         }
     }
 

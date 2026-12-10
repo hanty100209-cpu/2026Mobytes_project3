@@ -19,14 +19,13 @@ namespace _KTH._02_Scripts.Quests
 
         private Quest target;
         private Quest nextAchievement;
-        private string claimedLabel;
+        private string claimedPrefix;
         private ResourceUI resourceUI;
 
         private void Awake()
         {
-            claimedLabel = progressText.font.HasCharacter('✓', searchFallbacks: true)
-                ? "✓ 수령 완료"
-                : "수령 완료";
+            // 체크 표시는 폰트에 있을 때만 붙이고, "수령 완료"는 표시할 때 현재 언어로 가져옴
+            claimedPrefix = progressText.font.HasCharacter('✓', searchFallbacks: true) ? "✓ " : "";
             claimBtn.onClick.AddListener(OnClaimClicked);
             resourceUI = FindFirstObjectByType<ResourceUI>();
         }
@@ -65,7 +64,7 @@ namespace _KTH._02_Scripts.Quests
             if (claimed)
             {
                 processBar.fillAmount = 1f;
-                progressText.text = claimedLabel;
+                progressText.text = claimedPrefix + L10n.Get("quest_claimed", "수령 완료");
                 return;
             }
 

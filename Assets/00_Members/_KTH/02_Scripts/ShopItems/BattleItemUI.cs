@@ -15,10 +15,10 @@ namespace _KTH._02_Scripts.ShopItems
         public void Init(ShopItemData data, int count)
         {
             itemIconImage.sprite = data.iconImage;
-            ownedCount.SetText(compact ? count.ToString() : $"보유 {count}개");
+            ownedCount.SetText(compact ? count.ToString() : L10n.Get("owned_count", "보유 {0}개", count));
 
             if (!compact)
-                nameText.SetText(data.itemName);
+                nameText.SetText(data.LocalizedName);
         }
     }
 }

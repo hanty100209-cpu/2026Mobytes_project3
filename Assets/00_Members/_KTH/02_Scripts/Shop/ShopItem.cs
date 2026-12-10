@@ -21,7 +21,7 @@ namespace _KTH._02_Scripts.Shop
         {
             itemData = data;
             onSelectCallback = onSelect;
-            nameText.SetText(data.itemName);
+            nameText.SetText(data.LocalizedName);
 
             if (iconImage != null)
             {

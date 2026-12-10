@@ -30,7 +30,7 @@ namespace _KTH._02_Scripts.Loading
             {
                 TipData tip = tips.list[Random.Range(0, tips.list.Length)];
                 if (tip != null)
-                    tipText.SetText($"Tip: {tip.tipDescription}");
+                    tipText.SetText(L10n.Get("loading_tip", "팁: {0}", tip.tipDescription));
             }
         }
 

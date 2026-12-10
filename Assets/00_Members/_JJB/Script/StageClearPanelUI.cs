@@ -138,7 +138,7 @@ namespace _00_Members._JJB.Script
 
             mvpPortrait.sprite = bestUnit.Visual.Icon;
             mvpPortrait.enabled = mvpPortrait.sprite != null;
-            mvpName.SetText(bestUnit.Name);
+            mvpName.SetText(bestUnit.LocalizedName);
             double dps = combatSeconds > 0f ? bestDamage / (double)combatSeconds : 0d;
             mvpDamage.SetText($"{bestDamage:N0}");
             mvpKills.SetText($"{bestKills:N0}");
@@ -260,7 +260,9 @@ namespace _00_Members._JJB.Script
                     sb.AppendLine();
                 }
 
-                sb.Append($"{type.resourceName} +{type.initValue}");
+                // resourceName("Coin"/"Gold")은 저장 키로도 쓰이므로 그대로 두고, 화면에는 번역된 이름을 표시
+                string displayName = L10n.Get("resource_" + type.resourceName, type.resourceName);
+                sb.Append($"{displayName} +{type.initValue}");
             }
 
             rewardText.text = sb.ToString();
