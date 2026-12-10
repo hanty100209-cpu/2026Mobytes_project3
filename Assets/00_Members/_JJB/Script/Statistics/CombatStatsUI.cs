@@ -9,11 +9,8 @@ namespace _00_Members._JJB.Script.Statistics
         [SerializeField] private GameObject panel;
         [SerializeField] private Transform slotParent;
         [SerializeField] private CombatStatSlotUI slotPrefab;
-        [SerializeField] private float refreshInterval = 0.25f;
 
         private readonly List<CombatStatSlotUI> slots = new();
-        private float nextRefreshTime;
-        private bool isDirty;
 
         private void Awake()
         {
@@ -21,44 +18,22 @@ namespace _00_Members._JJB.Script.Statistics
                 panel.SetActive(false);
         }
 
-        private void OnEnable()
-        {
-            if (tracker != null) 
-                tracker.OnStatsUpdated += MarkDirty;
-        }
-
-        private void OnDisable()
-        {
-            if (tracker != null) 
-                tracker.OnStatsUpdated -= MarkDirty;
-        }
-
-        private void Update()
-        {
-            if (panel == null || !panel.activeSelf) 
-                return;
-            if (!isDirty && Time.unscaledTime < nextRefreshTime) 
-                return;
-            if (Time.unscaledTime < nextRefreshTime) 
-                return;
-
-            Refresh();
-        }
-
         public void TogglePanel()
         {
-            if (panel == null) return;
+            if (panel == null) 
+                return;
             SetPanelActive(!panel.activeSelf);
         }
 
-        public void SetPanelActive(bool active)
+        private void SetPanelActive(bool active)
         {
-            if (panel == null) return;
+            if (panel == null) 
+                return;
             panel.SetActive(active);
             if (active) Refresh();
         }
 
-        public void Refresh()
+        private void Refresh()
         {
             if (tracker == null || slotParent == null || slotPrefab == null) return;
 
@@ -73,16 +48,9 @@ namespace _00_Members._JJB.Script.Statistics
             {
                 bool active = i < stats.Count;
                 slots[i].gameObject.SetActive(active);
-                if (active) slots[i].SetData(stats[i]);
+                if (active) 
+                    slots[i].SetData(stats[i]);
             }
-
-            isDirty = false;
-            nextRefreshTime = Time.unscaledTime + refreshInterval;
-        }
-
-        private void MarkDirty()
-        {
-            isDirty = true;
         }
     }
 }
