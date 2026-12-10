@@ -27,17 +27,9 @@ namespace _KTH._02_Scripts.Deck
         private UnitDataSO pendingUnit;
         private Deck replacementSlot;
 
-        private List<Button> btnList = new();
-
         private void Awake()
         {
-            for (int i = 0; i < deckList.Count; i++)
-            {
-                int slotIndex = i;
-                deckList[i].Initialize(unitList);
-                btnList.Add(deckList[i].GetComponent<Button>());
-                btnList[i].onClick.AddListener(() => SelectSlot(slotIndex));
-            }
+            deckList.ForEach(deck => deck.Initialize(unitList));
             SyncFormation();
 
             saveManager = SaveManager.Instance;
@@ -49,8 +41,6 @@ namespace _KTH._02_Scripts.Deck
 
         private void OnDestroy()
         {
-            btnList.ForEach(btn => btn.onClick.RemoveAllListeners());
-
             if (saveManager != null)
                 saveManager.Unregister(this);
         }
