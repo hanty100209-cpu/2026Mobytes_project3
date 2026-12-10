@@ -4615,6 +4615,11 @@ MonoBehaviour:
   targetWaitTime: 5
   optionalTargetWaitTime: 0.5
   tapIgnoreTime: 0.3
+  panels: {fileID: 0}
+  mainScrollSnap: {fileID: 0}
+  nickNameMessage: "\uB108\uC758 \uBA4B\uC9C4 \uC774\uB984\uC744 \uC785\uB825\uD574\uC918!!"
+  nickNameDim: 0.6
+  pageMoveWait: 0.4
 --- !u!4 &482907744
 Transform:
   m_ObjectHideFlags: 0
@@ -14965,7 +14970,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1803569580622305967, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3758200885536704660, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_IsActive
@@ -28444,7 +28449,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FirtNickName
   inputName: {fileID: 600310953}
-  nickname: {fileID: 0}
+  nickname: {fileID: 24091092}
   panels: {fileID: 2100250001}
 --- !u!1 &2118865399
 GameObject:
