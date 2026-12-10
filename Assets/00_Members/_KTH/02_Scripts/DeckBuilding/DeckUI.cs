@@ -27,9 +27,17 @@ namespace _KTH._02_Scripts.Deck
         private UnitDataSO pendingUnit;
         private Deck replacementSlot;
 
+        private List<Button> btnList = new();
+
         private void Awake()
         {
-            deckList.ForEach(deck => deck.Initialize(unitList));
+            for (int i = 0; i < deckList.Count; i++)
+            {
+                int slotIndex = i;
+                deckList[i].Initialize(unitList);
+                btnList.Add(deckList[i].GetComponent<Button>());
+                btnList[i].onClick.AddListener(() => SelectSlot(slotIndex));
+            }
             SyncFormation();
 
             saveManager = SaveManager.Instance;
@@ -41,6 +49,8 @@ namespace _KTH._02_Scripts.Deck
 
         private void OnDestroy()
         {
+            btnList.ForEach(btn => btn.onClick.RemoveAllListeners());
+
             if (saveManager != null)
                 saveManager.Unregister(this);
         }
@@ -73,9 +83,7 @@ namespace _KTH._02_Scripts.Deck
         public bool SyncFormation()
         {
             formationUnitList.unitList.Clear();
-            foreach (var deck in deckList)
-                formationUnitList.unitList.Add(deck.CurrentUnit);
-
+            deckList.ForEach(d => formationUnitList.unitList.Add(d.CurrentUnit));
             return deckList.Any(deck => deck.CurrentUnit != null && deck.CurrentUnit.IsUnit);
         }
 
@@ -97,6 +105,14 @@ namespace _KTH._02_Scripts.Deck
 
             pendingUnit = unit;
             characterInfo.CloseInfo();
+
+            int emptyIndex = deckList.FindIndex(slot => slot.CurrentUnit == null);
+            if (emptyIndex >= 0)
+            {
+                SelectSlot(emptyIndex);
+                return;
+            }
+
             Deck.BindCard(unitList, unit, selectedPortrait, selectedName, selectedRank);
             SetPlacementVisible(true);
         }
