@@ -3,7 +3,7 @@ using UnityEngine;
 public class TowerGhost_HTY : MonoBehaviour
 {
     private SpriteRenderer _sr;
-
+   
     private void Awake()
     {
         _sr = GetComponent<SpriteRenderer>();
@@ -22,6 +22,7 @@ public class TowerGhost_HTY : MonoBehaviour
 
     public void HideGhost()
     {
+        _sr.sprite = null;
         gameObject.SetActive(false);
         transform.position = Vector2.zero;
     }
