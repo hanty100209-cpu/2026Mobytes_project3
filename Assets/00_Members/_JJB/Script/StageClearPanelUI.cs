@@ -17,7 +17,6 @@ namespace _00_Members._JJB.Script
 {
     public class StageClearPanelUI : MonoBehaviour
     {
-        [SerializeField] private ResourceTypeList rewardList;
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private GameObject panel;
         [SerializeField] private CanvasGroup panelCanvasGroup;
@@ -156,7 +155,6 @@ namespace _00_Members._JJB.Script
 
             hasGranted = true;
             SoundManager.Instance?.PlaySound("Win");
-            GrantRewards();
             ShowPanel();
         }
 
@@ -184,25 +182,7 @@ namespace _00_Members._JJB.Script
             Time.timeScale = 1f;
             loader.LoadStage(loader.CurrentStageNum);
         }
-
-        private void GrantRewards()
-        {
-            if (ResourceManager.Instance == null || rewardList == null || rewardList.list == null)
-            {
-                return;
-            }
-
-            foreach (ResourceType type in rewardList.list)
-            {
-                if (type == null)
-                {
-                    continue;
-                }
-
-                ResourceManager.Instance.TryAddAndSaveResource(type, type.initValue);
-            }
-        }
-
+        
         private void ShowPanel()
         {
             UpdateRewardText();
@@ -239,32 +219,9 @@ namespace _00_Members._JJB.Script
                 return;
             }
 
-            if (rewardList == null || rewardList.list == null)
-            {
-                var tracker = CombatRewardTracker.Instance;
-                int earnedCoin = tracker != null ? tracker.EarnedCoin : 0;
-                rewardText.text = $"+{earnedCoin:N0}";
-                return;
-            }
-
-            StringBuilder sb = new();
-
-            foreach (ResourceType type in rewardList.list)
-            {
-                if (type == null || type.initValue <= 0)
-                {
-                    continue;
-                }
-
-                if (sb.Length > 0)
-                {
-                    sb.AppendLine();
-                }
-
-                sb.Append($"{type.resourceName} +{type.initValue}");
-            }
-
-            rewardText.text = sb.ToString();
+            var tracker = CombatRewardTracker.Instance;
+            int earnedCoin = tracker != null ? tracker.EarnedCoin : 0;
+            rewardText.text = $"+{earnedCoin:N0}";
         }
     }
 }
