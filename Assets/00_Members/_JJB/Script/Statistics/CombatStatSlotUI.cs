@@ -20,7 +20,7 @@ namespace _00_Members._JJB.Script.Statistics
                 portraitImage.enabled = portraitImage.sprite != null;
             }
 
-            nameText?.SetText(stat.Unit.Name);
+            nameText?.SetText(stat.Unit.LocalizedName);
             damageText?.SetText($"{stat.Damage:N0}");
             killsText?.SetText($"{stat.Kills:N0}");
             dpsText?.SetText($"{stat.Dps:N1}");

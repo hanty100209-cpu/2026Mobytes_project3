@@ -138,7 +138,7 @@ namespace _00_Members._JJB.Script
 
             mvpPortrait.sprite = bestUnit.Visual.Icon;
             mvpPortrait.enabled = mvpPortrait.sprite != null;
-            mvpName.SetText(bestUnit.Name);
+            mvpName.SetText(bestUnit.LocalizedName);
             double dps = combatSeconds > 0f ? bestDamage / (double)combatSeconds : 0d;
             mvpDamage.SetText($"{bestDamage:N0}");
             mvpKills.SetText($"{bestKills:N0}");
