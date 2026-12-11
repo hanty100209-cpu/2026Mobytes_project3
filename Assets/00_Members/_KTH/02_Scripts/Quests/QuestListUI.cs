@@ -2,6 +2,8 @@
 using TMPro;
 using _01_Scripts.UI;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 namespace _KTH._02_Scripts.Quests
@@ -19,14 +21,13 @@ namespace _KTH._02_Scripts.Quests
 
         private Quest target;
         private Quest nextAchievement;
-        private string claimedLabel;
+        private string claimedPrefix;
         private ResourceUI resourceUI;
 
         private void Awake()
         {
-            claimedLabel = progressText.font.HasCharacter('✓', searchFallbacks: true)
-                ? "✓ 수령 완료"
-                : "수령 완료";
+            // 체크 표시는 폰트에 있을 때만 붙이고, "수령 완료"는 표시할 때 현재 언어로 가져옴
+            claimedPrefix = progressText.font.HasCharacter('✓', searchFallbacks: true) ? "✓ " : "";
             claimBtn.onClick.AddListener(OnClaimClicked);
             resourceUI = FindFirstObjectByType<ResourceUI>();
         }
@@ -36,16 +37,32 @@ namespace _KTH._02_Scripts.Quests
             claimBtn.onClick.RemoveListener(OnClaimClicked);
         }
 
+        private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+        // 언어가 바뀌면 이미 그려진 퀘스트 이름도 새 언어로 다시 쓴다
+        // (진행도 글자는 LateUpdate에서 계속 새로 그리므로 따로 처리하지 않음)
+        private void OnLocaleChanged(Locale _)
+        {
+            if (target != null)
+                RefreshName();
+        }
+
         public void SetUp(Quest achievement)
         {
             var reward = achievement.CurrentReward;
             resourceCountText.text = reward.Quantity.ToString();
             resourceIconImage.sprite = reward.Icon;
-            
-            var task = achievement.CurrentTaskGroup.Tasks[0];
-            questNameText.text = task.DisplayName;
+
             target = achievement;
+            RefreshName();
             RefreshStatus();
+        }
+
+        private void RefreshName()
+        {
+            var task = target.CurrentTaskGroup.Tasks[0];
+            questNameText.text = task.LocalizedName;
         }
 
         private void LateUpdate()
@@ -65,7 +82,7 @@ namespace _KTH._02_Scripts.Quests
             if (claimed)
             {
                 processBar.fillAmount = 1f;
-                progressText.text = claimedLabel;
+                progressText.text = claimedPrefix + L10n.Get("quest_claimed", "수령 완료");
                 return;
             }
 

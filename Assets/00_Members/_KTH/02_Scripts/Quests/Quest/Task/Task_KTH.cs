@@ -68,6 +68,10 @@ public class Task_KTH : ScriptableObject
     public Category Category => category;
     public string CodeName => codeName;
     public string DisplayName => string.IsNullOrEmpty(displayName) ? description : displayName;
+    // 다국어: UI 테이블의 "quest_task_에셋이름" 키를 찾고, 없으면 에셋에 적힌 한국어를 쓴다
+    // (codeName은 FirstVisit/FiveVisit 처럼 겹치는 경우가 있어서 에셋 이름을 키로 사용)
+    // 실행 중에는 TaskGroup이 Task를 Instantiate로 복제해 이름 끝에 "(Clone)"이 붙으므로 떼고 쓴다
+    public string LocalizedName => L10n.Get($"quest_task_{name.Replace("(Clone)", "").Trim()}", DisplayName);
     public string Description => description;
     public int NeedSuccessToComplete => needSuccessToComplete;
     public TaskState State

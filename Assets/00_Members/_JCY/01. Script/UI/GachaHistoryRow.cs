@@ -11,7 +11,7 @@ public class GachaHistoryRow : MonoBehaviour
 
     public void Bind(long drawnAt, int[] unitIds, UnitDataListSO unitList, SetGachaStack_JCY rewardTemplate)
     {
-        drawCount.SetText($"{unitIds.Length}회 뽑기");
+        drawCount.SetText(L10n.Get("gacha_draw_count", "{0}회 뽑기", unitIds.Length));
         timestamp.SetText(DateTimeOffset.FromUnixTimeSeconds(drawnAt).ToLocalTime().ToString("MM.dd HH:mm"));
 
         foreach (int id in unitIds)
