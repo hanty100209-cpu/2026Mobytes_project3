@@ -34,6 +34,7 @@ namespace _KTH._02_Scripts.Byproduct
         public void Play(SpriteRenderer target, MaterialPropertyBlock outlineProperties,
             Vector2 dropPoint, int newStage)
         {
+            gameObject.SetActive(true);
             if (material == null)
                 material = Resources.Load<Material>("ByproductAbsorb");
             if (material == null) return;
@@ -50,7 +51,7 @@ namespace _KTH._02_Scripts.Byproduct
             {
                 stageLabel.sortingLayerID = sprite.sortingLayerID;
                 stageLabel.sortingOrder = sprite.sortingOrder + 2;
-                stageLabel.SetText($"흡수 {stage}단계");
+                stageLabel.SetText(L10n.Get("absorb_stage", "흡수 {0}단계", stage));
             }
 
             HideStageLabel();

@@ -33,10 +33,10 @@ namespace _00_Members._KTH._02_Scripts.Data
         {
             string roleStr = data.Role switch
             {
-                Role.MeleeDealer => "근접",
-                Role.Tank => "탱커",
-                Role.RangedDealer => "원거리",
-                Role.Support => "보조",
+                Role.MeleeDealer => L10n.Get("role_melee", "근접"),
+                Role.Tank => L10n.Get("role_tank", "탱커"),
+                Role.RangedDealer => L10n.Get("role_ranged", "원거리"),
+                Role.Support => L10n.Get("role_support", "보조"),
                 _ => throw new ArgumentOutOfRangeException()
             };
 

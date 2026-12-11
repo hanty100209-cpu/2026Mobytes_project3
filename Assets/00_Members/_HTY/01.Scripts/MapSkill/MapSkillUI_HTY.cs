@@ -32,10 +32,10 @@ public class MapSkillUI_HTY : MonoBehaviour
 
     public void Init()
     {
-        _name.text = _myMapSkill._skillName;
-        _des.text = _myMapSkill._skillDes;
+        _name.text = _myMapSkill.LocalizedName;
+        _des.text = _myMapSkill.LocalizedDescription;
         _haveCount = 0;
-        _haveCountText.text = $"보유 {_haveCount}개";
+        _haveCountText.text = L10n.Get("owned_count", "보유 {0}개", _haveCount);
         _icon.sprite = _myMapSkill._icon;
 
         UpdateUI();
@@ -46,7 +46,7 @@ public class MapSkillUI_HTY : MonoBehaviour
         bool isZero = _haveCount <= 0;
         _btnImage.color = isZero? Color.grey: Color.green;
         _btn.enabled = !isZero;
-        _haveCountText.text = $"보유 {_haveCount}개";
+        _haveCountText.text = L10n.Get("owned_count", "보유 {0}개", _haveCount);
     }
 
     public void GetCount()

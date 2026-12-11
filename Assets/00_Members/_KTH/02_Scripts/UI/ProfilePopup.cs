@@ -46,7 +46,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             accountId = account?.UserId;
             nickname.text = !string.IsNullOrWhiteSpace(account?.DisplayName)
                 ? account.DisplayName
-                : account == null ? "로그인 정보 없음" : "플레이어";
+                : account == null ? L10n.Get("profile_no_login", "로그인 정보 없음") : L10n.Get("profile_player", "플레이어");
             userId.text = string.IsNullOrEmpty(accountId) ? "—" : accountId;
             copyButton.interactable = !string.IsNullOrEmpty(accountId);
         }
@@ -72,7 +72,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         public void NickNameSet()
         {
-            if (inputName != null && inputName.text.Length < 7)
+            if (inputName != null && inputName.text.Length <= 7)
             {
                nickname.text = inputName.text;
             }

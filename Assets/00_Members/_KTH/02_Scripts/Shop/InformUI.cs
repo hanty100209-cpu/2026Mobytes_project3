@@ -35,9 +35,9 @@ namespace _KTH._02_Scripts.Shop
             if (data == null) return;
             currentData = data;
             shopUI = shop;
-            nameText.SetText(data.itemName);
-            descText.SetText(data.description);
-            priceText.SetText($"Buy({data.buyPrice:N0}G)");
+            nameText.SetText(data.LocalizedName);
+            descText.SetText(data.LocalizedDescription);
+            priceText.SetText(L10n.Get("shop_buy_price", "구매 ({0:N0}G)", data.buyPrice));
             if (buyBtn != null)
                 buyBtn.interactable = remaining > 0;
             iconImage.sprite = data.iconImage;

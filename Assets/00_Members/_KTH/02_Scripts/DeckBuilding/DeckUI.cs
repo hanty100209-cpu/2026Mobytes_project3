@@ -73,9 +73,7 @@ namespace _KTH._02_Scripts.Deck
         public bool SyncFormation()
         {
             formationUnitList.unitList.Clear();
-            foreach (var deck in deckList)
-                formationUnitList.unitList.Add(deck.CurrentUnit);
-
+            deckList.ForEach(d => formationUnitList.unitList.Add(d.CurrentUnit));
             return deckList.Any(deck => deck.CurrentUnit != null && deck.CurrentUnit.IsUnit);
         }
 
@@ -97,6 +95,14 @@ namespace _KTH._02_Scripts.Deck
 
             pendingUnit = unit;
             characterInfo.CloseInfo();
+
+            int emptyIndex = deckList.FindIndex(slot => slot.CurrentUnit == null);
+            if (emptyIndex >= 0)
+            {
+                SelectSlot(emptyIndex);
+                return;
+            }
+
             Deck.BindCard(unitList, unit, selectedPortrait, selectedName, selectedRank);
             SetPlacementVisible(true);
         }

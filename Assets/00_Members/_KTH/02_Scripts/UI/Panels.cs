@@ -16,7 +16,8 @@ namespace _00_Members._KTH._02_Scripts.UI
         GachaHistory,
         GachaRates,
         EmptyFormation,
-        NickName
+        NickName,
+        FistNickName
     }
 
     public class Panels : MonoBehaviour
@@ -36,6 +37,9 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             if (questCloseButton != null)
                 questCloseButton.onClick.AddListener(Close);
+
+            if (currentPopup == null)
+                gameObject.SetActive(false);
         }
 
         private void OnDestroy()

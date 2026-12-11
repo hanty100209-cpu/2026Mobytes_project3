@@ -33,7 +33,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             stageText.SetText("+{0}", stage.number);
             effectText.SetText(string.IsNullOrWhiteSpace(stage.effectDescription)
-                ? "효과 미정"
+                ? L10n.Get("effect_undecided", "효과 미정")
                 : FormatEffectDescription(stage.effectDescription));
 
             Color stageColor = StageColors[Mathf.Clamp(stage.number - 1, 0, StageColors.Length - 1)];
@@ -89,12 +89,43 @@ namespace _00_Members._KTH._02_Scripts.UI
             }
         }
 
+        // 강화 에셋에는 "공격력 +3 (18) · 발동 패턴 6 → 5 · 스킬 피해 +5 (32)" 처럼 한국어로 적혀 있으므로
+        // 항목 이름만 UI 테이블의 번역으로 바꿔서 보여 준다 (숫자는 그대로 둔다)
+        private static readonly Regex AttackPart = new(@"^공격력\s*(.*)$");
+        private static readonly Regex PatternPart = new(@"^발동 패턴\s*([0-9]+)(?:\s*(?:→|->)\s*([0-9]+))?\s*$");
+        private static readonly Regex SkillDamagePart = new(@"^스킬 피해\s*(.*)$");
+
         internal static string FormatEffectDescription(string description)
         {
             if (string.IsNullOrEmpty(description))
                 return description;
 
-            return Regex.Replace(description, @"[ 	]*(?:→|->)[ 	]*[0-9]+(?:\.[0-9]+)?(?:회|초|칸|%)?", "");
+            string[] parts = description.Split('·');
+            for (int i = 0; i < parts.Length; i++)
+                parts[i] = TranslatePart(parts[i].Trim());
+
+            return string.Join(" · ", parts);
+        }
+
+        private static string TranslatePart(string part)
+        {
+            Match match = AttackPart.Match(part);
+            if (match.Success)
+                return $"{L10n.Get("buff_attack_damage", "공격력")} {match.Groups[1].Value}";
+
+            match = PatternPart.Match(part);
+            if (match.Success)
+            {
+                // "6 → 5" 이면 강화 후 값(5)을 보여 준다
+                string value = match.Groups[2].Success ? match.Groups[2].Value : match.Groups[1].Value;
+                return L10n.Get("skill_trigger_pattern", "발동 패턴 {0}", value);
+            }
+
+            match = SkillDamagePart.Match(part);
+            if (match.Success)
+                return L10n.Get("skill_damage", "스킬 피해 {0:N0}", match.Groups[1].Value);
+
+            return part;
         }
     }
 }

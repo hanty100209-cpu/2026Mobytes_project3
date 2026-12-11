@@ -2,55 +2,42 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using _00_Members._KTH._02_Scripts.Units.UnitComponent;
+using _00_Members._Tutorial;
 
-public class SkillSelectMode_HTY : MonoBehaviour
+public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방식으로 스크립트 변환하기 위해
 {
-    [Header("오브젝트")]
+    [Header("제거할 오브젝트")]
     public List<GameObject> _setActiveObj;
 
-    [Header("필요 기능")]
+    [Header("필요 컴포넌트")]
     [SerializeField] private TileHighlights_HTY _highlighter;
     [SerializeField] private TowerGhost_HTY _towerGhost;
     [SerializeField] private TileMap_HTY _tileMap;
+
+    [Header("즉발형 스킬")]
+    [SerializeField] private Vol_Skill1_HTY fireFieldSkill;
+    [SerializeField] private Vol_Skill2_HTY fireBallSkill;
 
     private MapSkillSO_HTY _currentSkill;
     public bool IsSelecting { get; private set; } = false;
     private bool _isDragging = false;
     private bool _waitForRelease = false;
     private UnitAttackBase _hoveredUnit;
-    public Vol_Skill2_HTY fireBallSkill;
-    public Vol_Skill1_HTY fireFieldSkill;
+    private readonly List<UnitAttackBase> _buffedUnits = new();
 
-    public void OnSelectMode(MapSkillSO_HTY skillSo)
+
+
+    private void OnEnable()
     {
-        if (skillSo == null) return;
-        _currentSkill = skillSo;
+        if (Utility_HTY.Instance != null && Utility_HTY.Instance._jBaveManager != null)
+            Utility_HTY.Instance._jBaveManager.OnWaveCleared += HandleWaveCleared;
+    }
 
-        if (skillSo._useType == SkillUseType.CheckUse)
-        {
-            UseSkill(skillSo);
-            return;
-        }
-
-        IsSelecting = true;
-        _isDragging = false;
-        _waitForRelease = true;
-        TouchCameraScroll_HTY.isExternallyLocked = true; //스크롤링 잠금용임 건들지 않기
-
-        if (_setActiveObj != null)
-        {
-            foreach (var obj in _setActiveObj)
-                if (obj != null) obj.SetActive(false);
-        }
-
-        if (skillSo._useType == SkillUseType.Spawn && _towerGhost != null)
-        {
-            if (skillSo._spawnPrefab != null && skillSo._spawnPrefab.TryGetComponent(out SpriteRenderer sr))
-            {
-                _towerGhost.ChangeImage(sr.sprite);
-            }
-            _towerGhost.HideGhost();
-        }
+    private void OnDisable()
+    {
+        TouchCameraScroll_HTY.isExternallyLocked = false;
+        if (Utility_HTY.Instance != null && Utility_HTY.Instance._jBaveManager != null)
+            Utility_HTY.Instance._jBaveManager.OnWaveCleared -= HandleWaveCleared;
     }
 
     private void Update()
@@ -110,6 +97,59 @@ public class SkillSelectMode_HTY : MonoBehaviour
         }
         #endregion
     }
+    public void OnSelectMode(MapSkillSO_HTY skillSo)
+    {
+        if (skillSo == null) return;
+        _currentSkill = skillSo;
+
+
+        if (skillSo._useType == SkillUseType.CheckUse)
+        {
+            UseSkill(skillSo);
+            TutorialEvents.RaiseMapSkillUsed(skillSo);
+            return;
+        }
+
+        IsSelecting = true;
+        _isDragging = false;
+        _waitForRelease = true;
+        TouchCameraScroll_HTY.isExternallyLocked = true; //스크롤링 잠금용임 건들지 않기
+        SpawnManager_HTY.Instance.SetSpawnObj(false);
+
+        if (_setActiveObj != null)
+        {
+            foreach (var obj in _setActiveObj)
+                if (obj != null) obj.SetActive(false);
+        }
+
+        if (skillSo._useType == SkillUseType.Spawn && _towerGhost != null)
+        {
+            if (skillSo._spawnPrefab != null && skillSo._spawnPrefab.TryGetComponent(out SpriteRenderer sr))
+            {
+                _towerGhost.ChangeImage(sr.sprite);
+            }
+            _towerGhost.HideGhost();
+        }
+    }
+
+    public void OffSelectMode()
+    {
+        IsSelecting = false;
+        _currentSkill = null;
+        _isDragging = false;
+        _waitForRelease = false;
+        _hoveredUnit = null;
+        TouchCameraScroll_HTY.isExternallyLocked = false;
+        SpawnManager_HTY.Instance.SetSpawnObj(true);
+
+        if (_setActiveObj != null)
+        {
+            foreach (var obj in _setActiveObj)
+                if (obj != null) obj.SetActive(true);
+        }
+        _towerGhost?.HideGhost();
+        _highlighter?.TilesReset();
+    }
 
     private void UpdateSpawnDrag(Vector2 worldPos)
     {
@@ -141,11 +181,12 @@ public class SkillSelectMode_HTY : MonoBehaviour
         if (_currentSkill._spawnPrefab != null)
         {
             Instantiate(_currentSkill._spawnPrefab, spawnWorldPos, Quaternion.identity);
+            TutorialEvents.RaiseMapSkillUsed(_currentSkill);
             foreach (var cellPos in _highlighter._selectCellList)
             {
                 var cellData = _tileMap.GetCellData(cellPos);
                 if (cellData != null)
-                    cellData.currentState = CellState.Tower;
+                    cellData.currentState = CellState.SkillTower;
             }
         }
     }//타워
@@ -165,7 +206,7 @@ public class SkillSelectMode_HTY : MonoBehaviour
 
         if (targetAttack != null)
         {
-            
+            TutorialEvents.RaiseMapSkillUsed(_currentSkill);
             float dmgMult = _currentSkill._attackDamage;
             float spdMult = _currentSkill._attackSpeed;
 
@@ -175,8 +216,13 @@ public class SkillSelectMode_HTY : MonoBehaviour
 
             if (!_buffedUnits.Contains(targetAttack))
                 _buffedUnits.Add(targetAttack);
+            Debug.Log($"{targetAttack.name}에게 드롭하여 버프 적용 완료!");
         }
-    }
+        else
+        {
+            Debug.Log("드롭 위치에 유닛이 없어 취소되었습니다.");
+        }
+    }//유닛
 
     private void UseSkill(MapSkillSO_HTY skillSo)//즉발
     {
@@ -184,24 +230,6 @@ public class SkillSelectMode_HTY : MonoBehaviour
             fireBallSkill.UseSkill();
         else
             fireFieldSkill.UseSkill();
-    }
-
-    public void OffSelectMode()
-    {
-        IsSelecting = false;
-        _currentSkill = null;
-        _isDragging = false;
-        _waitForRelease = false;
-        _hoveredUnit = null;
-        TouchCameraScroll_HTY.isExternallyLocked = false; // 
-
-        if (_setActiveObj != null)
-        {
-            foreach (var obj in _setActiveObj)
-                if (obj != null) obj.SetActive(true);
-        }
-        _towerGhost?.HideGhost();
-        _highlighter?.TilesReset();
     }
 
     private UnitAttackBase FindUnitAt(Vector2 position)
@@ -220,7 +248,7 @@ public class SkillSelectMode_HTY : MonoBehaviour
             }
         }
         return null;
-    }
+    }//유닛
 
     private Vector2 GetWorldPosition()
     {
@@ -233,22 +261,7 @@ public class SkillSelectMode_HTY : MonoBehaviour
         return Vector2.zero;
     }//위치용
 
-
-
-    private readonly List<UnitAttackBase> _buffedUnits = new();
-
-    private void OnEnable()
-    {
-        if (Utility_HTY.Instance != null && Utility_HTY.Instance._jBaveManager != null)
-            Utility_HTY.Instance._jBaveManager.OnWaveCleared += HandleWaveCleared;
-    }
-
-    private void OnDisable()
-    {
-        TouchCameraScroll_HTY.isExternallyLocked = false;
-        if (Utility_HTY.Instance != null && Utility_HTY.Instance._jBaveManager != null)
-            Utility_HTY.Instance._jBaveManager.OnWaveCleared -= HandleWaveCleared;
-    }
+    
 
     private void HandleWaveCleared(int stageNum, int waveNum)
     {
@@ -257,5 +270,5 @@ public class SkillSelectMode_HTY : MonoBehaviour
             if (unit != null) unit.ResetMapSkillBuff();
         }
         _buffedUnits.Clear();
-    }
+    }//웨이브 계산
 }

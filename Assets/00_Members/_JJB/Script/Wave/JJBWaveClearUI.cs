@@ -7,8 +7,7 @@ namespace _00_Members._JJB.Script
     {
         [SerializeField] private RectTransform banner;
         [SerializeField] private CanvasGroup canvasGroup;
-
-        private JJBWaveManager waveManager;
+        
         private Sequence clearSequence;
         private Vector2 restingPosition;
 
@@ -20,17 +19,16 @@ namespace _00_Members._JJB.Script
 
         private void OnEnable()
         {
-            waveManager = JJBWaveManager.Instance;
-            waveManager.OnWaveCleared += ShowClear;
-            waveManager.WaveBeginning += Hide;
+            JJBWaveManager.Instance.OnWaveCleared += ShowClear;
+            JJBWaveManager.Instance.WaveBeginning += Hide;
         }
 
         private void OnDisable()
         {
-            if (waveManager != null)
+            if (JJBWaveManager.Instance != null)
             {
-                waveManager.OnWaveCleared -= ShowClear;
-                waveManager.WaveBeginning -= Hide;
+                JJBWaveManager.Instance.OnWaveCleared -= ShowClear;
+                JJBWaveManager.Instance.WaveBeginning -= Hide;
             }
 
             Hide();

@@ -12,20 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cd52b1bfb4e4f7db994ad5f56afb78d, type: 3}
   m_Name: Wave2
   m_EditorClassIdentifier: Assembly-CSharp::_JJB.Script.JJBWaveData
-  nextWaveDelay: 5
+  nextWaveDelay: 3
   spawnGroups:
   - enemyPrefab: {fileID: 3967610641534640925, guid: 56270a347e518b14ab144d1347ab4696, type: 3}
-    spawnCount: 1
-    spawnInterval: 1
+    spawnCount: 11
+    spawnInterval: 0.6
     groupDelay: 0
     poolItemName: Enemy1001
   - enemyPrefab: {fileID: 1503109246528533137, guid: ffb2caf1483ec9745bce751316121b89, type: 3}
-    spawnCount: 1
+    spawnCount: 3
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1002
-  - enemyPrefab: {fileID: 2915754510637373743, guid: 0aef32eef0195034691c12f23b898e3c, type: 3}
-    spawnCount: 1
-    spawnInterval: 1
-    groupDelay: 0
-    poolItemName: Enemy1003

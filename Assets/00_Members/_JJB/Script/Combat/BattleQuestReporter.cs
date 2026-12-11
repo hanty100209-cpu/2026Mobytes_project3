@@ -52,6 +52,7 @@ namespace _00_Members._JJB.Script
         {
             coreTookDamage = false;
             var loader = FindAnyObjectByType<LoadManager>();
+            if (loader != null && loader.IsTutorial) return; 
             loadedStage = loader != null && loader.CurrentStageNum > 0
                 ? loader.CurrentStageNum : waveManager.CurrentStageNumber;
             trackingWave = true;

@@ -23,7 +23,7 @@ public class SetGachaStack_JCY : MonoBehaviour
 
         icon.sprite = unit.Visual?.Icon ?? unit.Visual?.VisualSprite;
         icon.enabled = icon.sprite != null;
-        charctorTxt.SetText(unit.Name);
+        charctorTxt.SetText(unit.LocalizedName);
 
         rankBadge.gameObject.SetActive(true);
         rankBadge.sprite = unitList.UnitFrame(unit);
@@ -33,6 +33,6 @@ public class SetGachaStack_JCY : MonoBehaviour
     public void Set(UnitDataSO unit)
     {
         icon.sprite = unit.Visual.VisualSprite;
-        charctorTxt.text = $"{unit.Name}({unit.Rank})을(를) 뽑았습니다.";
+        charctorTxt.text = L10n.Get("gacha_result_message", "{0}({1})을(를) 뽑았습니다.", unit.LocalizedName, unit.Rank);
     }
 }

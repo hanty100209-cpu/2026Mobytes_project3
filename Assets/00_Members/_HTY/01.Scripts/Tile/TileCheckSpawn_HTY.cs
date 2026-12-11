@@ -3,6 +3,7 @@ using _00_Members._KTH._02_Scripts.Units;
 using System.Collections.Generic;
 using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
+using _00_Members._Tutorial;
 
 using static TileMap_HTY;
 
@@ -42,7 +43,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
     public void SelectEnd(UnitDataSO unit,bool canSpawn)
     {
         bool placed = false;
-        if (CheckRange(unit, canSpawn))
+        if (TutorialEvents.CanPlace(_highlighter._selectCellList) && CheckRange(unit, canSpawn))
         {
             if(unit.Role == Role.Wall)
             {
@@ -59,6 +60,8 @@ public class TileCheckSpawn_HTY : MonoBehaviour
                 }
             }
         }
+        if (placed)
+            TutorialEvents.RaisePlaced(unit);
         if (!placed)
             SoundManager.Instance?.PlaySound("실패불가음");
         _highlighter.TilesReset();
@@ -93,7 +96,11 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         Vector2Int targetCell = _highlighter._selectCellList[0];
         Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
 
-        var towerObj = Instantiate(prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y + 0.5f) , Quaternion.identity);
+        float offset = state == CellState.Tower ? -0.5f : 0.35f;
+
+        var towerObj = Instantiate(prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y +  offset) , Quaternion.identity);
+
+        SpawnManager_HTY.Instance.AddSpawn(towerObj);
 
         bool hasUnit = towerObj.TryGetComponent(out Unit unit);
         if (unitData.IsUnit && !hasUnit)

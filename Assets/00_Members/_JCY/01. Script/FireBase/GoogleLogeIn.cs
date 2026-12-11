@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using _KTH._02_Scripts;
+using _KTH._02_Scripts.Loading;
+using _00_Members._Tutorial;
 using Firebase;
 using Firebase.Auth;
 using Google;
@@ -132,11 +134,11 @@ public class GoogleLogeIn : MonoBehaviour
 
         FirebaseUser user = auth.CurrentUser;
         string account = user.IsAnonymous
-            ? "게스트 계정"
-            : (string.IsNullOrEmpty(user.Email) ? "구글 계정" : user.Email);
+            ? L10n.Get("login_guest_account", "게스트 계정")
+            : (string.IsNullOrEmpty(user.Email) ? L10n.Get("login_google_account", "구글 계정") : user.Email);
 
         PopUpManager.Instance.Show(previousLoginPopUp,
-            $"이전 계정({account})으로 로그인 하시겠어요?",
+            L10n.Get("login_previous_account", "이전 계정({0})으로 로그인 하시겠어요?", account),
             onYes: OnClickPreviousLoginYes,
             onNo: null);   // 아니오: 팝업만 닫히고 타이틀에 머무름
     }
@@ -165,7 +167,7 @@ public class GoogleLogeIn : MonoBehaviour
     {
         if (auth != null && auth.CurrentUser != null && auth.CurrentUser.IsAnonymous)
         {
-            ShowNotice("게스트 계정은 로그아웃하면 데이터가 사라집니다. 구글 계정을 연동한 뒤 이용해주세요.");
+            ShowNotice(L10n.Get("login_guest_logout_warning", "게스트 계정은 로그아웃하면 데이터가 사라집니다. 구글 계정을 연동한 뒤 이용해주세요."));
             return;
         }
         OnSignOut();
@@ -246,7 +248,7 @@ public class GoogleLogeIn : MonoBehaviour
             {
                 await auth.CurrentUser.LinkWithCredentialAsync(credential);
                 AddToInformation("Link Successful.");
-                ShowNotice("구글 계정 연동이 완료되었습니다.");
+                ShowNotice(L10n.Get("login_link_success", "구글 계정 연동이 완료되었습니다."));
                 RefreshButtons();
             }
             else
@@ -263,9 +265,9 @@ public class GoogleLogeIn : MonoBehaviour
             if (isLinking)
             {
                 if (IsAlreadyInUse(e))
-                    ShowNotice("이미 다른 계정에 연결된 구글 계정입니다.");
+                    ShowNotice(L10n.Get("login_link_already_used", "이미 다른 계정에 연결된 구글 계정입니다."));
                 else
-                    ShowNotice("연동에 실패했습니다. 잠시 후 다시 시도해주세요.");
+                    ShowNotice(L10n.Get("login_link_failed", "연동에 실패했습니다. 잠시 후 다시 시도해주세요."));
             }
         }
     }
@@ -279,6 +281,13 @@ public class GoogleLogeIn : MonoBehaviour
 
         // 이미 Main 신이면 다시 로드하지 않음 (무한 재로딩 방지)
         if (SceneManager.GetActiveScene().buildIndex == mainSceneIndex) return;
+
+        LoadManager loadManager = FindAnyObjectByType<LoadManager>();
+        if (loadManager != null && TutorialProgress.Current == TutorialStage.Battle)
+        {
+            loadManager.LoadTutorial();
+            return;
+        }
 
         SceneManager.LoadScene(mainSceneIndex);   // Main 신으로 이동
     }

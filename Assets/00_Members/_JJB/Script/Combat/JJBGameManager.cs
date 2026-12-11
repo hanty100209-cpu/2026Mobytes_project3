@@ -22,6 +22,7 @@ namespace _00_Members._JJB.Script
         [SerializeField] private TMP_Text battleSpeedText;
 
         private bool isPaused;
+        private bool tutorialPaused;
         private const int MaxBattleSpeed = 3;
         private int battleSpeed = 1;
         private JJBCombatStateMachine combatStateMachine;
@@ -60,6 +61,7 @@ namespace _00_Members._JJB.Script
             if (giveUpButton != null)
                 giveUpButton.onClick.RemoveListener(GiveUp);
             isPaused = false;
+            tutorialPaused = false;
             if (soundManager != null)
                 soundManager.SetBackgroundHighPass(false);
             battleSpeed = 1;
@@ -105,9 +107,15 @@ namespace _00_Members._JJB.Script
             ApplyBattleSpeed();
         }
 
+        public void SetTutorialPause(bool paused)
+        {
+            tutorialPaused = paused;
+            ApplyBattleSpeed();
+        }
+
         public void CycleBattleSpeed()
         {
-            if (isPaused) return;
+            if (isPaused || tutorialPaused) return;
 
             battleSpeed = battleSpeed % MaxBattleSpeed + 1;
             ApplyBattleSpeed();
@@ -123,7 +131,7 @@ namespace _00_Members._JJB.Script
 
         private void ApplyBattleSpeed()
         {
-            Time.timeScale = isPaused ? 0f : battleSpeed;
+            Time.timeScale = isPaused || tutorialPaused ? 0f : battleSpeed;
             if (battleSpeedText != null)
                 battleSpeedText.SetText($"x{battleSpeed}");
         }
