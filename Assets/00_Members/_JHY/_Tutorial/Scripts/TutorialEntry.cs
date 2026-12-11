@@ -20,7 +20,7 @@ namespace _00_Members._Tutorial
                 return;
             }
 
-            FindAnyObjectByType<LoadManager>().LoadTutorial();
+            LoadManager.Instance.LoadTutorial();
         }
     }
 }

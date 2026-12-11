@@ -17,10 +17,13 @@ namespace _00_Members._Tutorial
         [SerializeField] private float tapIgnoreTime = 0.3f;    
         [SerializeField] private GameObject[] hideInTutorial;   
 
-        private JJBGameManager gameManager;
-        private JJBCombatStateMachine stateMachine;
-        private JJBWaveManager waveManager;
-        private SpawnManager_HTY spawnManager;
+        [Header("씬 참조")]
+        [SerializeField] private JJBGameManager gameManager;
+        [SerializeField] private JJBCombatStateMachine stateMachine;
+        [SerializeField] private JJBWaveManager waveManager;
+        [SerializeField] private SpawnManager_HTY spawnManager;
+        [SerializeField] private Tower tower;
+
         private JHY_HealthModule towerHealth;
 
         private TutorialStep currentStep;
@@ -31,7 +34,7 @@ namespace _00_Members._Tutorial
 
         private IEnumerator Start()
         {
-            LoadManager loader = FindAnyObjectByType<LoadManager>();
+            LoadManager loader = LoadManager.Instance;
             if (loader == null || !loader.IsTutorial)
             {
                 ui.Hide();
@@ -75,12 +78,6 @@ namespace _00_Members._Tutorial
 
         private void FindGameObjects()
         {
-            gameManager = FindAnyObjectByType<JJBGameManager>();
-            stateMachine = FindAnyObjectByType<JJBCombatStateMachine>();
-            waveManager = FindAnyObjectByType<JJBWaveManager>();
-            spawnManager = FindAnyObjectByType<SpawnManager_HTY>();
-
-            Tower tower = FindAnyObjectByType<Tower>();
             if (tower != null) towerHealth = tower.HealthCompo;
         }
 
