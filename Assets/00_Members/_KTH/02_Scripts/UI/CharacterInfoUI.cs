@@ -110,7 +110,11 @@ namespace _00_Members._KTH._02_Scripts.UI
             selectedUnit = null;
             Panels panels = GetComponentInParent<Panels>(true);
             if (panels != null)
+            {
+                enhancementConfirmUI.Close();
+                
                 panels.Close(gameObject);
+            }
             else
                 gameObject.SetActive(false);
         }

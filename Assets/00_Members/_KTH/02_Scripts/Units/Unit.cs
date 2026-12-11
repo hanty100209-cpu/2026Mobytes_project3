@@ -67,7 +67,7 @@ namespace _00_Members._KTH._02_Scripts.Units
             return true;
         }
         
-        private static readonly int[] StageCosts = { 3, 8, 10, 14 };
+        private static readonly int[] StageCosts = { 5, 15, 33, 50 };
         private static readonly int MaxByproduct = StageCosts.Sum();
 
         public int AbsorbByproduct(int amount)
