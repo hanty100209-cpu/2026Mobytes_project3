@@ -88,6 +88,13 @@ namespace JCY.CombatFX
 
         public static bool TryGetBasicShot(int unitId, out JCY_BasicShotStyle style) => BasicShots.TryGetValue(unitId, out style);
 
+        /// <summary>7단계 색표의 16진 문자열. 없는 이름이면 steel.</summary>
+        public static string[] HexRamp(string tone)
+        {
+            if (string.IsNullOrEmpty(tone) || !HexRamps.ContainsKey(tone)) tone = "steel";
+            return HexRamps[tone];
+        }
+
         /// <summary>7단계 색표. 없는 이름이면 steel.</summary>
         public static Color[] Ramp(string tone)
         {
