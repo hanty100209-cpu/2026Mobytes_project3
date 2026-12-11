@@ -2,6 +2,8 @@
 using TMPro;
 using _01_Scripts.UI;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 namespace _KTH._02_Scripts.Quests
@@ -35,16 +37,32 @@ namespace _KTH._02_Scripts.Quests
             claimBtn.onClick.RemoveListener(OnClaimClicked);
         }
 
+        private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+        // 언어가 바뀌면 이미 그려진 퀘스트 이름도 새 언어로 다시 쓴다
+        // (진행도 글자는 LateUpdate에서 계속 새로 그리므로 따로 처리하지 않음)
+        private void OnLocaleChanged(Locale _)
+        {
+            if (target != null)
+                RefreshName();
+        }
+
         public void SetUp(Quest achievement)
         {
             var reward = achievement.CurrentReward;
             resourceCountText.text = reward.Quantity.ToString();
             resourceIconImage.sprite = reward.Icon;
-            
-            var task = achievement.CurrentTaskGroup.Tasks[0];
-            questNameText.text = task.DisplayName;
+
             target = achievement;
+            RefreshName();
             RefreshStatus();
+        }
+
+        private void RefreshName()
+        {
+            var task = target.CurrentTaskGroup.Tasks[0];
+            questNameText.text = task.LocalizedName;
         }
 
         private void LateUpdate()
