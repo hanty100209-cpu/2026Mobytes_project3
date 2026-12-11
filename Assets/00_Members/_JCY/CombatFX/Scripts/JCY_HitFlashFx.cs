@@ -95,9 +95,54 @@ namespace JCY.CombatFX
             _originalMaterial = null;
         }
 
+        // ---------------------------------------------------------------- 외부 조종 (스킬 연출 재생기용)
+
+        private object _externalOwner;
+        private bool _externalActive;
+
+        public Material HitMaterial
+        {
+            get => hitMaterial;
+            set => hitMaterial = value;
+        }
+
+        /// <summary>
+        /// 재생기가 매 프레임 직접 값을 넣는다 (스킬처럼 피격이 여러 번이거나 상태 이상 박자가 있을 때).
+        /// active 가 false 면 원래 머티리얼로 돌아간다.
+        /// </summary>
+        public void SetExternal(object owner, bool active, Color tint, Vector2 direction, float phase, float strength, Vector2 offsetWorld)
+        {
+            if (hitMaterial == null) return;
+            if (_block == null) Awake();
+
+            if (!active)
+            {
+                if (_externalOwner == owner) ClearExternal(owner);
+                return;
+            }
+
+            _externalOwner = owner;
+            _externalActive = true;
+            if (!_playing)
+            {
+                _originalMaterial = _renderer.sharedMaterial;
+                _renderer.sharedMaterial = hitMaterial;
+                _playing = true;
+            }
+            Write(tint, direction, phase, strength, offsetWorld);
+        }
+
+        public void ClearExternal(object owner)
+        {
+            if (_externalOwner != owner) return;
+            _externalOwner = null;
+            _externalActive = false;
+            Stop();
+        }
+
         private void LateUpdate()
         {
-            if (!_playing) return;
+            if (!_playing || _externalActive) return;
             _age += Time.deltaTime;
             if (_age >= Mathf.Max(hitLength, pushLength))
             {
@@ -108,6 +153,16 @@ namespace JCY.CombatFX
         }
 
         private void Apply()
+        {
+            float phase = Mathf.Clamp01(_age / hitLength);
+            float strength = _age < hitLength ? _strength : 0f;
+            // 밀림: 처음에 최대로 밀렸다가 pushLength 동안 픽셀 단위로 돌아온다.
+            float flash = (1f - Mathf.Clamp01(_age / pushLength)) * _strength;
+            float pushUnits = Mathf.Round(flash * _pushPx) / JCY_CombatFxPalette.FxPixelsPerUnit;
+            Write(_tint, _direction, phase, strength, _pushDirection * pushUnits);
+        }
+
+        private void Write(Color tint, Vector2 direction, float phase, float strength, Vector2 offsetWorld)
         {
             var sprite = _renderer.sprite;
             _renderer.GetPropertyBlock(_block);
@@ -121,26 +176,29 @@ namespace JCY.CombatFX
                 _block.SetVector(SpritePixelsId, new Vector4(Mathf.Round(b.size.x * ppu), Mathf.Round(b.size.y * ppu), 0f, 0f));
             }
 
-            // 셰이더는 뒤집기 전 프레임 기준이므로, 좌우가 뒤집힌 스프라이트면 방향도 뒤집어 넘긴다.
-            var dir = _direction;
-            if (_renderer.flipX) dir.x = -dir.x;
-            if (_renderer.flipY) dir.y = -dir.y;
+            // 셰이더는 스프라이트(뒤집기 전) 기준으로 계산하므로, 월드 방향을 스프라이트 기준으로 바꿔 넘긴다.
+            var dir = direction;
+            if (dir.sqrMagnitude > 1e-6f)
+            {
+                Vector3 local = transform.InverseTransformVector(new Vector3(dir.x, dir.y, 0f)); // 음수 스케일 뒤집기도 반영
+                dir = new Vector2(local.x, local.y).normalized;
+                if (_renderer.flipX) dir.x = -dir.x;
+                if (_renderer.flipY) dir.y = -dir.y;
+            }
 
-            float phase = Mathf.Clamp01(_age / hitLength);
-            float strength = _age < hitLength ? _strength : 0f;
-            _block.SetColor(TintId, _tint);
+            _block.SetColor(TintId, tint);
             _block.SetVector(DirectionId, dir);
             _block.SetFloat(PhaseId, phase);
             _block.SetFloat(StrengthId, strength);
-
-            // 밀림: 처음에 최대로 밀렸다가 pushLength 동안 픽셀 단위로 돌아온다.
-            float flash = (1f - Mathf.Clamp01(_age / pushLength)) * _strength;
-            float pushUnits = Mathf.Round(flash * _pushPx) / JCY_CombatFxPalette.FxPixelsPerUnit;
-            _block.SetVector(PushId, (Vector4)(_pushDirection * pushUnits));
-
+            _block.SetVector(PushId, (Vector4)offsetWorld);
             _renderer.SetPropertyBlock(_block);
         }
 
-        private void OnDisable() => Stop();
+        private void OnDisable()
+        {
+            _externalOwner = null;
+            _externalActive = false;
+            Stop();
+        }
     }
 }
