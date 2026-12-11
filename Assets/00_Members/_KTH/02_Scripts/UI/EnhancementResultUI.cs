@@ -20,7 +20,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             portrait.sprite = unit.Visual?.Icon ?? unit.Visual?.VisualSprite;
             portrait.enabled = portrait.sprite != null;
             rank.SetText(unit.Rank.ToString());
-            characterName.SetText(unit.Name);
+            characterName.SetText(unit.LocalizedName);
             stages.SetText(FormatChange($"+{previousStage}", $"+{currentStage}"));
 
             UnitLevelStats before = default;
@@ -32,7 +32,9 @@ namespace _00_Members._KTH._02_Scripts.UI
             }
 
             SetRow(damage, before.damage.ToString(), after.damage.ToString());
-            SetRow(skillTrigger, $"{before.attackPattern}회", $"{after.attackPattern}회");
+            SetRow(skillTrigger,
+                L10n.Get("times_count", "{0}회", before.attackPattern),
+                L10n.Get("times_count", "{0}회", after.attackPattern));
             SetRow(skillDamage, before.skillDamage.ToString(), after.skillDamage.ToString());
 
             transform.SetAsLastSibling();

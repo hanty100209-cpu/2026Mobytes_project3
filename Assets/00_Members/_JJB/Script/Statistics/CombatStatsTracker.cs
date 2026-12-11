@@ -10,8 +10,6 @@ namespace _00_Members._JJB.Script.Statistics
 {
     public class CombatStatsTracker : MonoBehaviour
     {
-        public event Action OnStatsUpdated;
-
         private readonly Dictionary<UnitDataSO, (long damage, int kills)> unitStats = new();
         private float waveStartedAt = -1f;
         private float combatSeconds;
@@ -41,15 +39,9 @@ namespace _00_Members._JJB.Script.Statistics
             }
         }
 
-        public float GetCombatSeconds()
-        {
-            float active = waveStartedAt >= 0f ? Time.time - waveStartedAt : 0f;
-            return combatSeconds + active;
-        }
-
         public List<UnitCombatStat> GetSortedStats()
         {
-            double seconds = GetCombatSeconds();
+            double seconds = combatSeconds + (waveStartedAt >= 0f ? Time.time - waveStartedAt : 0f);
             var result = new List<UnitCombatStat>(unitStats.Count);
 
             foreach (var entry in unitStats)
@@ -86,7 +78,6 @@ namespace _00_Members._JJB.Script.Statistics
         {
             isTracking = false;
             StopWaveTimer();
-            OnStatsUpdated?.Invoke();
         }
 
         private void StopWaveTimer()
@@ -107,8 +98,6 @@ namespace _00_Members._JJB.Script.Statistics
             stats.damage += damage;
             if (killed) stats.kills++;
             unitStats[unit.Data] = stats;
-
-            OnStatsUpdated?.Invoke();
         }
     }
 }

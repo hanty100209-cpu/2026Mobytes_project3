@@ -72,8 +72,8 @@ namespace _00_Members._KTH._02_Scripts.UI
         private void UpdateProgress(UnitBuffInfo info)
         {
             unitNameText.SetText(info.UnitName);
-            stageText.SetText($"흡수 {info.Stage}단계");
-            progressText.SetText(info.Required > 0 ? $"{info.Progress} / {info.Required}" : "최대 단계");
+            stageText.SetText(L10n.Get("absorb_stage", "흡수 {0}단계", info.Stage));
+            progressText.SetText(info.Required > 0 ? $"{info.Progress} / {info.Required}" : L10n.Get("absorb_max_stage", "최대 단계"));
             progressFill.fillAmount = info.Required > 0
                 ? Mathf.Clamp01((float)info.Progress / info.Required)
                 : 1f;
@@ -91,10 +91,10 @@ namespace _00_Members._KTH._02_Scripts.UI
 
                 string label = effect switch
                 {
-                    ByproductBuff.AttackDamage => "공격력",
-                    ByproductBuff.AttackRange => "사거리",
-                    ByproductBuff.SkillDamage => "스킬 피해량",
-                    ByproductBuff.AttackSpeed => "공격 속도",
+                    ByproductBuff.AttackDamage => L10n.Get("buff_attack_damage", "공격력"),
+                    ByproductBuff.AttackRange => L10n.Get("buff_attack_range", "사거리"),
+                    ByproductBuff.SkillDamage => L10n.Get("buff_skill_damage", "스킬 피해량"),
+                    ByproductBuff.AttackSpeed => L10n.Get("buff_attack_speed", "공격 속도"),
                     _ => effect.ToString()
                 };
                 var effectLabel = row.GetComponentInChildren<TMP_Text>();

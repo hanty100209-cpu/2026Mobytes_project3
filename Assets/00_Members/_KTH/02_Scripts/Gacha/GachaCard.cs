@@ -73,7 +73,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
             icon.sprite = unit.Visual.Icon;
             rankText.SetText(unit.Rank.ToString());
-            unitNameText.SetText(unit.Name);
+            unitNameText.SetText(unit.LocalizedName);
 
             openedBackground = unit.Rank switch
             {

@@ -40,7 +40,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             tenCards.ForEach(c => c.Hide());
 
             activeCards = results.Count == 1 ? new[] { singleCard } : tenCards;
-            SetAction("한 번에 뽑기", RevealAll, false);
+            SetAction(L10n.Get("gacha_reveal_all", "한 번에 뽑기"), RevealAll, false);
 
             for (int i = 0; i < results.Count; i++)
             {
@@ -66,7 +66,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             actionButton.interactable = true;
 
             yield return new WaitUntil(() => activeCards.All(card => card.HasRevealed));
-            SetAction("뽑기 종료", onDrawFinished.Invoke, true);
+            SetAction(L10n.Get("gacha_finish", "뽑기 종료"), onDrawFinished.Invoke, true);
         }
 
         private void RevealAll()
