@@ -3,17 +3,12 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// 상단 보스 체력바.
-/// 보스가 소환(경고 연출이 끝난 뒤)되면 나타나고, 보스 체력에 맞춰 줄어들며, 보스가 죽으면 사라진다.
-/// 항상 켜져 있는 오브젝트(BossWarningRoot)에 붙이고, barGroup에는 처음에 꺼져 있는 체력바 패널을 연결한다.
-/// </summary>
 public class BossHpBarUI : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private CanvasGroup barGroup;
-    [SerializeField] private RectTransform fill;       // 현재 체력 (빨강)
-    [SerializeField] private RectTransform fillDelay;  // 깎인 만큼 늦게 따라오는 잔상
+    [SerializeField] private RectTransform fill;       
+    [SerializeField] private RectTransform fillDelay;  
     [SerializeField] private TMP_Text hpText;
 
     [Header("Animation")]
@@ -49,7 +44,6 @@ public class BossHpBarUI : MonoBehaviour
 
     private void Update()
     {
-        // 보스가 죽지 않고 풀로 돌아간 경우(스테이지 종료 등) 정리
         if (boss != null && !boss.gameObject.activeInHierarchy)
         {
             Unbind();
@@ -92,7 +86,7 @@ public class BossHpBarUI : MonoBehaviour
         delayTween?.Kill();
         if (fillDelay.anchorMax.x < ratio)
         {
-            SetAnchorX(fillDelay, ratio); // 회복은 바로 반영
+            SetAnchorX(fillDelay, ratio); 
             return;
         }
 
