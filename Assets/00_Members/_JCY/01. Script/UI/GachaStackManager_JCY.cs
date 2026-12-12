@@ -4,6 +4,8 @@ using _00_Members._KTH._02_Scripts.Data;
 using _KTH._02_Scripts;
 using _KTH._02_Scripts.Data;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public class GachaStackManager_JCY : MonoBehaviour, ISaveable
 {
@@ -41,6 +43,19 @@ public class GachaStackManager_JCY : MonoBehaviour, ISaveable
         {
             ClearRows();
         }
+    }
+
+    private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+    private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+    // 언어가 바뀌면 이미 만들어 둔 기록 줄("○회 뽑기", 캐릭터 이름)을 새 언어로 다시 그린다
+    private void OnLocaleChanged(Locale _)
+    {
+        if (rowTemplate == null || content == null) return;
+
+        ClearRows();
+        foreach (var entry in history)
+            AddRow(entry, false);
     }
 
     private void OnDestroy()

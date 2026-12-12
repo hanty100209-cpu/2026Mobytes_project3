@@ -102,6 +102,14 @@ namespace _00_Members._Tutorial
         }
 
 
+        // 다국어: UI 테이블의 "tutorial_battle_단계번호" 키를 찾고, 없으면 Inspector에 적힌 한국어를 쓴다
+        // (단계 순서를 바꾸면 시트의 키 번호도 같이 바꿔야 함)
+        private string GetMessage(TutorialStep step)
+        {
+            if (string.IsNullOrEmpty(step.message)) return "";
+            return L10n.Get($"tutorial_battle_{steps.IndexOf(step)}", step.message);
+        }
+
         private void BeginStep(TutorialStep step)
         {
             currentStep = step;
@@ -109,7 +117,7 @@ namespace _00_Members._Tutorial
             stepStartTime = Time.unscaledTime;
 
             bool block = step.blockOtherInput || step.condition == TutorialCondition.Tap;
-            ui.Show(step.message, step.dimStrength, block);
+            ui.Show(GetMessage(step), step.dimStrength, block);
 
             SetButtons(step, false);
             if (step.pauseGame) gameManager.SetTutorialPause(true);

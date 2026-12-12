@@ -1,6 +1,8 @@
 using _00_Members._KTH._02_Scripts.Data;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 namespace _KTH._02_Scripts.Deck
@@ -15,6 +17,16 @@ namespace _KTH._02_Scripts.Deck
         
         public UnitDataSO CurrentUnit { get; private set; }
         public bool IsBuildDeck => CurrentUnit != null;
+
+        private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+        // 언어가 바뀌면 이미 편성된 캐릭터 이름도 새 언어로 다시 쓴다
+        private void OnLocaleChanged(Locale _)
+        {
+            if (CurrentUnit != null)
+                unitName.SetText(CurrentUnit.LocalizedName);
+        }
 
         public void Initialize(UnitDataListSO data)
         {

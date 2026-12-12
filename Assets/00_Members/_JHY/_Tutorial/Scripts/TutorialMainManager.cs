@@ -106,7 +106,7 @@ namespace _00_Members._Tutorial
             MainStep guide = new MainStep
             {
                 memo = "닉네임 안내",
-                message = nickNameMessage,
+                message = L10n.Get("tutorial_nickname", nickNameMessage),
                 condition = MainCondition.Tap,
                 dimStrength = nickNameDim,
                 blockOtherInput = true
@@ -165,7 +165,7 @@ namespace _00_Members._Tutorial
             stepStartTime = Time.unscaledTime;
 
             bool block = step.blockOtherInput || step.condition == MainCondition.Tap;
-            ui.Show(step.message, step.dimStrength, block);
+            ui.Show(GetMessage(step), step.dimStrength, block);
 
             if (target != null)
             {
@@ -175,6 +175,15 @@ namespace _00_Members._Tutorial
 
             if (step.condition == MainCondition.ButtonClicked)
                 StartListening(target);
+        }
+
+        // 다국어: UI 테이블의 "tutorial_main_단계번호" 키를 찾고, 없으면 Inspector에 적힌 한국어를 쓴다
+        // (단계 순서를 바꾸면 시트의 키 번호도 같이 바꿔야 함)
+        private string GetMessage(MainStep step)
+        {
+            if (string.IsNullOrEmpty(step.message)) return "";
+            int index = steps.IndexOf(step);
+            return index < 0 ? step.message : L10n.Get($"tutorial_main_{index}", step.message);
         }
 
         private IEnumerator WaitStep(MainStep step)
