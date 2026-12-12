@@ -19,5 +19,16 @@ namespace _00_Members._JJB.Script.Wave
         public float GroupDelay => groupDelay;
         public string PoolItemName => poolItemName;
         public bool IsBoss => enemyPrefab != null && enemyPrefab.TryGetComponent(out EnemyFSM fsm) && fsm.Data != null && fsm.Data.Type == EnemyType.Boss;
+        
+        public JJBSpawnGroup() { }
+
+        public JJBSpawnGroup(GameObject enemyPrefab, string poolItemName, int spawnCount, float spawnInterval, float groupDelay)
+        {
+            this.enemyPrefab = enemyPrefab;
+            this.poolItemName = poolItemName;
+            this.spawnCount = spawnCount;
+            this.spawnInterval = spawnInterval;
+            this.groupDelay = groupDelay;
+        }
     }
 }
