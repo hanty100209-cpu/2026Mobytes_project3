@@ -63,7 +63,6 @@ namespace _00_Members._JJB.Script
                 return;
             
             ChangeState(JJBCombatState.Waving);
-            waveManager.StartWave();
             OnSelectEvent?.Invoke(true);
         }
         

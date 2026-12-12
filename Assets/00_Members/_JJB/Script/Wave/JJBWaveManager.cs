@@ -87,13 +87,14 @@ namespace _00_Members._JJB.Script
             if (waveIndex < waves.Count - 1)
             {
                 waveIndex++;
+                WaveCompleted?.Invoke(false);
                 OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
             }
 
             else
             {
-                OnStageCleared?.Invoke(CurrentStageNumber);
                 WaveCompleted?.Invoke(true);
+                OnStageCleared?.Invoke(CurrentStageNumber);
             }
         }
 
