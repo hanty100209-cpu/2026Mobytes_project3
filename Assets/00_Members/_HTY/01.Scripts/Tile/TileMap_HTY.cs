@@ -28,11 +28,11 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     [SerializeField] private TileBase _tile;
     [SerializeField] private TileBase _outLineTile;
     [SerializeField] private int _width, _height;
-    public static int _offsetX,_offsetY;
+    public static int _offsetX, _offsetY;
     [Header("TileMapCopy")]
     [field: SerializeField] public Tilemap _wantTileMap { get; private set; }
     [field: SerializeField] public Tilemap _wantTileTree { get; private set; }
-    [SerializeField] private  HashSet<TileBase> _useTiles = new();
+    [SerializeField] private HashSet<TileBase> _useTiles = new();
     [SerializeField] private NavMeshSurface surface;
     [SerializeField] private Vector2Int mapOffset = new(0, 3);
     private Vector3Int GetSourceCell(int x, int y) => new Vector3Int(x - mapOffset.x, y - mapOffset.y, 0);
@@ -40,8 +40,8 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     [SerializeField] private Tilemap _notSpawnTile;
     [SerializeField] private TileBase _canSpawn;
     [SerializeField] private TileBase _notSpawn;
-    
-    
+
+
     public Tilemap _tileMapTemplate;
     private Grid _grid;
     private CellData[,] _boardData;
@@ -63,7 +63,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
         _wantTileTree = data.stage[1].GetComponentInChildren<Tilemap>();
         BoundsInt bounds = _wantTileMap.cellBounds;
         BoundsInt treeBounds = _wantTileTree.cellBounds;
- 
+
         foreach (Vector3Int pos in bounds.allPositionsWithin)
         {
             if (_wantTileMap.HasTile(pos))
@@ -80,14 +80,16 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
             }
         }
 
-
-
         CreateTile();
         SpawnTree();
 
+        if (data.navBoundyPrefab != null)
+        {
+            Instantiate(data.navBoundyPrefab, new Vector3(-19f, 67f, 0f), Quaternion.identity);
+        }
+
+        Physics2D.SyncTransforms();
         Utility_HTY.Instance.BakeNav();
-
-
     }
 
     private void SpawnTree()
@@ -110,7 +112,6 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
             }
         }
     }
-
 
     private void CreateTile()
     {
@@ -139,7 +140,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
                             {
                                 _boardData[x, y].currentState = CellState.Empty;
                             }
-                            
+
                             _boardData[x, y].tileBase = tile;
                         }
                     }
@@ -177,7 +178,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
                && GetCellData(cell + Vector2Int.up) != null
                && GetCellData(cell + Vector2Int.one) != null;
     }
-    
+
     public CellData GetCellData(Vector2Int cellPos)//타일 데이터를 반환
     {
         if (cellPos.x + _offsetX < 0 || cellPos.x + _offsetX >= _width || cellPos.y + _offsetY < 0 || cellPos.y + _offsetY >= _height)
@@ -190,9 +191,9 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
         return _grid.GetCellCenterWorld((Vector3Int)cellPos);
     }
 
-    public void ChangeTile(Vector2Int cellPos,TileBase tileBase)//타일 바꾸기
+    public void ChangeTile(Vector2Int cellPos, TileBase tileBase)//타일 바꾸기
     {
-        if(cellPos.x + _offsetX <0||cellPos.y + _offsetY < 0)
+        if (cellPos.x + _offsetX < 0 || cellPos.y + _offsetY < 0)
         {
             return;
         }
@@ -222,6 +223,6 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
 
     public Vector3Int GetOffsetPos(Vector2 pos)
     {
-        return new Vector3Int((int)pos.x-_offsetX,(int)pos.y-_offsetY,0);
+        return new Vector3Int((int)pos.x - _offsetX, (int)pos.y - _offsetY, 0);
     }
 }
