@@ -143,7 +143,7 @@ namespace _KTH._02_Scripts.Loading
 
             OnProgressChanged?.Invoke(0.9f);
             
-            SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList.unitList);
+            SpawnManager_HTY.Instance?.Init(CurrentStageData);
             BattleItemManager.Instance?.Init(ownedItemList);
             var waveManager = JJBWaveManager.Instance;
             if (waveManager != null)
