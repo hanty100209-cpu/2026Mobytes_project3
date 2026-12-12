@@ -129,8 +129,10 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         if (_currentUnit != null && _currentUnit == unit)
             SetPlacementDrag(this, true);
         SetSpawnObj(false);
-        string messgeObj = unit.IsUnit ? "유닛" : "벽";
-        MessgeManager_HTY.Instance.ShowBox($" {messgeObj}을 드래그 &드롭으로 배치하세요");
+        if (unit.IsUnit)
+            MessgeManager_HTY.Instance.ShowBoxKey("message_place_unit", "유닛을 드래그 & 드롭으로 배치하세요");
+        else
+            MessgeManager_HTY.Instance.ShowBoxKey("message_place_wall", "벽을 드래그 & 드롭으로 배치하세요");
     }
 
     public void SetPlacementDrag(MonoBehaviour source, bool dragging)

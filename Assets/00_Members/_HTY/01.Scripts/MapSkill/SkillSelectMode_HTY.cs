@@ -1,21 +1,21 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using _00_Members._Tutorial;
 using System.Collections;
 
-public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ½ÄÀ¸·Î ½ºÅ©¸³Æ® º¯È¯ÇÏ±â À§ÇØ & ´Ù¸¥ »ç¿ë¹æ½Ä ±¸Çö
+public class SkillSelectMode_HTY : MonoBehaviour//ai ì‚¬ìš© ì»´í¬ -> ì¹œêµ¬ì˜ ì½”ë“œ ë°©ì‹ìœ¼ë¡œ ìŠ¤í¬ë¦½íŠ¸ ë³€í™˜í•˜ê¸° ìœ„í•´ & ë‹¤ë¥¸ ì‚¬ìš©ë°©ì‹ êµ¬í˜„
 {
-    [Header("Á¦°ÅÇÒ ¿ÀºêÁ§Æ®")]
+    [Header("ì œê±°í•  ì˜¤ë¸Œì íŠ¸")]
     public List<GameObject> _setActiveObj;
 
-    [Header("ÇÊ¿ä ÄÄÆ÷³ÍÆ®")]
+    [Header("í•„ìš” ì»´í¬ë„ŒíŠ¸")]
     [SerializeField] private TileHighlights_HTY _highlighter;
     [SerializeField] private TowerGhost_HTY _towerGhost;
     [SerializeField] private TileMap_HTY _tileMap;
 
-    [Header("Áï¹ßÇü ½ºÅ³")]
+    [Header("ì¦‰ë°œí˜• ìŠ¤í‚¬")]
     [SerializeField] private Vol_Skill1_HTY fireFieldSkill;
     [SerializeField] private Vol_Skill2_HTY fireBallSkill;
 
@@ -56,7 +56,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
             }
             return;
         }
-        #region µå·¡±× & µå·Ó
+        #region ë“œë˜ê·¸ & ë“œë¡­
         if (pointer.press.wasPressedThisFrame)
         {
             _isDragging = true;
@@ -116,9 +116,11 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
         IsSelecting = true;
         _isDragging = false;
         _waitForRelease = true;
-        TouchCameraScroll_HTY.isExternallyLocked = true; //½ºÅ©·Ñ¸µ Àá±İ¿ëÀÓ °ÇµéÁö ¾Ê±â
-        string messge = skillSo._useType == SkillUseType.Spawn ? "±¸Á¶¹°À» µå·¡±× & µå·ÓÀ¸·Î ¹èÄ¡ÇÏ¼¼¿ä" : "À¯´Ö¿¡°Ô µå·¡±× & µå·ÓÀ¸·Î È¿°ú¸¦ ºÎ¿©ÇÏ¼¼¿ä";
-        MessgeManager_HTY.Instance?.ShowBox($"{messge}");
+        TouchCameraScroll_HTY.isExternallyLocked = true; //ìŠ¤í¬ë¡¤ë§ ì ê¸ˆìš©ì„ ê±´ë“¤ì§€ ì•Šê¸°
+        if (skillSo._useType == SkillUseType.Spawn)
+            MessgeManager_HTY.Instance?.ShowBoxKey("message_mapskill_place", "êµ¬ì¡°ë¬¼ì„ ë“œë˜ê·¸ & ë“œë¡­ìœ¼ë¡œ ë°°ì¹˜í•˜ì„¸ìš”");
+        else
+            MessgeManager_HTY.Instance?.ShowBoxKey("message_mapskill_buff", "ìœ ë‹›ì—ê²Œ ë“œë˜ê·¸ & ë“œë¡­ìœ¼ë¡œ íš¨ê³¼ë¥¼ ë¶€ì—¬í•˜ì„¸ìš”");
         SpawnManager_HTY.Instance.SetSpawnObj(false);
 
         if (_setActiveObj != null)
@@ -165,7 +167,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
             _towerGhost.transform.position = _tileMap.CellToWord(gridPos);
 
         _highlighter?.ShowTowerHighlight(gridPos, _currentSkill._spawnSize, false);
-    }//Å¸¿ö
+    }//íƒ€ì›Œ
 
 
     private void TrySpawn()
@@ -177,7 +179,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
             var cellData = _tileMap.GetCellData(cellPos);
             if (cellData == null || cellData.currentState != CellState.Empty)
             {
-                Debug.Log("¼³Ä¡ ºÒ°¡ ±¸¿ªÀÔ´Ï´Ù.");
+                Debug.Log("ì„¤ì¹˜ ë¶ˆê°€ êµ¬ì—­ì…ë‹ˆë‹¤.");
                 return;
             }
         }
@@ -211,7 +213,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
                     cellData.currentState = CellState.SkillTower;
             }
         }
-    }//Å¸¿ö
+    }//íƒ€ì›Œ
 
     private void UpdateUnitDrag(Vector2 worldPos)
     {
@@ -242,14 +244,14 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
             float dmgMult = _currentSkill._attackDamage;
             float spdMult = _currentSkill._attackSpeed;
 
-            Debug.Log($"°ø“¹{dmgMult}, ¼Ó“¹{spdMult}");
+            Debug.Log($"ê³µë²{dmgMult}, ì†ë²{spdMult}");
 
             targetAttack.ApplyMapSkillBuff(dmgMult, spdMult);
             MapSkillVfx_KBG.Buff(targetAttack.Owner.transform, dmgMult < 1f);
 
             if (!_buffedUnits.Contains(targetAttack))
                 _buffedUnits.Add(targetAttack);
-            Debug.Log($"{targetAttack.name}¿¡°Ô µå·ÓÇÏ¿© ¹öÇÁ Àû¿ë ¿Ï·á!");
+            Debug.Log($"{targetAttack.name}ì—ê²Œ ë“œë¡­í•˜ì—¬ ë²„í”„ ì ìš© ì™„ë£Œ!");
             foreach (var skill in _skillUI)
             {
                 if (skill._myMapSkill == _currentSkill)
@@ -261,16 +263,16 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
         }
         else
         {
-            Debug.Log("µå·Ó À§Ä¡¿¡ À¯´ÖÀÌ ¾ø¾î Ãë¼ÒµÇ¾ú½À´Ï´Ù.");
+            Debug.Log("ë“œë¡­ ìœ„ì¹˜ì— ìœ ë‹›ì´ ì—†ì–´ ì·¨ì†Œë˜ì—ˆìŠµë‹ˆë‹¤.");
         }
     }
 
-    private void UseSkill(MapSkillSO_HTY skillSo)//Áï¹ß
+    private void UseSkill(MapSkillSO_HTY skillSo)//ì¦‰ë°œ
     {
         if (skillSo._isFireBall)
         {
             fireBallSkill.UseSkill();
-            MessgeManager_HTY.Instance.ShowBox("Å¸¿ö°¡ ºÒ²ÉÀÇ ÈûÀ» Èí¼öÇÕ´Ï´Ù");
+            MessgeManager_HTY.Instance.ShowBoxKey("message_mapskill_fireball", "íƒ€ì›Œê°€ ë¶ˆê½ƒì˜ í˜ì„ í¡ìˆ˜í•©ë‹ˆë‹¤");
             foreach (var skill in _skillUI)
             {
                 if (skill._myMapSkill == _currentSkill)
@@ -283,7 +285,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
         else
         {
             fireFieldSkill.UseSkill();
-            MessgeManager_HTY.Instance.ShowBox("ÇÊµå°¡ ¶ß°Å¿î ¿­±â·Î ¿ï··ÀÔ´Ï´Ù");
+            MessgeManager_HTY.Instance.ShowBoxKey("message_mapskill_firefield", "í•„ë“œê°€ ëœ¨ê±°ìš´ ì—´ê¸°ë¡œ ìš¸ë ì…ë‹ˆë‹¤");
             StartCoroutine(Col());
             foreach (var skill in _skillUI)
             {
@@ -320,7 +322,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
             }
         }
         return null;
-    }//À¯´Ö
+    }//ìœ ë‹›
 
     private Vector2 GetWorldPosition()
     {
@@ -331,7 +333,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
             return Camera.main.ScreenToWorldPoint(Pointer.current.position.ReadValue());
 
         return Vector2.zero;
-    }//À§Ä¡¿ë
+    }//ìœ„ì¹˜ìš©
 
     private void HandleWaveCleared(int stageNum, int waveNum)
     {
@@ -342,5 +344,5 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai »ç¿ë ÄÄÆ÷ -> Ä£±¸ÀÇ ÄÚµå ¹æ
         _buffedUnits.Clear();
         _skillUI.ForEach((a) => a.ResetLimit());
 
-    }//¿şÀÌºê °è»ê
+    }//ì›¨ì´ë¸Œ ê³„ì‚°
 }
