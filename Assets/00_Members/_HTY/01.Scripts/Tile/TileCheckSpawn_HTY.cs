@@ -48,8 +48,10 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         {
             if(unit.Role == Role.Wall)
             {
-                CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
-                placed = SpawnSomething(unit, changeState);
+                const int wallPrice = 5;
+                var wallet = ResourceManager.Instance;
+                if (wallet.BattleCoins >= wallPrice && SpawnSomething(unit, CellState.Tower))
+                    placed = wallet.SpendBattleCoins(wallPrice);
             }
             else
             {

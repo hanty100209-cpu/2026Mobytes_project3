@@ -22,6 +22,9 @@ namespace _00_Members._JJB.Script
         public event Action<bool> WaveCompleted;
         public event Action<Action> OnBossIncoming;
         
+        private static readonly int[] WaveCoins = { 20, 10, 10, 15, 15, 20, 20, 25, 30, 35 };
+        private bool IsCampaign => _stage != null && _stage.stageNum >= 1 && _stage.stageNum <= 4;
+        private bool running;
         private int waveIndex;
 
         private int aliveEnemyCount;
@@ -29,9 +32,11 @@ namespace _00_Members._JJB.Script
         public int CurrentStageNumber => _stage.stageNum-1;
         public int CurrentWaveNumber => waveIndex + 1;
         
-        public void Init(StageData stage)
+        public void Init(StageData stage, int? savedCoins = null)
         {
             _stage = stage;
+            if (IsCampaign)
+                ResourceManager.Instance.SetBattleCoins(savedCoins ?? WaveCoins[0]);
         }
 
         // 이어하기: 해당 웨이브의 선택 단계부터 시작
@@ -45,7 +50,7 @@ namespace _00_Members._JJB.Script
 
         public void StartWave()
         {
-            if (_stage == null || SpawnRequested == null)
+            if (running || _stage == null || SpawnRequested == null)
             {
                 return;
             }
@@ -81,16 +86,19 @@ namespace _00_Members._JJB.Script
                 List<JJBSpawnGroup> groups = infiniteWave.GenerateGroups(CurrentWaveNumber);
                 if (groups.Count == 0) yield break;
 
+                running = true;
                 WaveBeginning?.Invoke();
                 yield return SpawnGroups(groups);
                 yield return new WaitUntil(() => aliveEnemyCount == 0);
 
                 waveIndex++;
+                running = false;
                 WaveCompleted?.Invoke(false);
                 OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
                 yield break;
             }
 
+            running = true;
             WaveBeginning?.Invoke();
             if (OnWaveStarted != null)
             {
@@ -105,6 +113,9 @@ namespace _00_Members._JJB.Script
             if (waveIndex < waves.Count - 1)
             {
                 waveIndex++;
+                if (IsCampaign && waveIndex < WaveCoins.Length)
+                    ResourceManager.Instance.AddBattleCoins(WaveCoins[waveIndex]);
+                running = false;
                 WaveCompleted?.Invoke(false);
                 OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
             }
@@ -118,9 +129,28 @@ namespace _00_Members._JJB.Script
         
         private IEnumerator SpawnGroups(IReadOnlyList<JJBSpawnGroup> groups)
         {
+            if (IsCampaign)
+            {
+                // Spread each type evenly over the wave, retaining its exact count.
+                var order = new List<(float time, JJBSpawnGroup group)>();
+                foreach (var group in groups)
+                {
+                    if (group == null || group.IsBoss) continue;
+                    for (int i = 0; i < group.SpawnCount; i++)
+                        order.Add(((i + 0.5f) / group.SpawnCount, group));
+                }
+                order.Sort((a, b) => a.time.CompareTo(b.time));
+                foreach (var entry in order)
+                {
+                    aliveEnemyCount++;
+                    SpawnRequested?.Invoke(entry.group);
+                    yield return new WaitForSeconds(Mathf.Max(0.8f, entry.group.SpawnInterval));
+                }
+            }
+
             foreach (JJBSpawnGroup group in groups)
             {
-                if (group == null)
+                if (group == null || (IsCampaign && !group.IsBoss))
                 {
                     continue;
                 }
