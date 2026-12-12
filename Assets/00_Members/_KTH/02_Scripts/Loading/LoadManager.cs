@@ -142,7 +142,7 @@ namespace _KTH._02_Scripts.Loading
             tileMap?.Init(CurrentStageData);
 
             OnProgressChanged?.Invoke(0.9f);
-            
+            SkillUseManager_HTY.Instance?.Init(CurrentStageData);
             SpawnManager_HTY.Instance?.Init(CurrentStageData);
             BattleItemManager.Instance?.Init(ownedItemList);
             var waveManager = JJBWaveManager.Instance;

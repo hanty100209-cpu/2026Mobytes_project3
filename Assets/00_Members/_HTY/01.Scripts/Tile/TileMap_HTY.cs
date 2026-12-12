@@ -35,6 +35,11 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     [SerializeField] private NavMeshSurface surface;
     [SerializeField] private Vector2Int mapOffset = new(0, 3);
     private Vector3Int GetSourceCell(int x, int y) => new Vector3Int(x - mapOffset.x, y - mapOffset.y, 0);
+    [Header("TileCanSpawn")]
+    [SerializeField] private Tilemap _notSpawnTile;
+    [SerializeField] private TileBase _canSpawn;
+    [SerializeField] private TileBase _notSpawn;
+    
     
     public Tilemap _tileMapTemplate;
     private Grid _grid;
