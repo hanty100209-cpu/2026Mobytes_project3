@@ -17,6 +17,7 @@ public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
     private MapSkillVfx_KBG _emblem;
     private Coroutine _activeCoroutine;
     private bool _isActivated = false;
+    public bool IsActive => _isActivated;
 
     public void UseSkill()
     {

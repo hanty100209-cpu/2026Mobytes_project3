@@ -113,7 +113,7 @@ namespace _00_Members._JJB.Script.Statistics
 
         private void HandleWaveCompleted(bool isVictory)
         {
-            isTracking = false;
+            isTracking = !isVictory;
             StopWaveTimer();
         }
 
