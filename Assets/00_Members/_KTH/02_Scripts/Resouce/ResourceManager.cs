@@ -53,6 +53,19 @@ public class ResourceManager : MonoSingleton<ResourceManager>, ISaveable
         return true;
     }
     
+    // CombatList has one local currency. Never charge the lobby wallet.
+    private ResourceType BattleCoin => !persistBalance && _rList.list.Count == 1 ? _rList.list[0] : null;
+    public int BattleCoins => BattleCoin == null ? 0 : GetResourceAmount(BattleCoin);
+    public void SetBattleCoins(int amount)
+    {
+        if (BattleCoin == null) return;
+        resourceAmountDict[BattleCoin] = Mathf.Max(0, amount);
+        OnResourceAmountChanged?.Invoke();
+    }
+
+    public void AddBattleCoins(int amount) => AddResource(BattleCoin, amount);
+    public bool SpendBattleCoins(int price) => TrySpendResource(BattleCoin, price);
+
     public bool TrySpendResource(ResourceType type, int price)
     {
         if (type == null || price < 0)

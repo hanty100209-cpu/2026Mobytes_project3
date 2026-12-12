@@ -158,7 +158,10 @@ namespace _00_Members._Tutorial
 
         private Vector2 GetScreenCenter(RectTransform target)
         {
-            Vector3 center = target.TransformPoint(target.rect.center);
+            Vector2 point = target.rect.center;
+            if (target.rect.width > target.rect.height * 2f && target.TryGetComponent<Button>(out _))
+                point.x += target.rect.width * 0.4f;
+            Vector3 center = target.TransformPoint(point);
             return RectTransformUtility.WorldToScreenPoint(null, center);
         }
 

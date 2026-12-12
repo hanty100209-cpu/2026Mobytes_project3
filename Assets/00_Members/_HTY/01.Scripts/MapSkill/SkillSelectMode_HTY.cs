@@ -99,12 +99,14 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
     }
     public void OnSelectMode(MapSkillSO_HTY skillSo)
     {
-        if (skillSo == null) return;
+        if (skillSo == null || ResourceManager.Instance.BattleCoins < skillSo._cost) return;
         _currentSkill = skillSo;
 
 
         if (skillSo._useType == SkillUseType.CheckUse)
         {
+            if (skillSo._isFireBall ? fireBallSkill == null || fireBallSkill.IsActive : fireFieldSkill == null) return;
+            if (!ResourceManager.Instance.SpendBattleCoins(skillSo._cost)) return;
             UseSkill(skillSo);
             TutorialEvents.RaiseMapSkillUsed(skillSo);
             return;
@@ -175,6 +177,8 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
             }
         }
 
+        if (_currentSkill._spawnPrefab == null || !ResourceManager.Instance.SpendBattleCoins(_currentSkill._cost)) return;
+
         foreach(var skill in _skillUI)
         {
             if(skill._myMapSkill == _currentSkill)
@@ -216,7 +220,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
     {
         UnitAttackBase targetAttack = FindUnitAt(worldPos);
 
-        if (targetAttack != null)
+        if (targetAttack != null && ResourceManager.Instance.SpendBattleCoins(_currentSkill._cost))
         {
             TutorialEvents.RaiseMapSkillUsed(_currentSkill);
             float dmgMult = _currentSkill._attackDamage;

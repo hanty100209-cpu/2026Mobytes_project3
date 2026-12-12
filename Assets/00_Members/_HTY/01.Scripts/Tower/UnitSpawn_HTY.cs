@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using TMPro;
 using _00_Members._KTH._02_Scripts.Data;
@@ -57,13 +56,15 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        _currentPos = new Vector2Int(int.MinValue, int.MinValue);
         dragging = true;
         OnDragStarted?.Invoke(_currentUnit);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        _unitPos = new Vector2Int((int)Utility_HTY.Instance._pointerPos.x, (int)Utility_HTY.Instance._pointerPos.y);
+        Vector3 world = Utility_HTY.Instance._mainCam.ScreenToWorldPoint(eventData.position);
+        _unitPos = Vector2Int.RoundToInt(world);
         if (_currentPos != _unitPos)
         {
             Utility_HTY.Instance._ghost.position = (Vector3Int)_unitPos;
@@ -76,7 +77,6 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
     {
         dragging = false;
         OffSelect?.Invoke(_currentUnit);
-        InputSystem.ResetDevice(Pointer.current, true);
     }
 
     private void OnDisable() => CancelDrag();

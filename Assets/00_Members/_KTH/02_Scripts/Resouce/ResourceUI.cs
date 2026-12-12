@@ -35,6 +35,18 @@ namespace _01_Scripts.UI
             PlayQuestGold(root.rect.center, victoryCoins);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || MOBYTES_DEV_KEYS
+        private void Update()
+        {
+            if (UnityEngine.InputSystem.Keyboard.current?.gKey.wasPressedThisFrame != true) return;
+            var selected = UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
+            if (selected != null && selected.GetComponentInParent<TMP_InputField>() != null) return;
+
+            if (resourceManager.TryAddAndSaveResource(questGold, 3000))
+                Debug.Log("[Dev] Gold +3000");
+        }
+#endif
+
         private void OnDestroy()
         {
             if (resourceManager != null)

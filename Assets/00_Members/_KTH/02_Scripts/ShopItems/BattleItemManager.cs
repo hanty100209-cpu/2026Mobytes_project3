@@ -42,7 +42,7 @@ namespace _KTH._02_Scripts.ShopItems
                     if (slot.TryGetComponent(out CoreRepairKitItem repairKit))
                         repairKit.Init(coreHealth, ownedItems, data, slot);
                     if (itemHighlighter != null && slot.TryGetComponent(out LightningItem lightning))
-                        lightning.Init(itemHighlighter);
+                        lightning.Init(itemHighlighter, ownedItems, data, slot);
                 }
             }
 

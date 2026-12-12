@@ -8,6 +8,7 @@ namespace _00_Members._JCY.Save
     public class BattleResumeData
     {
         public int stageNum;
+        public int? battleCoins;
         public int waveIndex;                                  // 0부터 시작, 이 웨이브의 선택 단계부터 다시 시작
         public int coreHealth;
         public double combatSeconds;

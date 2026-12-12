@@ -148,6 +148,7 @@ namespace _00_Members._JCY.Save
             var record = new BattleResumeData
             {
                 stageNum = stageNum,
+                battleCoins = ResourceManager.Instance.BattleCoins,
                 waveIndex = waveManager.CurrentWaveNumber - 1,
                 coreHealth = tower != null && tower.HealthCompo != null ? tower.HealthCompo.Health : 0,
                 usedItems = BattleResume.GetUsed(owned, battleItems),
