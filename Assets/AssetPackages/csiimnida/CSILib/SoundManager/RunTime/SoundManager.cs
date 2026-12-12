@@ -69,6 +69,9 @@ namespace csiimnida.CSILib.SoundManager.RunTime
             else if(so.soundType == SoundType.BGM)
             {
                 source.outputAudioMixerGroup = _mixer.FindMatchingGroups("BGM")[0];
+
+                if (obj.name == "LobbyBGM Sound")
+                    backgroundFilter.enabled = true;
             }
             else
             {
