@@ -12,6 +12,12 @@ namespace _00_Members._KTH._02_Scripts.Data
         [SerializeField] private float radius = 4f;
         [SerializeField] private float skillDamageBonus = 0.3f;
 
+        // [JCY 전투 연출] Execute 와 같은 아군
+        protected override void PlayCombatFx(Unit caster, JHY_HealthModule target)
+        {
+            JCY.CombatFX.JCY_CombatFxBridge.PlaySupportSkill(caster, FindAllyDealers(caster, radius));
+        }
+
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
             List<UnitAttackBase> allies = FindAllyDealers(caster, radius);
