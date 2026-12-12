@@ -8718,6 +8718,7 @@ MonoBehaviour:
   _ghost: {fileID: 1337846669}
   _surface: {fileID: 2093492070}
   _jBaveManager: {fileID: 283535821}
+  _attackRange: {fileID: 5958478259467829680, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
 --- !u!4 &1739628372
 Transform:
   m_ObjectHideFlags: 0
@@ -15083,6 +15084,63 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!1001 &5099303837023284137
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4447636140347722748, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5958478259467829680, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
+      propertyPath: m_Name
+      value: UnitAttackRange
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: af5122f9cf79f5743a44ef8f2347d913, type: 3}
 --- !u!114 &5500200325085703601
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16571,3 +16629,4 @@ SceneRoots:
   - {fileID: 624456305}
   - {fileID: 1839122734}
   - {fileID: 1216916419}
+  - {fileID: 5099303837023284137}
