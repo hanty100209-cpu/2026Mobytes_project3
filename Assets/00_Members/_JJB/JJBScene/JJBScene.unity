@@ -534,7 +534,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerSpawner_HTY
   _unitPrefab: {fileID: 2575185627766117223, guid: 405ba0844bcb1734ab75a6a678ac7e6b, type: 3}
   _dragerParent: {fileID: 1970378864}
-  _towerDrager: []
+  _towerDrager:
+  - {fileID: 57183435}
   _towerGhost: {fileID: 1337846670}
   _highlight: {fileID: 1387218339}
   combatTabs: {fileID: 2109065200}
@@ -7637,8 +7638,8 @@ MonoBehaviour:
   surface: {fileID: 2093492070}
   mapOffset: {x: 0, y: 3}
   _notSpawnTile: {fileID: 0}
-  _canSpawn: {fileID: 0}
-  _notSpawn: {fileID: 0}
+  _canSpawn: {fileID: 11400000, guid: da49ee5de65b46c1bacbd8a91cf1c923, type: 2}
+  _notSpawn: {fileID: 11400000, guid: 67896b342a464e6392d87a9b3d2836a3, type: 2}
   _tileMapTemplate: {fileID: 5085285980226034184, guid: a5ec7ff6e7670114aa4139d423273b80, type: 3}
 --- !u!156049354 &1387218337
 Grid:
@@ -12997,7 +12998,7 @@ Transform:
   m_GameObject: {fileID: 1977465182}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.5, y: 1.046, z: 0}
+  m_LocalPosition: {x: -0.5, y: -1.13, z: 0}
   m_LocalScale: {x: 1, y: 0.45, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
