@@ -10,6 +10,7 @@ namespace csiimnida.CSILib.SoundManager.RunTime
     
         [SerializeField] private SoundListSo _soundListSo;
         [SerializeField] private AudioMixer _mixer;
+        private AudioSource backgroundSource;
         private AudioHighPassFilter backgroundFilter;
         private bool backgroundHighPassEnabled;
 
@@ -38,12 +39,21 @@ namespace csiimnida.CSILib.SoundManager.RunTime
                 so.clip == null)
                 return;
 
+            if (so.soundType == SoundType.BGM && backgroundSource != null)
+            {
+                if (backgroundSource.clip == so.clip && backgroundSource.isPlaying) return;
+
+                backgroundSource.Stop();
+                Destroy(backgroundSource.gameObject);
+            }
+
             GameObject obj = new GameObject();
             obj.name = soundName + " Sound";
             obj.transform.SetParent(transform, false);
             AudioSource source = obj.AddComponent<AudioSource>();
             if (so.soundType == SoundType.BGM)
             {
+                backgroundSource = source;
                 backgroundFilter = obj.AddComponent<AudioHighPassFilter>();
                 backgroundFilter.cutoffFrequency = 850f;
                 backgroundFilter.enabled = backgroundHighPassEnabled;
