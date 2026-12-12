@@ -14,6 +14,7 @@ public class Utility_HTY : MonoSingleton<Utility_HTY>
     private Pointer pointer;
     [SerializeField] private NavMeshSurface _surface;
     public JJBWaveManager _jBaveManager;
+    public GameObject _attackRange;
 
     private void Awake()
     {
