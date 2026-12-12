@@ -27,6 +27,8 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         public bool ClosedOnPress { get; private set; }
 
+        private UnitAttackRange_HTY _attackRange;
+
         protected override void Awake()
         {
             base.Awake();
@@ -57,6 +59,9 @@ namespace _00_Members._KTH._02_Scripts.UI
             Vector2 anchorPos = mainCam.WorldToScreenPoint(unit.CenterPosition);
             popup.GetComponent<RectTransform>().position = new Vector2(anchorPos.x + xOffset, anchorPos.y + yOffset);
             displayedUnit = unit;
+            //사거리
+            _attackRange = unit.GetComponentInChildren<UnitAttackRange_HTY>();
+            _attackRange.Show();
             popup.SetActive(true);
             RefreshIfShowing(unit);
         }
@@ -106,6 +111,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         public void Hide()
         {
             displayedUnit = null;
+            _attackRange.Hide();
             popup.SetActive(false);
         }
     }

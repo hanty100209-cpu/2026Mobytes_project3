@@ -6,6 +6,7 @@ using UnityEngine;
 using _00_Members._Tutorial;
 
 using static TileMap_HTY;
+using System;
 
 public class TileCheckSpawn_HTY : MonoBehaviour
 {
@@ -52,7 +53,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             }
             else
             {
-                if (CheckTile(unit))
+                if (CheckTile(unit) && Utility_HTY.Instance.GetCanGo())
                 {
                     CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
                     placed = SpawnSomething(unit, changeState);
@@ -118,17 +119,30 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         foreach (var cell in _highlighter._selectCellList)
             _tileMap.GetCellData(cell).currentState = state;
 
-        if(unitData.IsUnit) GiveUnitPosData(towerObj,spawnWorldPos);
+        if(unitData.IsUnit)
+        {
+            GiveUnitPosData(towerObj, spawnWorldPos);
+            
+            GiveUnitRangeData(towerObj);
+        }
+            
 
         Utility_HTY.Instance.BakeNav();
         SoundManager.Instance?.PlaySound(unitData.IsUnit ? "UnitBatch" : "WallBatch");
         return true;
     }
 
+    private void GiveUnitRangeData(GameObject unit)
+    {
+        GameObject range = Instantiate(Utility_HTY.Instance._attackRange, unit.transform);
+        range.SetActive(false);
+        GameObject addChild = unit.transform.GetChild(0).gameObject;
+        var unitRange = addChild.AddComponent<UnitAttackRange_HTY>();
+        unitRange.Init(range,unit.GetComponent<Unit>().AttackCompo);
+    }
+
     public void GiveUnitPosData(GameObject unit,Vector3 cell)
     {
-        Vector2Int targetCell = _highlighter._selectCellList[0];
-
         GameObject addChild = unit.transform.GetChild(0).gameObject; 
 
         var unitChangeWall = addChild.AddComponent<UnitChangeWall_HTY>();

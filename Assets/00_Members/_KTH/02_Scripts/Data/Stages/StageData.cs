@@ -12,7 +12,7 @@ namespace _KTH._02_Scripts.Loading
     {
         public int stageNum;
         public Sprite previewSprite;
-        public Tilemap[] stage;
+        public GameObject[] stage;
         public List<JJBWaveData> waveList = new();
         public UnitDataListSO unitDataList;
         public ShopItemListSO ShopItemList => DatabaseManager.Instance.ShopItemList;

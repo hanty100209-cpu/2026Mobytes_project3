@@ -33,6 +33,9 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     [field: SerializeField] public Tilemap _wantTileMap { get; private set; }
     [SerializeField] private  HashSet<TileBase> _useTiles = new();
     [SerializeField] private NavMeshSurface surface;
+    [SerializeField] private Vector2Int mapOffset = new(0, 3);
+    private Vector3Int GetSourceCell(int x, int y) => new Vector3Int(x - mapOffset.x, y - mapOffset.y, 0);
+    
     public Tilemap _tileMapTemplate;
     private Grid _grid;
     private CellData[,] _boardData;
@@ -51,7 +54,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
 
         foreach (var stage in data.stage)
         {
-            _wantTileMap = stage;
+            _wantTileMap = stage.GetComponentInChildren<Tilemap>();
 
             BoundsInt bounds = _wantTileMap.cellBounds;
         
@@ -81,11 +84,12 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
                 _boardData[x, y] = new CellData();
                 if (_wantTileMap != null)
                 {
+                    var sourceCell = GetSourceCell(x, y);
                     foreach (var tile in _useTiles)//타일맵 생성용
                     {
-                        if (_wantTileMap.GetTile(new Vector3Int(x, y, 0)) == tile)
+                        if (_wantTileMap.GetTile(sourceCell) == tile)
                         {
-                            tileMap.SetTile(GetOffsetPos(new Vector2(x, y)), tile);
+                            CopyTileVisual(sourceCell, GetOffsetPos(new Vector2(x, y)), tile);
 
                             _boardData[x, y].currentState = CellState.Empty;
                             _boardData[x, y].tileBase = tile;
@@ -149,7 +153,23 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
 
     public void ResetTile(Vector2Int cellPos)//원상복구
     {
-        tileMap.SetTile((Vector3Int)cellPos, GetCellData(cellPos).tileBase);
+        var position = (Vector3Int)cellPos;
+        var tile = GetCellData(cellPos).tileBase;
+        if (_wantTileMap == null || tile == null)
+        {
+            tileMap.SetTile(position, tile);
+            return;
+        }
+
+        var source = GetSourceCell(cellPos.x + _offsetX, cellPos.y + _offsetY);
+        CopyTileVisual(source, position, tile);
+    }
+
+    private void CopyTileVisual(Vector3Int source, Vector3Int destination, TileBase tile)
+    {
+        var change = new TileChangeData(destination, tile, _wantTileMap.GetColor(source),
+            _wantTileMap.GetTransformMatrix(source));
+        tileMap.SetTile(change, ignoreLockFlags: true);
     }
 
     public Vector3Int GetOffsetPos(Vector2 pos)

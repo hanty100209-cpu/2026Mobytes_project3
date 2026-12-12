@@ -79,6 +79,11 @@ namespace _00_Members._JJB.Script
                 ChangeState(JJBCombatState.GameWin);
             }
             
+            else
+            {
+                ChangeState(JJBCombatState.Selection);
+            }
+            
             OnWavingEvent?.Invoke(true);
         }
         

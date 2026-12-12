@@ -1,6 +1,6 @@
-using System.Collections.Generic;
 using _00_Members._KTH._02_Scripts.Data;
 using _KTH._02_Scripts.CoreLib;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
@@ -21,6 +21,8 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     public TileCheckSpawn_HTY _checkTile;
     private List<SpriteRenderer> _spawnImages = new();
     public bool _canSpawn;
+    private bool _isDraging;
+    private Vector2Int _currentPos;
 
     public void Init(IReadOnlyList<UnitDataSO> cards)
     {
@@ -52,16 +54,25 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         if (_currentUnit != null) return;
         _canSpawn = false;
         _currentUnit = unit;
-        _towerGhost.ChangeImage(unit.Visual.VisualSprite);
+        if (unit.IsUnit)
+        {
+            _towerGhost.ChangeImage(unit.Visual.VisualSprite);
+        }
+        else
+        {
+            _towerGhost.TowerImage(unit.Visual.VisualSprite);
+        }
+        
         _towerGhost.ShowGhost();
+        _isDraging = true;
     }
 
     public void MoveGhost(Vector2Int unitPos)
     {
         if (_currentUnit == null) return;
-
-        _canSpawn = _highlight.ShowTowerHighlight(unitPos,new Vector2Int(2,2), _currentUnit.IsUnit);
+        _currentPos = unitPos;
         Utility_HTY.Instance.BakeNav();
+        _canSpawn = _highlight.ShowTowerHighlight(unitPos, new Vector2Int(2, 2), _currentUnit.IsUnit);
     }
 
     public void SelectExit(UnitDataSO unit)
@@ -72,6 +83,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         _checkTile.SelectEnd(unit,_canSpawn);
         ClearPlacement();
         SetSpawnObj(true);
+        _isDraging = false;
     }
 
     private void CancelPlacement(UnitDataSO unit)
@@ -81,6 +93,22 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         SetPlacementDrag(this, false);
         if (_highlight != null) _highlight.TilesReset();
         ClearPlacement();
+    }
+
+    private float timer;
+
+    private void Update()
+    {
+        if (_isDraging)
+        {
+            timer += Time.deltaTime;
+
+            if(timer > 0.03f)
+            {
+                timer = 0;
+                MoveGhost(_currentPos);
+            }
+        }
     }
 
     private void ClearPlacement()

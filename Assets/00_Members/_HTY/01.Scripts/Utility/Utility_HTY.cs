@@ -2,6 +2,7 @@ using _00_Members._JJB.Script;
 using _00_Members._KTH._02_Scripts.Data;
 using CSILib.SoundManager.RunTime;
 using NavMeshPlus.Components;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -14,6 +15,8 @@ public class Utility_HTY : MonoSingleton<Utility_HTY>
     private Pointer pointer;
     [SerializeField] private NavMeshSurface _surface;
     public JJBWaveManager _jBaveManager;
+    public GameObject _attackRange;
+    public CheckTileGo_HTY _checkNav;
 
     private void Awake()
     {
@@ -28,7 +31,14 @@ public class Utility_HTY : MonoSingleton<Utility_HTY>
 
     public void BakeNav()
     {
-        _surface.RemoveData();
+        StartCoroutine(NavCol());
+    }
+
+    private IEnumerator NavCol()
+    {
+        yield return new WaitForFixedUpdate();
         _surface.BuildNavMesh();
     }
+
+    public bool GetCanGo() => _checkNav._canGo;
 }
