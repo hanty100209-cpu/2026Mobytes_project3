@@ -22,6 +22,8 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     private bool _isDrag = false;
 
+    public Vector2Int TilePos => _unitTilePos;
+
     public void InitData(Vector3 pos, TileHighlights_HTY high)
     {
         _dragCamera = Camera.main;

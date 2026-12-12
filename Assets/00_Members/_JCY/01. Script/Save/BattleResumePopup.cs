@@ -34,7 +34,7 @@ namespace _00_Members._JCY.Save
                 closeButton.onClick.AddListener(() => Choose(null));
         }
 
-        public void Show(Panels owner, int waveNumber, Action continueAction, Action newGameAction)
+        public void Show(Panels owner, Action continueAction, Action newGameAction)
         {
             Bind();
             panels = owner != null ? owner : GetComponentInParent<Panels>(true);
@@ -47,7 +47,7 @@ namespace _00_Members._JCY.Save
                 gameObject.SetActive(true);
 
             if (messageText != null)
-                messageText.SetText(L10n.Get("battle_resume_msg", "{0}웨이브부터 이어서 하시겠습니까?", waveNumber));
+                messageText.SetText(L10n.Get("battle_resume_msg", "이전에 플레이하던 웨이브 데이터를 불러오시겠습니까?"));
         }
 
         private void Choose(Action action)

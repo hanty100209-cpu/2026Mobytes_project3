@@ -13,6 +13,7 @@ namespace _00_Members._JCY.Save
         public double combatSeconds;
         public List<UnitStatSave> unitStats = new();
         public Dictionary<string, int> usedItems = new();      // 이번 전투에서 쓴 개수 (키: 아이템 에셋 이름)
+        public List<PlacementSave> placements = new();         // 캐릭터·벽 배치
     }
 
     [Serializable]
@@ -21,5 +22,14 @@ namespace _00_Members._JCY.Save
         public int unitId;
         public long damage;
         public int kills;
+    }
+
+    [Serializable]
+    public class PlacementSave
+    {
+        public string unitName;   // UnitDataSO 에셋 이름 (벽과 캐릭터 ID가 겹칠 수 있어서 이름으로 저장)
+        public bool isUnit;       // false = 벽(빈 칸에 놓음), true = 캐릭터(벽 위에 놓음)
+        public int x;             // 배치 기준 타일 좌표 (2x2 영역의 오른쪽 위 칸)
+        public int y;
     }
 }
