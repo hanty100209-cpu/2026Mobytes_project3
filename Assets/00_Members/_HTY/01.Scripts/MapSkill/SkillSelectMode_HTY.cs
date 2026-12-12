@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using _00_Members._Tutorial;
+using System.Collections;
 
 public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방식으로 스크립트 변환하기 위해 & 다른 사용방식 구현
 {
@@ -114,6 +115,8 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
         _isDragging = false;
         _waitForRelease = true;
         TouchCameraScroll_HTY.isExternallyLocked = true; //스크롤링 잠금용임 건들지 않기
+        string messge = skillSo._useType == SkillUseType.Spawn ? "구조물을 드래그 & 드롭으로 배치하세요" : "유닛에게 드래그 & 드롭으로 효과를 부여하세요";
+        MessgeManager_HTY.Instance?.ShowBox($"{messge}");
         SpawnManager_HTY.Instance.SetSpawnObj(false);
 
         if (_setActiveObj != null)
@@ -140,6 +143,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
         _waitForRelease = false;
         _hoveredUnit = null;
         TouchCameraScroll_HTY.isExternallyLocked = false;
+        
         SpawnManager_HTY.Instance.SetSpawnObj(true);
 
         if (_setActiveObj != null)
@@ -161,6 +165,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
         _highlighter?.ShowTowerHighlight(gridPos, _currentSkill._spawnSize, false);
     }//타워
 
+
     private void TrySpawn()
     {
         if (_highlighter == null || _highlighter._selectCellList.Count == 0) return;
@@ -180,6 +185,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
             if(skill._myMapSkill == _currentSkill)
             {
                 skill.LockBuy();
+                MessgeManager_HTY.Instance.HideBox();
             }
         }
 
@@ -206,15 +212,25 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
     private void UpdateUnitDrag(Vector2 worldPos)
     {
         UnitAttackBase currentHover = FindUnitAt(worldPos);
-        if (_hoveredUnit != currentHover)
+        _hoveredUnit = currentHover;
+
+        if (currentHover != null)
         {
-            _hoveredUnit = currentHover;
+            Vector3 unitPos = currentHover.Owner.transform.position;
+            Vector2Int unitGridPos = new Vector2Int(Mathf.RoundToInt(unitPos.x),Mathf.RoundToInt(unitPos.y)
+            );
+            _highlighter?.ShowUnitBuff(unitGridPos, new Vector2Int(2, 2));
         }
-    }//유닛
+        else
+        {
+            Vector2Int gridPos = new Vector2Int(Mathf.RoundToInt(worldPos.x),Mathf.RoundToInt(worldPos.y));
+            _highlighter?.ShowUnitBuff(gridPos, new Vector2Int(2, 2));
+        }
+    }
 
     private void TryApplyUnitBuff(Vector2 worldPos)
     {
-        UnitAttackBase targetAttack = FindUnitAt(worldPos);
+        UnitAttackBase targetAttack = _hoveredUnit != null ? _hoveredUnit : FindUnitAt(worldPos);
 
         if (targetAttack != null)
         {
@@ -235,6 +251,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
                 if (skill._myMapSkill == _currentSkill)
                 {
                     skill.LockBuy();
+                    MessgeManager_HTY.Instance.HideBox();
                 }
             }
         }
@@ -242,13 +259,14 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
         {
             Debug.Log("드롭 위치에 유닛이 없어 취소되었습니다.");
         }
-    }//유닛
+    }
 
     private void UseSkill(MapSkillSO_HTY skillSo)//즉발
     {
         if (skillSo._isFireBall)
         {
             fireBallSkill.UseSkill();
+            MessgeManager_HTY.Instance.ShowBox("타워가 불꽃의 힘을 흡수합니다");
             foreach (var skill in _skillUI)
             {
                 if (skill._myMapSkill == _currentSkill)
@@ -261,6 +279,8 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
         else
         {
             fireFieldSkill.UseSkill();
+            MessgeManager_HTY.Instance.ShowBox("필드가 뜨거운 열기로 울렁입니다");
+            StartCoroutine(Col());
             foreach (var skill in _skillUI)
             {
                 if (skill._myMapSkill == _currentSkill)
@@ -269,7 +289,15 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
                 }
             }
         }
-            
+
+        StartCoroutine(Col());
+
+    }
+
+    private IEnumerator Col()
+    {
+        yield return new WaitForSeconds(1);
+        MessgeManager_HTY.Instance.HideBox();
     }
 
     private UnitAttackBase FindUnitAt(Vector2 position)

@@ -1,12 +1,12 @@
 using _00_Members._KTH._02_Scripts.Data;
 using _00_Members._KTH._02_Scripts.Units;
-using System.Collections.Generic;
-using csiimnida.CSILib.SoundManager.RunTime;
-using UnityEngine;
 using _00_Members._Tutorial;
-
-using static TileMap_HTY;
+using csiimnida.CSILib.SoundManager.RunTime;
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using static TileMap_HTY;
 
 public class TileCheckSpawn_HTY : MonoBehaviour
 {
@@ -24,10 +24,13 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 
     public bool CheckRange(UnitDataSO unit,bool canSpawn)
     {
-        if (!canSpawn) return false;
+        if (!canSpawn)
+        {
+            return false;
+        }
 
 
-        foreach (var cell in _highlighter._selectCellList)
+            foreach (var cell in _highlighter._selectCellList)
         {
             if (_tileMap.GetCellData(cell).currentState == CellState.NotSpawn || _tileMap.GetCellData(cell).currentState == CellState.Unit)
                 return false;

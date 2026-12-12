@@ -88,6 +88,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         ClearPlacement();
         SetSpawnObj(true);
         _isDraging = false;
+        MessgeManager_HTY.Instance?.HideBox();
     }
 
     private void CancelPlacement(UnitDataSO unit)
@@ -96,6 +97,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 
         SetPlacementDrag(this, false);
         if (_highlight != null) _highlight.TilesReset();
+        MessgeManager_HTY.Instance.HideBox();
         ClearPlacement();
     }
 
@@ -127,6 +129,8 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         if (_currentUnit != null && _currentUnit == unit)
             SetPlacementDrag(this, true);
         SetSpawnObj(false);
+        string messgeObj = unit.IsUnit ? "유닛" : "벽";
+        MessgeManager_HTY.Instance.ShowBox($" {messgeObj}을 드래그 &드롭으로 배치하세요");
     }
 
     public void SetPlacementDrag(MonoBehaviour source, bool dragging)
