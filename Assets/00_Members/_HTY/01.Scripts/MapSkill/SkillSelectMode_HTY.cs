@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using _00_Members._Tutorial;
 
-public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방식으로 스크립트 변환하기 위해
+public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방식으로 스크립트 변환하기 위해 & 다른 사용방식 구현
 {
     [Header("제거할 오브젝트")]
     public List<GameObject> _setActiveObj;
@@ -24,7 +24,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
     private bool _waitForRelease = false;
     private UnitAttackBase _hoveredUnit;
     private readonly List<UnitAttackBase> _buffedUnits = new();
-
+    public List<MapSkillUI_HTY> _skillUI { get; set; } = new();
 
 
     private void OnEnable()
@@ -175,6 +175,14 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
             }
         }
 
+        foreach(var skill in _skillUI)
+        {
+            if(skill._myMapSkill == _currentSkill)
+            {
+                skill.LockBuy();
+            }
+        }
+
         Utility_HTY.Instance.BakeNav();
         InputSystem.ResetDevice(Pointer.current, true);
 
@@ -222,6 +230,13 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
             if (!_buffedUnits.Contains(targetAttack))
                 _buffedUnits.Add(targetAttack);
             Debug.Log($"{targetAttack.name}에게 드롭하여 버프 적용 완료!");
+            foreach (var skill in _skillUI)
+            {
+                if (skill._myMapSkill == _currentSkill)
+                {
+                    skill.LockBuy();
+                }
+            }
         }
         else
         {
@@ -232,9 +247,29 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
     private void UseSkill(MapSkillSO_HTY skillSo)//즉발
     {
         if (skillSo._isFireBall)
+        {
             fireBallSkill.UseSkill();
+            foreach (var skill in _skillUI)
+            {
+                if (skill._myMapSkill == _currentSkill)
+                {
+                    skill.LockBuy();
+                }
+            }
+        }
+
         else
+        {
             fireFieldSkill.UseSkill();
+            foreach (var skill in _skillUI)
+            {
+                if (skill._myMapSkill == _currentSkill)
+                {
+                    skill.LockBuy();
+                }
+            }
+        }
+            
     }
 
     private UnitAttackBase FindUnitAt(Vector2 position)
@@ -266,8 +301,6 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
         return Vector2.zero;
     }//위치용
 
-    
-
     private void HandleWaveCleared(int stageNum, int waveNum)
     {
         foreach (var unit in _buffedUnits)
@@ -275,5 +308,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
             if (unit != null) unit.ResetMapSkillBuff();
         }
         _buffedUnits.Clear();
+        _skillUI.ForEach((a) => a.ResetLimit());
+
     }//웨이브 계산
 }
