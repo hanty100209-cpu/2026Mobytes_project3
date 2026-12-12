@@ -1,0 +1,124 @@
+using _KTH._02_Scripts;
+using _KTH._02_Scripts.Deck;
+using _KTH._02_Scripts.Loading;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.UI;
+
+namespace _00_Members._KTH._02_Scripts.UI
+{
+    public class StageUI : MonoBehaviour
+    {
+        [SerializeField] private TextMeshProUGUI stageNameText;
+        [SerializeField] private Image stagePreview;
+        [SerializeField] private Panels panels;
+        [SerializeField] private DeckUI deckUI;
+        [SerializeField] private GameObject lockedNotice;
+        [SerializeField] private Button battleButton;
+
+        private SaveManager saveManager;
+
+        private int selectedStage = 1;
+
+        private void Awake()
+        {
+            if (lockedNotice == null)
+            {
+                var prefab = Resources.Load<GameObject>("UI/LockedStageNotice");
+                if (prefab != null)
+                    lockedNotice = Instantiate(prefab, stagePreview.rectTransform, false);
+            }
+
+            if (battleButton != null) return;
+
+            var canvas = GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+
+            foreach (var button in canvas.GetComponentsInChildren<Button>(true))
+            {
+                for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+                {
+                    if (button.onClick.GetPersistentTarget(i) != this ||
+                        button.onClick.GetPersistentMethodName(i) != nameof(StartBattle))
+                        continue;
+
+                    battleButton = button;
+                    return;
+                }
+            }
+        }
+
+        private void OnEnable()
+        {
+            saveManager = SaveManager.Instance;
+            saveManager.CurrentDataChanged += RefreshLock;
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            RefreshLock();
+        }
+
+        private void OnDisable()
+        {
+            if (saveManager != null)
+                saveManager.CurrentDataChanged -= RefreshLock;
+            LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        }
+
+        // 언어가 바뀌면 현재 스테이지 이름을 새 언어로 다시 표시
+        private void OnLocaleChanged(Locale _) => SelectStage(selectedStage);
+
+        private void Start()
+        {
+            SelectStage(1);
+        }
+
+        public void SelectStage(int stageNumber)
+        {
+            var stages = LoadManager.Instance.StageList.stageList;
+            if (stageNumber < 1 || stageNumber > stages.Count)
+                return;
+
+            var stage = stages[stageNumber - 1];
+            selectedStage = stageNumber;
+            stageNameText.SetText(L10n.Get("stage_name", "스테이지 {0}", stage.stageNum));
+            stagePreview.sprite = stage.previewSprite;
+            RefreshLock();
+        }
+
+        public void PreviousStage() => SelectStage(selectedStage - 1);
+        public void NextStage() => SelectStage(selectedStage + 1);
+
+        private void RefreshLock()
+        {
+            bool locked = !LoadManager.Instance.IsStageUnlocked(selectedStage);
+            if (lockedNotice != null)
+                lockedNotice.SetActive(locked);
+            if (battleButton != null)
+                battleButton.interactable = !locked;
+            stagePreview.color = locked ? new Color(0.45f, 0.45f, 0.45f) : Color.white;
+        }
+
+        public void StartBattle()
+        {
+            var loadManager = LoadManager.Instance;
+            var stages = loadManager.StageList.stageList;
+            if (selectedStage < 1 || selectedStage > stages.Count)
+                return;
+
+            if (!loadManager.IsStageUnlocked(selectedStage))
+            {
+                RefreshLock();
+                return;
+            }
+
+            if (!deckUI.SyncFormation())
+            {
+                panels.Open((int)PopupType.EmptyFormation);
+                return;
+            }
+
+            loadManager.LoadStage(selectedStage);
+        }
+    }
+}

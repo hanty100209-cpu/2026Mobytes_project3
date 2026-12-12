@@ -1,0 +1,163 @@
+using _JHY.Scripts;
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+
+public class BossHpBarUI : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private CanvasGroup barGroup;
+    [SerializeField] private RectTransform fill;       
+    [SerializeField] private RectTransform fillDelay;  
+    [SerializeField] private TMP_Text hpText;
+
+    [Header("Animation")]
+    [SerializeField] private float showDuration = 0.4f;
+    [SerializeField] private float slideOffset = 60f;
+    [SerializeField] private float delayFollowDuration = 0.45f;
+    [SerializeField] private float delayFollowWait = 0.15f;
+    [SerializeField] private float hideDelay = 0.8f;
+    [SerializeField] private float hideDuration = 0.3f;
+
+    private RectTransform barRect;
+    private Vector2 barBasePosition;
+    private EnemyFSM boss;
+    private JHY_HealthModule bossHealth;
+    private Sequence showSequence;
+    private Tween delayTween;
+
+    private void Awake()
+    {
+        barRect = (RectTransform)barGroup.transform;
+        barBasePosition = barRect.anchoredPosition;
+        barGroup.gameObject.SetActive(false);
+    }
+
+    private void OnEnable() => EnemyFSM.OnBossSpawned += HandleBossSpawned;
+
+    private void OnDisable()
+    {
+        EnemyFSM.OnBossSpawned -= HandleBossSpawned;
+        Unbind();
+        KillTweens();
+    }
+
+    private void Update()
+    {
+        if (boss != null && !boss.gameObject.activeInHierarchy)
+        {
+            Unbind();
+            Hide(0f);
+        }
+    }
+
+    private void HandleBossSpawned(EnemyFSM spawnedBoss)
+    {
+        Unbind();
+
+        boss = spawnedBoss;
+        bossHealth = spawnedBoss.HealthCompo;
+        if (bossHealth == null) return;
+
+        bossHealth.OnDamaged += Refresh;
+        bossHealth.OnHealed += Refresh;
+        bossHealth.OnDead += HandleBossDead;
+
+        SetRatioImmediate(1f);
+        UpdateText();
+        Show();
+    }
+
+    private void HandleBossDead()
+    {
+        Refresh();
+        Unbind();
+        Hide(hideDelay);
+    }
+
+    private void Refresh()
+    {
+        if (bossHealth == null) return;
+
+        float ratio = bossHealth.MaxHealth > 0 ? (float)bossHealth.Health / bossHealth.MaxHealth : 0f;
+        SetAnchorX(fill, ratio);
+        UpdateText();
+
+        delayTween?.Kill();
+        if (fillDelay.anchorMax.x < ratio)
+        {
+            SetAnchorX(fillDelay, ratio); 
+            return;
+        }
+
+        delayTween = DOTween.To(() => fillDelay.anchorMax.x, x => SetAnchorX(fillDelay, x), ratio, delayFollowDuration)
+            .SetDelay(delayFollowWait)
+            .SetEase(Ease.OutQuad);
+    }
+
+    private void UpdateText()
+    {
+        if (hpText == null || bossHealth == null) return;
+        hpText.SetText("{0} / {1}", bossHealth.Health, bossHealth.MaxHealth);
+    }
+
+    private void Show()
+    {
+        KillTweens();
+        barGroup.gameObject.SetActive(true);
+        barGroup.alpha = 0f;
+        barRect.anchoredPosition = barBasePosition + new Vector2(0f, slideOffset);
+
+        showSequence = DOTween.Sequence()
+            .Join(barGroup.DOFade(1f, showDuration))
+            .Join(barRect.DOAnchorPos(barBasePosition, showDuration).SetEase(Ease.OutBack));
+    }
+
+    private void Hide(float delay)
+    {
+        if (!barGroup.gameObject.activeSelf) return;
+
+        showSequence?.Kill();
+        showSequence = DOTween.Sequence()
+            .AppendInterval(delay)
+            .Append(barGroup.DOFade(0f, hideDuration))
+            .OnComplete(() =>
+            {
+                barGroup.gameObject.SetActive(false);
+                barRect.anchoredPosition = barBasePosition;
+            });
+    }
+
+    private void Unbind()
+    {
+        if (bossHealth != null)
+        {
+            bossHealth.OnDamaged -= Refresh;
+            bossHealth.OnHealed -= Refresh;
+            bossHealth.OnDead -= HandleBossDead;
+        }
+
+        bossHealth = null;
+        boss = null;
+    }
+
+    private void SetRatioImmediate(float ratio)
+    {
+        delayTween?.Kill();
+        SetAnchorX(fill, ratio);
+        SetAnchorX(fillDelay, ratio);
+    }
+
+    private static void SetAnchorX(RectTransform rect, float ratio)
+    {
+        Vector2 max = rect.anchorMax;
+        max.x = Mathf.Clamp01(ratio);
+        rect.anchorMax = max;
+    }
+
+    private void KillTweens()
+    {
+        showSequence?.Kill();
+        delayTween?.Kill();
+    }
+}

@@ -1,0 +1,155 @@
+using _00_Members._KTH._02_Scripts.Data;
+using _00_Members._KTH._02_Scripts.Units;
+using System.Collections.Generic;
+using csiimnida.CSILib.SoundManager.RunTime;
+using UnityEngine;
+using _00_Members._Tutorial;
+
+using static TileMap_HTY;
+using System;
+
+public class TileCheckSpawn_HTY : MonoBehaviour
+{
+    private TileMap_HTY _tileMap;
+    private TileHighlights_HTY _highlighter;
+    private int _maxUnit = 6;
+    private List<UnitDataSO> _spawnList = new();
+    
+
+    private void Awake()
+    {
+        _tileMap = TileMap_HTY.Instance;
+        _highlighter = GetComponent<TileHighlights_HTY>();
+    }
+
+    public bool CheckRange(UnitDataSO unit,bool canSpawn)
+    {
+        if (!canSpawn) return false;
+
+
+        foreach (var cell in _highlighter._selectCellList)
+        {
+            if (_tileMap.GetCellData(cell).currentState == CellState.NotSpawn || _tileMap.GetCellData(cell).currentState == CellState.Unit)
+                return false;
+
+            CellState whatState = !unit.IsUnit ? CellState.Empty : CellState.Tower;
+
+            if (_tileMap.GetCellData(cell).currentState != whatState)
+                return false;
+        }
+
+        return true;
+    }//현재 범위에서 설치 가능여부 확인
+
+    public void SelectEnd(UnitDataSO unit,bool canSpawn)
+    {
+        bool placed = false;
+        if (TutorialEvents.CanPlace(_highlighter._selectCellList) && CheckRange(unit, canSpawn))
+        {
+            if(unit.Role == Role.Wall)
+            {
+                CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
+                placed = SpawnSomething(unit, changeState);
+            }
+            else
+            {
+                if (CheckTile(unit) && Utility_HTY.Instance.GetCanGo())
+                {
+                    CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
+                    placed = SpawnSomething(unit, changeState);
+                    if (!placed) _spawnList.Remove(unit);
+                }
+            }
+        }
+        if (placed)
+            TutorialEvents.RaisePlaced(unit);
+        if (!placed)
+            SoundManager.Instance?.PlaySound("실패불가음");
+        _highlighter.TilesReset();
+        Utility_HTY.Instance.BakeNav();
+    }//선택 끝내기(드롭 단계)
+
+    public bool CheckTile(UnitDataSO unit)
+    {
+        if(_spawnList.Count < _maxUnit)
+        {
+            if (!_spawnList.Contains(unit))
+            {
+                _spawnList.Add(unit);
+                return true;
+            }
+        }
+        return false;
+    }//중복 캐릭터 배치 방지 & 6명 제한
+
+    public bool SpawnSomething(UnitDataSO unitData, CellState state)
+    {
+        GameObject prefab = unitData.Visual.Prefab;
+
+        if (prefab == null)
+        {
+            Debug.LogError($"{unitData.name}에 배치할 프리팹이 없음.", unitData);
+            return false;
+        }
+
+        if (_highlighter._selectCellList.Count == 0) return false;
+
+        Vector2Int targetCell = _highlighter._selectCellList[0];
+        Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
+
+        float offset = state == CellState.Tower ? -0.5f : 0.35f;
+
+        var towerObj = Instantiate(prefab, new Vector2(spawnWorldPos.x + 0.5f, spawnWorldPos.y +  offset) , Quaternion.identity);
+
+        SpawnManager_HTY.Instance.AddSpawn(towerObj);
+
+        bool hasUnit = towerObj.TryGetComponent(out Unit unit);
+        if (unitData.IsUnit && !hasUnit)
+        {
+            Debug.LogError($"{prefab.name} 프리팹에 Unit 컴포넌트가 없습니다.", towerObj);
+            Destroy(towerObj);
+            return false;
+        }
+
+        if (hasUnit && !unit.Initialize(unitData))
+        {
+            Destroy(towerObj);
+            return false;
+        }
+        foreach (var cell in _highlighter._selectCellList)
+            _tileMap.GetCellData(cell).currentState = state;
+
+        if(unitData.IsUnit)
+        {
+            GiveUnitPosData(towerObj, spawnWorldPos);
+            
+            GiveUnitRangeData(towerObj);
+        }
+            
+
+        Utility_HTY.Instance.BakeNav();
+        SoundManager.Instance?.PlaySound(unitData.IsUnit ? "UnitBatch" : "WallBatch");
+        return true;
+    }
+
+    private void GiveUnitRangeData(GameObject unit)
+    {
+        GameObject range = Instantiate(Utility_HTY.Instance._attackRange, unit.transform);
+        range.SetActive(false);
+        GameObject addChild = unit.transform.GetChild(0).gameObject;
+        var unitRange = addChild.AddComponent<UnitAttackRange_HTY>();
+        unitRange.Init(range,unit.GetComponent<Unit>().AttackCompo);
+    }
+
+    public void GiveUnitPosData(GameObject unit,Vector3 cell)
+    {
+        GameObject addChild = unit.transform.GetChild(0).gameObject; 
+
+        var unitChangeWall = addChild.AddComponent<UnitChangeWall_HTY>();
+        var unitColl = addChild.AddComponent<CircleCollider2D>();
+        unitColl.offset = new Vector2(0f, 0.38f);
+        unitColl.radius = 0.48f;
+        unitColl.isTrigger = true;
+        unitChangeWall.InitData(cell,_highlighter);
+    }
+}
