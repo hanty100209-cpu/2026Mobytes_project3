@@ -14,6 +14,7 @@ namespace _KTH._02_Scripts.Loading
         public Sprite previewSprite;
         public GameObject[] stage;
         public GameObject notSpawnTile;
+        public GameObject navBoundyPrefab;
         public MapSkillSO_HTY[] mapSkill;
         public List<JJBWaveData> waveList = new();
         public UnitDataListSO unitDataList;
