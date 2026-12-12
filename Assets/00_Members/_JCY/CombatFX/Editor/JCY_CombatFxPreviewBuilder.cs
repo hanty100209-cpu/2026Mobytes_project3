@@ -24,9 +24,9 @@ namespace JCY.CombatFX.EditorTools
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
-            var hitMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Materials/M_JCY_HitFlash.mat");
-            var projectileMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Materials/M_JCY_Projectile.mat");
-            var muzzleMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Materials/M_JCY_MuzzleFlash.mat");
+            var hitMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Resources/JCY_CombatFX/M_JCY_HitFlash.mat");
+            var projectileMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Resources/JCY_CombatFX/M_JCY_Projectile.mat");
+            var muzzleMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Resources/JCY_CombatFX/M_JCY_MuzzleFlash.mat");
             if (hitMaterial == null || projectileMaterial == null || muzzleMaterial == null)
             {
                 EditorUtility.DisplayDialog("전투 연출", "Assets/00_Members/_JCY/CombatFX/Materials 의 머티리얼을 찾지 못했어요.", "확인");

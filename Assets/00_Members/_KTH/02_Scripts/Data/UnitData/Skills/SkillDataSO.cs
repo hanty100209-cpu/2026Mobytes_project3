@@ -35,19 +35,46 @@ namespace _00_Members._KTH._02_Scripts.Data
         {
             if (caster == null || target == null) return;
 
-            Vector2 dir = target.transform.position - caster.transform.position;
-            if (EffectAnchor == SkillEffectAnchor.Target)
-                PlaySkillEffect(target.transform.position, dir, shaderOrigin: AnchorShaderToCaster ? caster.CenterPosition : null);
-            else if (EffectAnchor == SkillEffectAnchor.Caster)
-                PlaySkillEffect(caster.CenterPosition, dir);
+            // [JCY 전투 연출] 새 스킬 연출이 있으면 그것을 쓰고, 예전 이펙트 프리팹은 건너뛴다.
+            // 대상을 고르는 일은 Execute 보다 먼저 해야 한다 (종 스킬처럼 Execute 가 상태를 바꾸므로).
+            _useJcyFx = JCY.CombatFX.JCY_CombatFxBridge.Handles(caster);
+            if (_useJcyFx)
+            {
+                if (TryPlayProjectile(caster, target)) return;
+                PlayCombatFx(caster, target);
+            }
+            else
+            {
+                Vector2 dir = target.transform.position - caster.transform.position;
+                if (EffectAnchor == SkillEffectAnchor.Target)
+                    PlaySkillEffect(target.transform.position, dir, shaderOrigin: AnchorShaderToCaster ? caster.CenterPosition : null);
+                else if (EffectAnchor == SkillEffectAnchor.Caster)
+                    PlaySkillEffect(caster.CenterPosition, dir);
+            }
 
             Execute(caster, target);
         }
 
+        protected virtual bool TryPlayProjectile(Unit caster, JHY_HealthModule target) => false;
+
         public abstract void Execute(Unit caster, JHY_HealthModule target);
+
+        // ---------------------------------------------------------------- [JCY 전투 연출]
+
+        [System.NonSerialized] private bool _useJcyFx;
+
+        /// <summary>
+        /// 새 스킬 연출을 재생한다. 기본은 주 대상 한 명.
+        /// 여러 명을 맞히거나 아군에게 쓰는 스킬은 Execute 와 같은 방법으로 대상을 골라 넘기도록 덮어쓴다.
+        /// </summary>
+        protected virtual void PlayCombatFx(Unit caster, JHY_HealthModule target)
+        {
+            JCY.CombatFX.JCY_CombatFxBridge.PlaySkill(caster, new[] { target });
+        }
 
         public void PlaySkillEffect(Vector3 position, Vector2 dir, float visualScale = 1f, bool impactOnly = false, Vector3? shaderOrigin = null)
         {
+            if (_useJcyFx && JCY.CombatFX.JCY_CombatFxBridge.IsActive) return; // [JCY 전투 연출] 예전 이펙트 끄기
             if (skillPrefabs == null) return;
 
             var effectPrefab = skillPrefabs.GetComponent<EffectPlayer>();

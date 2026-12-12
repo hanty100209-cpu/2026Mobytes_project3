@@ -89,7 +89,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         public void PreviousStage() => SelectStage(selectedStage - 1);
         public void NextStage() => SelectStage(selectedStage + 1);
 
-        private void RefreshLock()
+        internal void RefreshLock()
         {
             bool locked = !LoadManager.Instance.IsStageUnlocked(selectedStage);
             if (lockedNotice != null)

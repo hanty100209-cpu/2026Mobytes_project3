@@ -64,6 +64,7 @@ namespace _00_Members._Tutorial
 
         private void OnDestroy()
         {
+            TouchCameraScroll_HTY.isExternallyLocked = false;
             TutorialEvents.UseFixedCell = false;
             Unsubscribe();
         }
@@ -102,6 +103,14 @@ namespace _00_Members._Tutorial
         }
 
 
+        // 다국어: UI 테이블의 "tutorial_battle_단계번호" 키를 찾고, 없으면 Inspector에 적힌 한국어를 쓴다
+        // (단계 순서를 바꾸면 시트의 키 번호도 같이 바꿔야 함)
+        private string GetMessage(TutorialStep step)
+        {
+            if (string.IsNullOrEmpty(step.message)) return "";
+            return L10n.Get($"tutorial_battle_{steps.IndexOf(step)}", step.message);
+        }
+
         private void BeginStep(TutorialStep step)
         {
             currentStep = step;
@@ -109,7 +118,7 @@ namespace _00_Members._Tutorial
             stepStartTime = Time.unscaledTime;
 
             bool block = step.blockOtherInput || step.condition == TutorialCondition.Tap;
-            ui.Show(step.message, step.dimStrength, block);
+            ui.Show(GetMessage(step), step.dimStrength, block);
 
             SetButtons(step, false);
             if (step.pauseGame) gameManager.SetTutorialPause(true);
@@ -125,6 +134,8 @@ namespace _00_Members._Tutorial
 
             TutorialEvents.UseFixedCell = step.useFixedCell;
             TutorialEvents.FixedCell = step.fixedCell;
+            // 벽/유닛 배치 단계에서는 카메라 스크롤을 막음 (손가락은 화면 좌표, 실루엣은 월드 좌표라 스크롤하면 어긋남)
+            TouchCameraScroll_HTY.isExternallyLocked = step.useFixedCell;
             if (step.useFixedCell) ShowSilhouette(step);
         }
 
@@ -145,6 +156,7 @@ namespace _00_Members._Tutorial
             SetButtons(step, true);
 
             TutorialEvents.UseFixedCell = false;
+            TouchCameraScroll_HTY.isExternallyLocked = false;
             HideSilhouette(step);
             ui.StopFinger();
             ui.Unhighlight();
@@ -263,6 +275,7 @@ namespace _00_Members._Tutorial
 
             gameManager.SetTutorialPause(false);
             TutorialEvents.UseFixedCell = false;
+            TouchCameraScroll_HTY.isExternallyLocked = false;
             if (currentStep != null) HideSilhouette(currentStep);
             ui.Hide();
         }

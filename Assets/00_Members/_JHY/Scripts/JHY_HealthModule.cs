@@ -20,6 +20,7 @@ namespace _JHY.Scripts
         private int maxHealth;
         private Animator _animator;
 
+        public int SpawnVersion { get; private set; }
         public bool IsDead => Health <= 0;
         public int MaxHealth => maxHealth;
         public bool CanHeal => !IsDead && Health < maxHealth;
@@ -45,6 +46,7 @@ namespace _JHY.Scripts
 
         public void SetHealth(int health)
         {
+            SpawnVersion++;
             maxHealth = health;
             Health = maxHealth;
         }

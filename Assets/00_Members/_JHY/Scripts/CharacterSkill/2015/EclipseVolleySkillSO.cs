@@ -13,6 +13,14 @@ namespace _00_Members._KTH._02_Scripts.Data
         [SerializeField] private float damageScale = 1f;
         [SerializeField] private float bonusPerMissing = 0.5f;
 
+        protected override bool TryPlayProjectile(Unit caster, JHY_HealthModule target)
+        {
+            var enemies = FindEnemies(caster, target.transform.position, splashRadius, maxTargets, target);
+            float mainScale = damageScale * (1f + bonusPerMissing * (maxTargets - enemies.Count));
+            return JCY.CombatFX.JCY_CombatFxBridge.PlaySkill(caster, enemies,
+                enemy => GetSkillDamage(caster, enemy == target ? mainScale : damageScale));
+        }
+
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
             List<JHY_HealthModule> enemies = FindEnemies(caster, target.transform.position, splashRadius, maxTargets, target);

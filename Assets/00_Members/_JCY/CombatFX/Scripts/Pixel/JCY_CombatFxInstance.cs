@@ -12,11 +12,15 @@ namespace JCY.CombatFX.Pixel
         public Vector3 Feet;
         /// <summary>피격 셰이더를 켤 대상. 아군이거나 필요 없으면 null.</summary>
         public JCY_HitFlashFx Flash;
+        public Func<bool> IsValid;
+        public Action OnImpact;
 
         public Vector3 CurrentFeet => Transform != null ? Transform.position : Feet;
 
         public JCY_FxTarget(Transform transform, JCY_HitFlashFx flash = null)
         {
+            IsValid = null;
+            OnImpact = null;
             Transform = transform;
             Feet = transform != null ? transform.position : Vector3.zero;
             Flash = flash;
@@ -24,6 +28,8 @@ namespace JCY.CombatFX.Pixel
 
         public JCY_FxTarget(Vector3 feet, JCY_HitFlashFx flash = null)
         {
+            IsValid = null;
+            OnImpact = null;
             Transform = null;
             Feet = feet;
             Flash = flash;
@@ -42,6 +48,8 @@ namespace JCY.CombatFX.Pixel
             public JCY_TileDef Def;
             public JCY_ITileFx Fx;
             public int Step = -1;
+            public TileRun Source;
+            public int TargetIndex = -1;
             public JCY_PixelLayerView Back, Front;
         }
 
@@ -67,12 +75,13 @@ namespace JCY.CombatFX.Pixel
         private bool _kicked;
         private float _lastTime = -1f;
 
-        private const float Ppu = JCY_CombatFxPalette.FxPixelsPerUnit;
+        private readonly float Ppu; // 연출 픽셀 / 월드 1칸 (기본 64, 캐릭터가 2배면 32)
 
         internal JCY_CombatFxInstance(JCY_CombatPlan plan, Vector3 casterWorld, bool facingRight, List<JCY_FxTarget> targets,
-            Transform parent, Material layerMaterial, string sortingLayer, int backOrder, int frontOrder, bool applyKnockback, JCY_ScreenKick kick)
+            Transform parent, Material layerMaterial, string backLayer, int backOrder, string frontLayer, int frontOrder, bool applyKnockback, JCY_ScreenKick kick, float pixelScale = 1f)
         {
             Plan = plan;
+            Ppu = JCY_CombatFxPalette.FxPixelsPerUnit / Mathf.Max(0.01f, pixelScale);
             _casterWorld = casterWorld;
             _facing = facingRight ? 1f : -1f;
             _targets = targets;
@@ -80,14 +89,23 @@ namespace JCY.CombatFX.Pixel
             _kick = kick;
             _startTargets = plan.Targets.ToArray();
 
-            _back = new JCY_PixelLayerView("FxBack", parent, layerMaterial, sortingLayer, backOrder);
-            _front = new JCY_PixelLayerView("FxFront", parent, layerMaterial, sortingLayer, frontOrder + 1);
+            _back = new JCY_PixelLayerView("FxBack", parent, layerMaterial, backLayer, backOrder);
+            _front = new JCY_PixelLayerView("FxFront", parent, layerMaterial, frontLayer, frontOrder + 1);
             foreach (var spec in plan.Tiles)
             {
                 var run = new TileRun { Spec = spec, Def = spec.Tag == "frost" ? JCY_TileDef.Frost : JCY_TileDef.Slash };
-                run.Front = new JCY_PixelLayerView("FxTileFront_" + spec.Tag, parent, layerMaterial, sortingLayer, frontOrder);
-                if (spec.Tag == "frost") run.Back = new JCY_PixelLayerView("FxTileBack_" + spec.Tag, parent, layerMaterial, sortingLayer, backOrder + 1);
+                run.Front = new JCY_PixelLayerView("FxTileFront_" + spec.Tag, parent, layerMaterial, frontLayer, frontOrder);
+                if (spec.Tag == "frost") run.Back = new JCY_PixelLayerView("FxTileBack_" + spec.Tag, parent, layerMaterial, backLayer, backOrder + 1);
                 _tiles.Add(run);
+                if (spec.Tag != "frost") continue;
+                run.TargetIndex = 0;
+                for (int i = 1; i < targets.Count; i++)
+                    _tiles.Add(new TileRun
+                    {
+                        Spec = spec, Source = run, TargetIndex = i,
+                        Front = new JCY_PixelLayerView("FxTileFront_frost", parent, layerMaterial, frontLayer, frontOrder),
+                        Back = new JCY_PixelLayerView("FxTileBack_frost", parent, layerMaterial, backLayer, backOrder + 1)
+                    });
             }
         }
 
@@ -116,9 +134,27 @@ namespace JCY.CombatFX.Pixel
             float time = Mathf.Clamp(Time, 0f, Plan.Duration);
             float t = Plan.EffectTime(time);
 
-            // 대상이 움직이면 따라간다 (상태 이상 표시, 피격 셰이더). 발사체 도착점은 처음 위치 그대로.
             for (int i = 0; i < _targets.Count && i < Plan.Targets.Count; i++)
-                Plan.Targets[i] = _targets[i].Transform != null ? ToLocal(_targets[i].CurrentFeet) : _startTargets[i];
+            {
+                var target = _targets[i];
+                if (target.IsValid?.Invoke() == false) continue;
+                Plan.Targets[i] = target.Transform != null ? ToLocal(target.CurrentFeet) : _startTargets[i];
+            }
+
+            // 적에게 날아가는 투사체는 적중 전까지만 몸통을 추적한다.
+            if (!Plan.Friendly && !Manual)
+            {
+                for (int i = 0; i < Plan.Shots.Count; i++)
+                {
+                    if (Plan.Shots[i].Arrived) continue;
+                    var hit = Plan.Hits[i];
+                    var target = _targets[hit.Target];
+                    if (target.Transform == null || target.IsValid?.Invoke() == false) continue;
+                    hit.End = Plan.Shots[i].End = target.Flash != null
+                        ? ToLocal(target.Flash.Renderer.bounds.center)
+                        : Plan.Targets[hit.Target];
+                }
+            }
 
             // 화면 흔들림 (첫 적중 순간)
             if (!_kicked && _kick != null && !Plan.Friendly && time >= Plan.Hits[0].At && _lastTime < Plan.Hits[0].At)
@@ -157,6 +193,15 @@ namespace JCY.CombatFX.Pixel
             Present(_front, ox, oy, w, h, flip, 1f);
 
             ApplyTargets(states);
+            if (Manual || Plan.Friendly) return;
+
+            for (int i = 0; i < Plan.Shots.Count; i++)
+            {
+                if (Plan.Shots[i].Arrived || t < Plan.Hits[i].At) continue;
+                Plan.Shots[i].Arrived = true;
+                var target = _targets[Plan.Hits[i].Target];
+                if (target.IsValid?.Invoke() != false) target.OnImpact?.Invoke();
+            }
         }
 
         private void Present(JCY_PixelLayerView view, float left, float top, float w, float h, bool flip, float alpha)
@@ -191,6 +236,19 @@ namespace JCY.CombatFX.Pixel
             h = (h + 31) / 32 * 32;
         }
 
+        private Vector3 FrostFeet(int index)
+        {
+            var target = _targets[index];
+            var feet = ToWorld(Plan.Targets[index]);
+            if (target.Flash != null && target.IsValid?.Invoke() != false)
+            {
+                var bounds = target.Flash.Renderer.bounds;
+                feet.x = bounds.center.x;
+                feet.y = bounds.min.y;
+            }
+            return feet;
+        }
+
         private void DrawTile(TileRun run, float t, bool flip)
         {
             var spec = run.Spec;
@@ -199,6 +257,13 @@ namespace JCY.CombatFX.Pixel
             {
                 run.Front.Hide();
                 run.Back?.Hide();
+                return;
+            }
+            if (run.Source != null)
+            {
+                var offset = FrostFeet(run.TargetIndex) - FrostFeet(0);
+                run.Front.ShowCopy(run.Source.Front, offset);
+                run.Back.ShowCopy(run.Source.Back, offset);
                 return;
             }
             float last = float.IsNaN(spec.Last) ? run.Def.Duration : spec.Last;
@@ -220,7 +285,8 @@ namespace JCY.CombatFX.Pixel
 
             var def = run.Def;
             float alpha = JCY_Px.Clamp((1 - age) * 6);
-            float left = JCY_Px.Round(spec.X - def.OriginX * spec.Scale), top = JCY_Px.Round(spec.Y - def.OriginY * spec.Scale);
+            var origin = run.TargetIndex < 0 ? new Vector2(spec.X, spec.Y) : ToLocal(FrostFeet(0));
+            float left = JCY_Px.Round(origin.x - def.OriginX * spec.Scale), top = JCY_Px.Round(origin.y - def.OriginY * spec.Scale);
             float drawW = JCY_Px.Round(def.W * spec.Scale), drawH = JCY_Px.Round(def.H * spec.Scale);
 
             if (run.Back != null && run.Fx.HasBack)
@@ -248,6 +314,11 @@ namespace JCY.CombatFX.Pixel
             {
                 var flash = _targets[i].Flash;
                 if (flash == null) continue;
+                if (_targets[i].IsValid?.Invoke() == false)
+                {
+                    flash.ClearExternal(this);
+                    continue;
+                }
                 var s = states[i];
                 var target = Plan.Targets[i];
                 var offset = new Vector2(JCY_CombatDraw.FlashOffset(Plan, s.Flash), 0);

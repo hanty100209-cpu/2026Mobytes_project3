@@ -1,5 +1,6 @@
 using _00_Members._JJB.Script;
 using _JHY.Scripts;
+using _KTH._02_Scripts.Loading;
 using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,13 +13,28 @@ public sealed class SceneAudio : MonoBehaviour
     [SerializeField] private bool playButtonClicks = true;
 
     private JJBWaveManager waves;
+    private JJBCombatStateMachine combat;
     private JHY_HealthModule core;
+    private string stageMusic;
     private bool coreWarningPlayed;
     private float nextHitTime;
 
     private void Start()
     {
-        soundManager.PlaySound(backgroundMusic);
+        stageMusic = backgroundMusic;
+        if (battle)
+        {
+            var loader = FindAnyObjectByType<LoadManager>();
+            stageMusic = loader?.CurrentStageNum switch
+            {
+                1 => "Stage1BGM",
+                2 => "Stage2BGM",
+                3 => "Stage3BGM",
+                4 => "Stage4BGM",
+                _ => backgroundMusic
+            };
+        }
+        soundManager.PlaySound(stageMusic);
         if (playButtonClicks)
         {
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
@@ -34,6 +50,9 @@ public sealed class SceneAudio : MonoBehaviour
         {
             waves.WaveBeginning += PlayWaveStart;
             waves.OnWaveCleared += PlayWaveClear;
+            combat = waves.GetComponent<JJBCombatStateMachine>();
+            if (combat != null)
+                combat.OnStateChanged += OnCombatStateChanged;
         }
         EnemyFSM.OnBossSpawned += PlayBossAppear;
         JHY_HealthModule.DamageApplied += PlayHit;
@@ -51,6 +70,8 @@ public sealed class SceneAudio : MonoBehaviour
             waves.WaveBeginning -= PlayWaveStart;
             waves.OnWaveCleared -= PlayWaveClear;
         }
+        if (combat != null)
+            combat.OnStateChanged -= OnCombatStateChanged;
         EnemyFSM.OnBossSpawned -= PlayBossAppear;
         JHY_HealthModule.DamageApplied -= PlayHit;
         if (core != null)
@@ -59,8 +80,24 @@ public sealed class SceneAudio : MonoBehaviour
 
     private void PlayButton() => soundManager.PlaySound("BtnClick");
     private void PlayWaveStart() => soundManager.PlaySound("WaveStart");
-    private void PlayWaveClear(int stage, int wave) => soundManager.PlaySound("WaveClear");
-    private void PlayBossAppear(EnemyFSM boss) => soundManager.PlaySound("BossAppear");
+
+    private void PlayWaveClear(int stage, int wave)
+    {
+        soundManager.PlaySound(stageMusic);
+        soundManager.PlaySound("WaveClear");
+    }
+
+    private void PlayBossAppear(EnemyFSM boss)
+    {
+        soundManager.PlaySound("StageBossBGM");
+        soundManager.PlaySound("BossAppear");
+    }
+
+    private void OnCombatStateChanged(JJBCombatState state)
+    {
+        if (state is JJBCombatState.GameWin or JJBCombatState.GameLose)
+            soundManager.PlaySound(stageMusic);
+    }
 
     private void PlayHit(GameObject dealer, int damage, bool killed)
     {

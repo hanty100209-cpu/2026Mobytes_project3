@@ -49,6 +49,7 @@ namespace JCY.CombatFX.Pixel
             public Vector2 End;
             public float Strength;
             public float Arc;
+            public bool Arrived;
         }
 
         public class TileSpec
@@ -284,7 +285,7 @@ namespace JCY.CombatFX.Pixel
                     case "dawn": lead = 0.068f; break;
                     default: lead = 0.022f; break;
                 }
-                float spread = kind == "chain" ? 0.105f : kind == "dawn" ? 0.042f : 0.031f;
+                float spread = kind == "brand" ? 0f : kind == "chain" ? 0.105f : kind == "dawn" ? 0.042f : 0.031f;
                 for (int i = 0; i < targets.Count; i++)
                     plan.Hits.Add(new Hit
                     {
@@ -305,14 +306,7 @@ namespace JCY.CombatFX.Pixel
 
             if (kind == "brand")
             {
-                // 사이트에서는 (263, 150) 고정. 게임에서는 대상들 가운데로 잡는다.
-                float sx = 0, sy = 0;
-                foreach (var t in targets)
-                {
-                    sx += t.x;
-                    sy += t.y;
-                }
-                plan.Tiles.Add(new TileSpec { Tag = "frost", X = sx / targets.Count, Y = sy / targets.Count + 8, Scale = 0.68f, At = release - 0.01f, Length = 0.93f, First = 0, Last = 3.35f, Light = 0.36f });
+                plan.Tiles.Add(new TileSpec { Tag = "frost", Scale = 0.25f, At = release - 0.01f, Length = 0.93f, First = 0, Last = 3.35f, Light = 0.36f });
             }
             if (kind == "cleave" || kind == "cut")
                 plan.Tiles.Add(new TileSpec

@@ -175,6 +175,9 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
             }
         }
 
+        Utility_HTY.Instance.BakeNav();
+        InputSystem.ResetDevice(Pointer.current, true);
+
         Vector2Int targetCell = _highlighter._selectCellList[0];
         Vector3 spawnWorldPos = _tileMap.CellToWord(targetCell);
 

@@ -15,6 +15,19 @@ namespace _00_Members._KTH._02_Scripts.Data
         [SerializeField] private float damageFalloff = 0.7f;
         [SerializeField] private float bounceDelay = 0.12f;
 
+        // [JCY 전투 연출] 번개가 튈 순서를 미리 따라가 본다 (실제 튀는 대상과 거의 같음)
+        protected override void PlayCombatFx(Unit caster, JHY_HealthModule target)
+        {
+            List<JHY_HealthModule> chain = new List<JHY_HealthModule>();
+            JHY_HealthModule current = target;
+            for (int i = 0; i <= bounceCount && current != null; i++)
+            {
+                chain.Add(current);
+                current = FindNextTarget(caster, current, chain);
+            }
+            JCY.CombatFX.JCY_CombatFxBridge.PlaySkill(caster, chain);
+        }
+
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
             caster.StartCoroutine(ChainRoutine(caster, target));
