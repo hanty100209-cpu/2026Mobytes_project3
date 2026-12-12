@@ -31,10 +31,16 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     public static int _offsetX,_offsetY;
     [Header("TileMapCopy")]
     [field: SerializeField] public Tilemap _wantTileMap { get; private set; }
+    [field: SerializeField] public Tilemap _wantTileTree { get; private set; }
     [SerializeField] private  HashSet<TileBase> _useTiles = new();
     [SerializeField] private NavMeshSurface surface;
     [SerializeField] private Vector2Int mapOffset = new(0, 3);
     private Vector3Int GetSourceCell(int x, int y) => new Vector3Int(x - mapOffset.x, y - mapOffset.y, 0);
+    [Header("TileCanSpawn")]
+    [SerializeField] private Tilemap _notSpawnTile;
+    [SerializeField] private TileBase _canSpawn;
+    [SerializeField] private TileBase _notSpawn;
+    
     
     public Tilemap _tileMapTemplate;
     private Grid _grid;
@@ -48,29 +54,63 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     {
         _grid = GetComponent<Grid>();
         _boardData = new CellData[_width, _height];
+        _notSpawnTile = data.notSpawnTile.GetComponentInChildren<Tilemap>();
 
         _offsetX = _width / 2;
         _offsetY = _height / 2;
 
-        foreach (var stage in data.stage)
+        _wantTileMap = data.stage[0].GetComponentInChildren<Tilemap>();
+        _wantTileTree = data.stage[1].GetComponentInChildren<Tilemap>();
+        BoundsInt bounds = _wantTileMap.cellBounds;
+        BoundsInt treeBounds = _wantTileTree.cellBounds;
+ 
+        foreach (Vector3Int pos in bounds.allPositionsWithin)
         {
-            _wantTileMap = stage.GetComponentInChildren<Tilemap>();
-
-            BoundsInt bounds = _wantTileMap.cellBounds;
-        
-            foreach (Vector3Int pos in bounds.allPositionsWithin)
+            if (_wantTileMap.HasTile(pos))
             {
-                if (_wantTileMap.HasTile(pos))
+                _useTiles.Add(_wantTileMap.GetTile(pos));
+            }
+        }
+
+        foreach (Vector3Int pos in treeBounds.allPositionsWithin)
+        {
+            if (_wantTileTree.HasTile(pos))
+            {
+                _useTiles.Add(_wantTileMap.GetTile(pos));
+            }
+        }
+
+
+
+        CreateTile();
+        SpawnTree();
+
+        Utility_HTY.Instance.BakeNav();
+
+
+    }
+
+    private void SpawnTree()
+    {
+        Tilemap treeMap = Instantiate(_tileMapTemplate, transform);
+        treeMap.GetComponent<TilemapRenderer>().sortingOrder = count++;
+
+        for (int y = 0; y < _height; y++)
+        {
+            for (int x = 0; x < _width; x++)
+            {
+                var sourceCell = GetSourceCell(x, y);
+                var tile = _wantTileTree.GetTile(sourceCell);
+                if (tile != null)
                 {
-                    _useTiles.Add(_wantTileMap.GetTile(pos));
+                    var destPos = GetOffsetPos(new Vector2(x, y));
+                    treeMap.SetTile(destPos, tile);
+                    treeMap.SetTransformMatrix(destPos, _wantTileTree.GetTransformMatrix(sourceCell));
                 }
             }
-            
-            CreateTile();
         }
-        
-        Utility_HTY.Instance.BakeNav();
     }
+
 
     private void CreateTile()
     {
@@ -91,7 +131,15 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
                         {
                             CopyTileVisual(sourceCell, GetOffsetPos(new Vector2(x, y)), tile);
 
-                            _boardData[x, y].currentState = CellState.Empty;
+                            if (_notSpawnTile != null && _notSpawnTile.GetTile(sourceCell) == _notSpawn)
+                            {
+                                _boardData[x, y].currentState = CellState.NotSpawn;
+                            }
+                            else
+                            {
+                                _boardData[x, y].currentState = CellState.Empty;
+                            }
+                            
                             _boardData[x, y].tileBase = tile;
                         }
                     }
