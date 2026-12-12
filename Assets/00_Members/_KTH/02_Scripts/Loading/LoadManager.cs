@@ -160,7 +160,7 @@ namespace _KTH._02_Scripts.Loading
             var waveManager = JJBWaveManager.Instance;
             if (waveManager != null)
             {
-                waveManager.Init(CurrentStageData);
+                waveManager.Init(CurrentStageData, pendingResume?.battleCoins);
                 waveManager.WaveCompleted += UnlockNextStage;
 
                 if (!IsTutorial)

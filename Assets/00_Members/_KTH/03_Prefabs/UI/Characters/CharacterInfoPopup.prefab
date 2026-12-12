@@ -19599,7 +19599,6 @@ GameObject:
   - component: {fileID: 2511008331765552096}
   - component: {fileID: 2395961653421831580}
   - component: {fileID: 734441314114777422}
-  - component: {fileID: 7771760877681653309}
   - component: {fileID: 2100280004}
   - component: {fileID: 627327944156146936}
   m_Layer: 5
@@ -19675,45 +19674,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &7771760877681653309
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7866337189445586854}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e73482bb967b4144af2d76e1d224675f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.UI.CharacterInfoUI
-  closeButton: {fileID: 8576419357183625828}
-  upgradeButton: {fileID: 790201418236053168}
-  portraitBackground: {fileID: 7482558579459181954}
-  portraitImage: {fileID: 5204261764994207841}
-  rPortraitBackground: {fileID: 21300000, guid: dd77367546bf4433dbbb2317a935df54, type: 3}
-  srPortraitBackground: {fileID: 21300000, guid: 35d7e6588f1f34db1b9a5e62f4efdf77, type: 3}
-  ssrPortraitBackground: {fileID: 21300000, guid: 84063999b9e1741d099c1d8f7bbc0f7a, type: 3}
-  nameText: {fileID: 5509723754275288372}
-  enhancementStageText: {fileID: 6174706788890682236}
-  rankText: {fileID: 8537193568088499980}
-  rankImage: {fileID: 4654774405103399092}
-  keywordText: {fileID: 952951038116735418}
-  damageText: {fileID: 6773535576690141662}
-  attackSpeedText: {fileID: 1349858142223371516}
-  skillIcon: {fileID: 2767357611352049492}
-  skillNameText: {fileID: 3105507179978724428}
-  skillDescriptionText: {fileID: 2100280117}
-  requiredCharacterPortrait: {fileID: 0}
-  requiredCharacterName: {fileID: 0}
-  ownedRequiredText: {fileID: 0}
-  conditionCheck: {fileID: 0}
-  characterCollector: {fileID: 0}
-  enhancementConfirmUI: {fileID: 0}
-  enhancementParticles: {fileID: 0}
-  enhancementBeam: {fileID: 0}
-  enhancementSparks: {fileID: 0}
-  enhancementStars: {fileID: 0}
 --- !u!114 &2100280004
 MonoBehaviour:
   m_ObjectHideFlags: 0

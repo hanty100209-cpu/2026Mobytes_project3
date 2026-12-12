@@ -126,7 +126,7 @@ namespace _00_Members._KTH._02_Scripts.UI
                 resumePopup = panels.GetComponentInChildren<BattleResumePopup>(true);   // 비워두면 Panels 아래에서 찾기
             if (record != null && resumePopup != null)
             {
-                resumePopup.Show(panels, record.waveIndex + 1,
+                resumePopup.Show(panels,
                     () => loadManager.LoadStage(stage, true),
                     () => loadManager.LoadStage(stage));
                 return;

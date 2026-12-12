@@ -111,8 +111,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             Panels panels = GetComponentInParent<Panels>(true);
             if (panels != null)
             {
-                enhancementConfirmUI.Close();
-                
+                if (enhancementConfirmUI != null) enhancementConfirmUI.Close();
                 panels.Close(gameObject);
             }
             else
@@ -166,6 +165,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             ShowInfo(selectedUnitList, unit, currentStage);
 
             PlayEnhancementParticles(unit.Rank);
+            Vibration_JCY.Vibrate(150); // 강화 성공 진동
             if (TryGetComponent(out CharacterDetailExtras extras))
                 extras.PlayEnhancementUnlock(currentStage, GetEnhancementTint(unit.Rank));
         }
