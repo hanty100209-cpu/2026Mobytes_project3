@@ -1,3 +1,4 @@
+using _00_Members._JCY.Save;
 using _KTH._02_Scripts;
 using _KTH._02_Scripts.Deck;
 using _KTH._02_Scripts.Loading;
@@ -17,6 +18,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private DeckUI deckUI;
         [SerializeField] private GameObject lockedNotice;
         [SerializeField] private Button battleButton;
+        [SerializeField] private BattleResumePopup resumePopup;
 
         private SaveManager saveManager;
 
@@ -118,7 +120,19 @@ namespace _00_Members._KTH._02_Scripts.UI
                 return;
             }
 
-            loadManager.LoadStage(selectedStage);
+            int stage = selectedStage;
+            var record = BattleResume.Get(stage);
+            if (resumePopup == null && panels != null)
+                resumePopup = panels.GetComponentInChildren<BattleResumePopup>(true);   // 비워두면 Panels 아래에서 찾기
+            if (record != null && resumePopup != null)
+            {
+                resumePopup.Show(panels, record.waveIndex + 1,
+                    () => loadManager.LoadStage(stage, true),
+                    () => loadManager.LoadStage(stage));
+                return;
+            }
+
+            loadManager.LoadStage(stage);
         }
     }
 }

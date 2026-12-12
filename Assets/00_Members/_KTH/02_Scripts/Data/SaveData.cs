@@ -24,6 +24,8 @@ namespace _KTH._02_Scripts.Data
 
         public bool Has(string key) => dataMap.ContainsKey(key);
 
+        public void Remove(string key) => dataMap.Remove(key);
+
         public string ToJson() => JsonConvert.SerializeObject(this);
         public static SaveData FromJson(string json) => JsonConvert.DeserializeObject<SaveData>(json);
     }

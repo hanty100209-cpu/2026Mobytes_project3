@@ -20,10 +20,33 @@ namespace _KTH._02_Scripts.Shop
         public bool isCollectCharacter;
 
         private readonly Dictionary<ShopItemData, ShopItem> _shopItemDict = new();
+        private SaveManager saveManager;
+
+        private void OnEnable()
+        {
+            saveManager = SaveManager.Instance;
+            saveManager.CurrentDataChanged += RefreshAllStock;
+        }
+
+        private void OnDisable()
+        {
+            if (saveManager != null)
+                saveManager.CurrentDataChanged -= RefreshAllStock;
+        }
 
         private void Start()
         {
             CreateShopSlots();
+        }
+
+        // 저장 데이터를 불러온 뒤 재고 표시 갱신
+        private void RefreshAllStock()
+        {
+            foreach (var entry in _shopItemDict)
+            {
+                if (entry.Value != null)
+                    entry.Value.RefreshStock(shopItemList.GetCount(entry.Key));
+            }
         }
 
         private void CreateShopSlots()
@@ -60,6 +83,8 @@ namespace _KTH._02_Scripts.Shop
             
             if (!isCollectCharacter)
                 ownedItemList.AddOne(data);
+            if (saveManager != null)
+                saveManager.Save();   // 재고, 보유 아이템, 골드 함께 저장
             SoundManager.Instance?.PlaySound("Buy");
             return true;
         }
