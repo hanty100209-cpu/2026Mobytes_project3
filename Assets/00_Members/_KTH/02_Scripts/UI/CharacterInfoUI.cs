@@ -111,8 +111,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             Panels panels = GetComponentInParent<Panels>(true);
             if (panels != null)
             {
-                enhancementConfirmUI.Close();
-                
+                if (enhancementConfirmUI != null) enhancementConfirmUI.Close();
                 panels.Close(gameObject);
             }
             else

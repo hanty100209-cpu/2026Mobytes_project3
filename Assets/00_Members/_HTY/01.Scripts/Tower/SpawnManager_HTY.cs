@@ -40,6 +40,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         }
 
         wall.Init(stage.wall);
+        if (!_towerDrager.Contains(wall)) _towerDrager.Add(wall);
         _towerDrager.ForEach(ActionSetup);
     }
 

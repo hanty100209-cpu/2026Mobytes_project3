@@ -22,6 +22,10 @@ public class TouchCameraScroll_HTY : MonoBehaviour//블로그 & ai 사용 컴포
     private bool isDragging = false;
     private Vector2 _lastScreenPos;
     private float _targetY;
+    private float _originalHalfHeight;
+    private float _lastAspect;
+    private float _scrollMin;
+    private float _scrollMax;
 
     private PointerEventData _pointerEventData;
     private readonly List<RaycastResult> _raycastResults = new List<RaycastResult>();
@@ -32,7 +36,29 @@ public class TouchCameraScroll_HTY : MonoBehaviour//블로그 & ai 사용 컴포
             targetCamera = Camera.main;
 
         if (targetCamera != null)
+        {
             _targetY = targetCamera.transform.position.y;
+            _originalHalfHeight = targetCamera.orthographicSize;
+            FitMap();
+        }
+    }
+
+    private void FitMap()
+    {
+        const float mapWidth = 16f;
+        _lastAspect = targetCamera.aspect;
+        float halfHeight = Mathf.Min(mapWidth * 0.5f / _lastAspect,
+            _originalHalfHeight + (maxY - minY) * 0.5f);
+        targetCamera.orthographicSize = halfHeight;
+
+        // Preserve the original top and bottom edges of the scrollable area.
+        float extra = _originalHalfHeight - halfHeight;
+        _scrollMin = minY - extra;
+        _scrollMax = maxY + extra;
+        _targetY = Mathf.Clamp(_targetY, _scrollMin, _scrollMax);
+        Vector3 pos = targetCamera.transform.position;
+        pos.y = Mathf.Clamp(pos.y, _scrollMin, _scrollMax);
+        targetCamera.transform.position = pos;
     }
 
     private void OnEnable()
@@ -70,7 +96,6 @@ public class TouchCameraScroll_HTY : MonoBehaviour//블로그 & ai 사용 컴포
         }
     }
 
-
     private void OnFingerMove(Finger finger)
     {
         if (finger.index != 0 || isInternalLocked || isExternallyLocked || !isDragging || targetCamera == null)
@@ -83,14 +108,16 @@ public class TouchCameraScroll_HTY : MonoBehaviour//블로그 & ai 사용 컴포
         float direction = invert ? 1f : -1f;
 
         _targetY += worldDeltaY * scrollSpeed * direction;
-        _targetY = Mathf.Clamp(_targetY, minY, maxY);
+        _targetY = Mathf.Clamp(_targetY, _scrollMin, _scrollMax);
 
         _lastScreenPos = finger.screenPosition;
     }
 
     private void LateUpdate()
     {
-        if (targetCamera == null || isExternallyLocked) return;
+        if (targetCamera == null) return;
+        if (!Mathf.Approximately(targetCamera.aspect, _lastAspect)) FitMap();
+        if (isExternallyLocked) return;
 
         Vector3 pos = targetCamera.transform.position;
         pos.y = Mathf.Lerp(pos.y, _targetY, Time.unscaledDeltaTime * smoothTime);
