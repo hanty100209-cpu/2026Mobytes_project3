@@ -24,6 +24,7 @@ public class MapSkillUI_HTY : MonoBehaviour
     {
         _name.text = _myMapSkill.LocalizedName;
         _des.text = _myMapSkill.LocalizedDescription;
+        if (_haveCountText != null) _haveCountText.text = _myMapSkill._cost.ToString();
         _icon.sprite = _myMapSkill._icon;
     }
 

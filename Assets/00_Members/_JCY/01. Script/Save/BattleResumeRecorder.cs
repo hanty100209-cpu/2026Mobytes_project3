@@ -1,5 +1,8 @@
+using System.Collections.Generic;
+using System.Linq;
 using _00_Members._JJB.Script;
 using _00_Members._JJB.Script.Statistics;
+using _00_Members._KTH._02_Scripts.Data;
 using _JHY.Scripts;
 using _KTH._02_Scripts.Loading;
 using _KTH._02_Scripts.Shop;
@@ -7,7 +10,7 @@ using UnityEngine;
 
 namespace _00_Members._JCY.Save
 {
-    // 전투 씬에서 웨이브 시작 시점마다 이어하기 기록을 남기고, 승리·패배 시 기록을 정리한다.
+    // 전투 씬에서 웨이브 시작·클리어 시점마다 이어하기 기록을 남기고, 승리·패배 시 기록을 정리한다.
     // LoadManager가 로딩 끝에 코드로 만들어 붙인다 (씬에 직접 둘 필요 없음).
     public class BattleResumeRecorder : MonoBehaviour
     {
@@ -33,17 +36,21 @@ namespace _00_Members._JCY.Save
             if (resume != null)
                 Restore(resume);
 
+            waveManager.WaveBeginning += HandleWaveBeginning;
             waveManager.OnWaveCleared += HandleWaveCleared;
             if (stateMachine != null)
                 stateMachine.OnStateChanged += HandleStateChanged;
 
-            Record();   // 첫 웨이브(또는 이어한 웨이브) 시작 시점 기록
+            Record();   // 첫 웨이브(또는 이어한 웨이브) 선택 단계 기록
         }
 
         private void OnDestroy()
         {
             if (waveManager != null)
+            {
+                waveManager.WaveBeginning -= HandleWaveBeginning;
                 waveManager.OnWaveCleared -= HandleWaveCleared;
+            }
             if (stateMachine != null)
                 stateMachine.OnStateChanged -= HandleStateChanged;
         }
@@ -58,6 +65,66 @@ namespace _00_Members._JCY.Save
             var stage = LoadManager.Instance.CurrentStageData;
             if (stats != null && stage != null && stage.unitDataList != null)
                 stats.Import(resume, stage.unitDataList.unitList);
+
+            RestorePlacements(stage, resume.placements);
+        }
+
+        // 벽을 먼저 놓고, 그 위에 캐릭터를 놓는다
+        private void RestorePlacements(StageData stage, List<PlacementSave> placements)
+        {
+            if (stage == null || placements == null || placements.Count == 0) return;
+
+            var spawner = SpawnManager_HTY.Instance;
+            var checkTile = spawner != null && spawner._checkTile != null
+                ? spawner._checkTile
+                : FindAnyObjectByType<TileCheckSpawn_HTY>();
+            if (checkTile == null) return;
+
+            foreach (var placement in placements.OrderBy(p => p.isUnit ? 1 : 0))
+            {
+                var data = FindUnitData(stage, placement.unitName);
+                if (data == null || !checkTile.RestorePlacement(data, new Vector2Int(placement.x, placement.y)))
+                    Debug.LogWarning($"배치 복원 실패: {placement.unitName} ({placement.x}, {placement.y})");
+            }
+
+            Utility_HTY.Instance.BakeNav();
+        }
+
+        private static UnitDataSO FindUnitData(StageData stage, string unitName)
+        {
+            if (stage.wall != null && stage.wall.name == unitName)
+                return stage.wall;
+
+            if (stage.unitDataList == null || stage.unitDataList.unitList == null)
+                return null;
+
+            return stage.unitDataList.unitList.FirstOrDefault(u => u != null && u.name == unitName);
+        }
+
+        private List<PlacementSave> CollectPlacements()
+        {
+            var list = new List<PlacementSave>();
+            foreach (var marker in FindObjectsByType<PlacedUnitMarker_JCY>(FindObjectsSortMode.None))
+            {
+                if (marker == null || marker.Data == null) continue;
+
+                var anchor = marker.Anchor;
+                list.Add(new PlacementSave
+                {
+                    unitName = marker.Data.name,
+                    isUnit = marker.Data.IsUnit,
+                    x = anchor.x,
+                    y = anchor.y
+                });
+            }
+            return list;
+        }
+
+        // 웨이브 시작 버튼을 누른 순간: 배치가 끝난 상태를 저장
+        private void HandleWaveBeginning()
+        {
+            if (!finished)
+                Record();
         }
 
         private void HandleWaveCleared(int stage, int wave)
@@ -81,9 +148,11 @@ namespace _00_Members._JCY.Save
             var record = new BattleResumeData
             {
                 stageNum = stageNum,
+                battleCoins = ResourceManager.Instance.BattleCoins,
                 waveIndex = waveManager.CurrentWaveNumber - 1,
                 coreHealth = tower != null && tower.HealthCompo != null ? tower.HealthCompo.Health : 0,
-                usedItems = BattleResume.GetUsed(owned, battleItems)
+                usedItems = BattleResume.GetUsed(owned, battleItems),
+                placements = CollectPlacements()
             };
 
             if (stats != null)

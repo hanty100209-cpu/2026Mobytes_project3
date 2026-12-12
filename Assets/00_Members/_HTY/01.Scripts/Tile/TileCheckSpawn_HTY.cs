@@ -1,12 +1,13 @@
 using _00_Members._KTH._02_Scripts.Data;
 using _00_Members._KTH._02_Scripts.Units;
-using _00_Members._Tutorial;
-using csiimnida.CSILib.SoundManager.RunTime;
-using System;
-using System.Collections;
 using System.Collections.Generic;
+using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
+using _00_Members._Tutorial;
+using _00_Members._JCY.Save;
+
 using static TileMap_HTY;
+using System;
 
 public class TileCheckSpawn_HTY : MonoBehaviour
 {
@@ -24,13 +25,10 @@ public class TileCheckSpawn_HTY : MonoBehaviour
 
     public bool CheckRange(UnitDataSO unit,bool canSpawn)
     {
-        if (!canSpawn)
-        {
-            return false;
-        }
+        if (!canSpawn) return false;
 
 
-            foreach (var cell in _highlighter._selectCellList)
+        foreach (var cell in _highlighter._selectCellList)
         {
             if (_tileMap.GetCellData(cell).currentState == CellState.NotSpawn || _tileMap.GetCellData(cell).currentState == CellState.Unit)
                 return false;
@@ -51,8 +49,10 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         {
             if(unit.Role == Role.Wall)
             {
-                CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
-                placed = SpawnSomething(unit, changeState);
+                const int wallPrice = 5;
+                var wallet = ResourceManager.Instance;
+                if (wallet.BattleCoins >= wallPrice && SpawnSomething(unit, CellState.Tower))
+                    placed = wallet.SpendBattleCoins(wallPrice);
             }
             else
             {
@@ -86,6 +86,9 @@ public class TileCheckSpawn_HTY : MonoBehaviour
     }//중복 캐릭터 배치 방지 & 6명 제한
 
     public bool SpawnSomething(UnitDataSO unitData, CellState state)
+        => SpawnSomething(unitData, state, _highlighter._selectCellList, true);
+
+    private bool SpawnSomething(UnitDataSO unitData, CellState state, List<Vector2Int> cells, bool playSound)
     {
         GameObject prefab = unitData.Visual.Prefab;
 
@@ -95,9 +98,9 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             return false;
         }
 
-        if (_highlighter._selectCellList.Count == 0) return false;
+        if (cells.Count == 0) return false;
 
-        Vector2Int targetCell = _highlighter._selectCellList[0];
+        Vector2Int targetCell = cells[0];
         Vector3 spawnWorldPos = TileMap_HTY.Instance.CellToWord(targetCell);
 
         float offset = state == CellState.Tower ? -0.5f : 0.35f;
@@ -119,7 +122,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             Destroy(towerObj);
             return false;
         }
-        foreach (var cell in _highlighter._selectCellList)
+        foreach (var cell in cells)
             _tileMap.GetCellData(cell).currentState = state;
 
         if(unitData.IsUnit)
@@ -128,11 +131,45 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             
             GiveUnitRangeData(towerObj);
         }
-            
+
+        // 이어하기 저장용 표시 (기준 좌표 = 2x2 영역 왼쪽 아래 칸 + (1, 1))
+        towerObj.AddComponent<PlacedUnitMarker_JCY>().Init(unitData, targetCell + Vector2Int.one);
 
         Utility_HTY.Instance.BakeNav();
-        SoundManager.Instance?.PlaySound(unitData.IsUnit ? "UnitBatch" : "WallBatch");
+        if (playSound)
+            SoundManager.Instance?.PlaySound(unitData.IsUnit ? "UnitBatch" : "WallBatch");
         return true;
+    }
+
+    // 이어하기: 저장된 위치에 하이라이트·드래그 없이 바로 배치
+    public bool RestorePlacement(UnitDataSO unitData, Vector2Int anchor)
+    {
+        if (unitData == null) return false;
+
+        var cells = new List<Vector2Int>(4);
+        for (int x = 0; x < 2; x++)
+        {
+            for (int y = 0; y < 2; y++)
+                cells.Add(new Vector2Int(anchor.x + x - 1, anchor.y + y - 1));
+        }
+
+        CellState needState = unitData.IsUnit ? CellState.Tower : CellState.Empty;
+        foreach (var cell in cells)
+        {
+            var cellData = _tileMap.GetCellData(cell);
+            if (cellData == null || cellData.currentState != needState)
+                return false;
+        }
+
+        bool counted = unitData.Role != Role.Wall;
+        if (counted && !CheckTile(unitData))
+            return false;
+
+        CellState changeState = unitData.IsUnit ? CellState.Unit : CellState.Tower;
+        bool placed = SpawnSomething(unitData, changeState, cells, false);
+        if (!placed && counted)
+            _spawnList.Remove(unitData);
+        return placed;
     }
 
     private void GiveUnitRangeData(GameObject unit)

@@ -38,6 +38,8 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         private string revealSound;
 
         private static readonly int SsrShow = Animator.StringToHash("Base Layer.SSRShow");
+        // SSR 공개 진동: 짧게 "톡" 한 번, 잠깐 쉬고 길게 "쿵" (밀리초)
+        private static readonly long[] SsrVibrationPattern = { 0, 80, 60, 250 };
         private const float SsrFaceTime = 0.50f / 1.39f;
         private const float SsrImpactTime = 0.97f / 1.39f;
 
@@ -161,6 +163,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
                 if (progress >= SsrImpactTime && !impactPlayed)
                 {
                     SoundManager.Instance?.PlaySound(revealSound);
+                    Vibration_JCY.Vibrate(SsrVibrationPattern, -1);
                     impactPlayed = true;
                 }
 
@@ -176,7 +179,10 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             }
 
             if (!impactPlayed)
+            {
                 SoundManager.Instance?.PlaySound(revealSound);
+                Vibration_JCY.Vibrate(SsrVibrationPattern, -1);
+            }
             ResetRevealGlow();
             ShowOpenedBackground();
             resultGroup.alpha = 1f;
