@@ -18,12 +18,8 @@ namespace _00_Members._Tutorial
 
         public static bool CanPlace(List<Vector2Int> cells)
         {
-            if (cells.Count == 0) return true;
-
-            Vector2Int leftBottom = GetLeftBottom(cells);
-
-            if (!UseFixedCell) return true;
-            return leftBottom == FixedCell;
+            if (!UseFixedCell || cells.Count == 0) return true;
+            return GetLeftBottom(cells) == FixedCell;
         }
 
         public static void RaisePlaced(UnitDataSO unit)

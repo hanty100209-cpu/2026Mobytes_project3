@@ -127,11 +127,15 @@ namespace _00_Members._Tutorial
 
         private void Update()
         {
-            if (currentStep == null || currentStep.condition != MainCondition.Tap) return;
-            if (Time.unscaledTime - stepStartTime < tapIgnoreTime) return;
-
-            if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
+            if (currentStep != null && currentStep.condition == MainCondition.Tap && IsNewTap(stepStartTime))
                 conditionDone = true;
+        }
+
+        // since 이후 tapIgnoreTime이 지났고, 이번 프레임에 화면을 눌렀는지
+        private bool IsNewTap(float since)
+        {
+            return Time.unscaledTime - since >= tapIgnoreTime &&
+                   Pointer.current != null && Pointer.current.press.wasPressedThisFrame;
         }
 
 
@@ -153,19 +157,32 @@ namespace _00_Members._Tutorial
                 yield break;
             }
 
-            BeginStep(step, target);
+            bool split = !string.IsNullOrEmpty(step.message) && target != null;
+            if (split)
+                yield return ShowMessageOnly(step);
+
+            BeginStep(step, target, !split);
             yield return WaitStep(step);
             EndStep();
         }
 
-        private void BeginStep(MainStep step, RectTransform target)
+        private IEnumerator ShowMessageOnly(MainStep step)
+        {
+            ui.Show(GetMessage(step), step.dimStrength, true);
+
+            float start = Time.unscaledTime;
+            yield return null;
+            yield return new WaitUntil(() => IsNewTap(start));
+        }
+
+        private void BeginStep(MainStep step, RectTransform target, bool showMessage = true)
         {
             currentStep = step;
             conditionDone = false;
             stepStartTime = Time.unscaledTime;
 
             bool block = step.blockOtherInput || step.condition == MainCondition.Tap;
-            ui.Show(GetMessage(step), step.dimStrength, block);
+            ui.Show(showMessage ? GetMessage(step) : "", step.dimStrength, block);
 
             if (target != null)
             {
@@ -177,8 +194,6 @@ namespace _00_Members._Tutorial
                 StartListening(target);
         }
 
-        // 다국어: UI 테이블의 "tutorial_main_단계번호" 키를 찾고, 없으면 Inspector에 적힌 한국어를 쓴다
-        // (단계 순서를 바꾸면 시트의 키 번호도 같이 바꿔야 함)
         private string GetMessage(MainStep step)
         {
             if (string.IsNullOrEmpty(step.message)) return "";
@@ -201,9 +216,7 @@ namespace _00_Members._Tutorial
         private void EndStep()
         {
             StopListening();
-            ui.StopFinger();
-            ui.Unhighlight();
-            ui.Hide();
+            ui.Hide();   
             currentStep = null;
         }
 

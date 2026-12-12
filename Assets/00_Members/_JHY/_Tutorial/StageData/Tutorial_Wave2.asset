@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cd52b1bfb4e4f7db994ad5f56afb78d, type: 3}
+  m_Name: Tutorial_Wave2
+  m_EditorClassIdentifier: Assembly-CSharp::_JJB.Script.JJBWaveData
+  nextWaveDelay: 5
+  spawnGroups:
+  - enemyPrefab: {fileID: 3967610641534640925, guid: 1cf9412b04ab2584f88f37c3b1483f74, type: 3}
+    spawnCount: 20
+    spawnInterval: 2.5
+    groupDelay: 0
+    poolItemName: TutorialEnemy
