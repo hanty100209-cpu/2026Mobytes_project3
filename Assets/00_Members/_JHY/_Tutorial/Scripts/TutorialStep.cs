@@ -11,7 +11,9 @@ namespace _00_Members._Tutorial
         WallPlaced,  
         UnitPlaced, 
         WaveStarted, 
-        Delay       
+        Delay,
+        MapSkillUsed,    
+        ButtonClicked  
     }
 
     [Serializable]
@@ -33,6 +35,7 @@ namespace _00_Members._Tutorial
         public RectTransform sceneTarget;           
         public UnitDataSO unitCard;                  
         public bool flipFinger;                      
+        public bool pointMapSkillButton;            
 
         [Header("정해진 칸에 설치 (벽/유닛 단계)")]
         public bool useFixedCell;

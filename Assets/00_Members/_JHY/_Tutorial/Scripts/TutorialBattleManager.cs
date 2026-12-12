@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using _00_Members._JJB.Script;
 using _JHY.Scripts;
 using _KTH._02_Scripts.Loading;
-using DG.Tweening;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace _00_Members._Tutorial
 {
@@ -13,13 +13,13 @@ namespace _00_Members._Tutorial
     {
         [SerializeField] private TutorialUI ui;
         [SerializeField] private List<TutorialStep> steps = new();
+        [SerializeField] private List<TutorialStep> mapSkillSteps = new();   
         [SerializeField] private bool invincibleTower = true;   
         [SerializeField] private float tapIgnoreTime = 0.3f;    
         [SerializeField] private GameObject[] hideInTutorial;   
 
         [Header("씬 참조")]
         [SerializeField] private JJBGameManager gameManager;
-        [SerializeField] private JJBCombatStateMachine stateMachine;
         [SerializeField] private JJBWaveManager waveManager;
         [SerializeField] private SpawnManager_HTY spawnManager;
         [SerializeField] private Tower tower;
@@ -31,6 +31,9 @@ namespace _00_Members._Tutorial
         private float stepStartTime;
         private bool conditionDone;
         private bool finished;
+        private bool isMapSkillPart;
+        private bool firstWaveCleared;
+        private Button listenedButton;
 
         private IEnumerator Start()
         {
@@ -47,23 +50,43 @@ namespace _00_Members._Tutorial
 
             yield return new WaitUntil(() => FindAnyObjectByType<LoadingUI>() == null);
 
-            FindGameObjects();
+            if (tower != null) towerHealth = tower.HealthCompo;
             Subscribe();
 
-            foreach (TutorialStep step in steps)
-            {
-                if (finished) break;
+            yield return RunSteps(steps);
+            ui.Hide();  
 
-                BeginStep(step);
+            if (mapSkillSteps.Count > 0)
+            {
+                yield return new WaitUntil(() => firstWaveCleared || finished);
+                isMapSkillPart = true;
+                yield return RunSteps(mapSkillSteps);
+                ui.Hide();
+            }
+        }
+
+        private IEnumerator RunSteps(List<TutorialStep> list)
+        {
+            foreach (TutorialStep step in list)
+            {
+                if (finished) yield break;
+
+                bool split = HasMessage(step) && HasPointer(step);
+                if (split)
+                {
+                    yield return ShowMessageOnly(step);
+                    if (finished) yield break;
+                }
+
+                BeginStep(step, !split);
                 yield return WaitStep(step);
                 EndStep(step);
             }
-
-            ui.Hide();
         }
 
         private void OnDestroy()
         {
+            StopListening();
             TouchCameraScroll_HTY.isExternallyLocked = false;
             TutorialEvents.UseFixedCell = false;
             Unsubscribe();
@@ -74,57 +97,80 @@ namespace _00_Members._Tutorial
             if (currentStep == null) return;
 
             CheckTap();
+            CheckHideMessage();
             UpdateFingerDrag();
-        }
-
-        private void FindGameObjects()
-        {
-            if (tower != null) towerHealth = tower.HealthCompo;
         }
 
         private void Subscribe()
         {
-            stateMachine.OnStateChanged += HandleStateChanged;
-            if (waveManager != null) waveManager.WaveBeginning += HandleWaveBeginning;
-            if (waveManager != null) waveManager.OnStageCleared += HandleStageCleared;
+            if (waveManager != null)
+            {
+                waveManager.WaveBeginning += HandleWaveBeginning;
+                waveManager.OnStageCleared += HandleStageCleared;
+                waveManager.OnWaveCleared += HandleWaveCleared;
+            }
             TutorialEvents.WallPlaced += HandleWallPlaced;
             TutorialEvents.UnitPlaced += HandleUnitPlaced;
+            TutorialEvents.MapSkillUsed += HandleMapSkillUsed;
             if (invincibleTower && towerHealth != null) towerHealth.OnDamaged += KeepTowerAlive;
         }
 
         private void Unsubscribe()
         {
-            if (stateMachine != null) stateMachine.OnStateChanged -= HandleStateChanged;
-            if (waveManager != null) waveManager.WaveBeginning -= HandleWaveBeginning;
-            if (waveManager != null) waveManager.OnStageCleared -= HandleStageCleared;
+            if (waveManager != null)
+            {
+                waveManager.WaveBeginning -= HandleWaveBeginning;
+                waveManager.OnStageCleared -= HandleStageCleared;
+                waveManager.OnWaveCleared -= HandleWaveCleared;
+            }
             TutorialEvents.WallPlaced -= HandleWallPlaced;
             TutorialEvents.UnitPlaced -= HandleUnitPlaced;
+            TutorialEvents.MapSkillUsed -= HandleMapSkillUsed;
             if (towerHealth != null) towerHealth.OnDamaged -= KeepTowerAlive;
         }
 
 
-        // 다국어: UI 테이블의 "tutorial_battle_단계번호" 키를 찾고, 없으면 Inspector에 적힌 한국어를 쓴다
-        // (단계 순서를 바꾸면 시트의 키 번호도 같이 바꿔야 함)
         private string GetMessage(TutorialStep step)
         {
             if (string.IsNullOrEmpty(step.message)) return "";
-            return L10n.Get($"tutorial_battle_{steps.IndexOf(step)}", step.message);
+            string key = isMapSkillPart
+                ? $"tutorial_mapskill_{mapSkillSteps.IndexOf(step)}"
+                : $"tutorial_battle_{steps.IndexOf(step)}";
+            return L10n.Get(key, step.message);
         }
 
-        private void BeginStep(TutorialStep step)
+        private bool HasMessage(TutorialStep step) => !string.IsNullOrEmpty(step.message);
+
+        private bool HasPointer(TutorialStep step) =>
+            step.sceneTarget != null || step.unitCard != null || step.pointMapSkillButton || step.useFixedCell;
+
+        private IEnumerator ShowMessageOnly(TutorialStep step)
+        {
+            ui.Show(GetMessage(step), step.dimStrength, true);
+            if (step.pauseGame) gameManager.SetTutorialPause(true);
+
+            float start = Time.unscaledTime;
+            yield return null;
+            yield return new WaitUntil(() => finished || IsNewTap(start));
+
+            if (step.pauseGame) gameManager.SetTutorialPause(false);
+        }
+
+        private void BeginStep(TutorialStep step, bool showMessage)
         {
             currentStep = step;
             conditionDone = false;
             stepStartTime = Time.unscaledTime;
 
             bool block = step.blockOtherInput || step.condition == TutorialCondition.Tap;
-            ui.Show(GetMessage(step), step.dimStrength, block);
+            ui.Show(showMessage ? GetMessage(step) : "", step.dimStrength, block);
 
             SetButtons(step, false);
             if (step.pauseGame) gameManager.SetTutorialPause(true);
 
             currentTarget = step.sceneTarget;
-            if (step.unitCard != null) currentTarget = FindCard(step);
+            if (step.unitCard != null) currentTarget = TutorialBattleHelper.FindCard(step.unitCard);
+            if (step.pointMapSkillButton) currentTarget = TutorialBattleHelper.FindMapSkillButton();
 
             if (currentTarget != null)
             {
@@ -134,9 +180,11 @@ namespace _00_Members._Tutorial
 
             TutorialEvents.UseFixedCell = step.useFixedCell;
             TutorialEvents.FixedCell = step.fixedCell;
-            // 벽/유닛 배치 단계에서는 카메라 스크롤을 막음 (손가락은 화면 좌표, 실루엣은 월드 좌표라 스크롤하면 어긋남)
             TouchCameraScroll_HTY.isExternallyLocked = step.useFixedCell;
-            if (step.useFixedCell) ShowSilhouette(step);
+            if (step.useFixedCell) TutorialBattleHelper.ShowSilhouette(step.silhouette, step.fixedCell);
+
+            if (step.condition == TutorialCondition.ButtonClicked)
+                StartListening(currentTarget);
         }
 
         private IEnumerator WaitStep(TutorialStep step)
@@ -154,10 +202,11 @@ namespace _00_Members._Tutorial
         {
             if (step.pauseGame) gameManager.SetTutorialPause(false);
             SetButtons(step, true);
+            StopListening();
 
             TutorialEvents.UseFixedCell = false;
             TouchCameraScroll_HTY.isExternallyLocked = false;
-            HideSilhouette(step);
+            TutorialBattleHelper.HideSilhouette(step.silhouette);
             ui.StopFinger();
             ui.Unhighlight();
             currentStep = null;
@@ -170,20 +219,29 @@ namespace _00_Members._Tutorial
         }
 
 
+        private bool IsNewTap(float since)
+        {
+            return Time.unscaledTime - since >= tapIgnoreTime &&
+                   Pointer.current != null && Pointer.current.press.wasPressedThisFrame;
+        }
+
         private void CheckTap()
         {
-            if (currentStep.condition != TutorialCondition.Tap) return;
-            if (Time.unscaledTime - stepStartTime < tapIgnoreTime) return;
-
-            if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
+            if (currentStep.condition == TutorialCondition.Tap && IsNewTap(stepStartTime))
                 conditionDone = true;
+        }
+
+        private void CheckHideMessage()
+        {
+            if (currentStep.condition != TutorialCondition.Tap && ui.IsMessageShown && IsNewTap(stepStartTime))
+                ui.HideMessage();
         }
 
         private void UpdateFingerDrag()
         {
             if (!currentStep.useFixedCell || currentStep.unitCard == null || currentTarget == null) return;
 
-            Vector3 dropPoint = GetCellCenter(currentStep.fixedCell);
+            Vector3 dropPoint = TutorialBattleHelper.GetCellCenter(currentStep.fixedCell);
             bool pressing = spawnManager._currentUnit == currentStep.unitCard;
 
             if (pressing)
@@ -192,80 +250,26 @@ namespace _00_Members._Tutorial
                 ui.DragFinger(currentTarget, dropPoint);
         }
 
-        private RectTransform FindCard(TutorialStep step)
+        private void CompleteIf(TutorialCondition condition)
         {
-            RectTransform result = null;
-
-            foreach (UnitSpawn_HTY card in FindObjectsByType<UnitSpawn_HTY>(FindObjectsSortMode.None))
-            {
-                if (card._currentUnit != step.unitCard) continue;
-
-                RectTransform rect = (RectTransform)card.transform;
-                if (result == null || rect.position.x < result.position.x)
-                    result = rect;
-            }
-            return result;
-        }
-
-
-        private void ShowSilhouette(TutorialStep step)
-        {
-            if (step.silhouette == null) return;
-
-            step.silhouette.transform.position = GetCellCenter(step.fixedCell);
-            step.silhouette.SetActive(true);
-
-            foreach (SpriteRenderer sprite in step.silhouette.GetComponentsInChildren<SpriteRenderer>())
-                sprite.DOFade(0.2f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetUpdate(true);
-        }
-
-        private void HideSilhouette(TutorialStep step)
-        {
-            if (step.silhouette == null) return;
-
-            foreach (SpriteRenderer sprite in step.silhouette.GetComponentsInChildren<SpriteRenderer>())
-                sprite.DOKill();
-            step.silhouette.SetActive(false);
-        }
-
-        private Vector3 GetCellCenter(Vector2Int cell)
-        {
-            Vector3 center = TileMap_HTY.Instance.CellToWord(cell);
-            return new Vector3(center.x + 0.5f, center.y + 0.5f, 0f);
-        }
-
-
-        private void HandleWallPlaced()
-        {
-            if (currentStep != null && currentStep.condition == TutorialCondition.WallPlaced)
+            if (currentStep != null && currentStep.condition == condition)
                 conditionDone = true;
         }
 
-        private void HandleUnitPlaced()
-        {
-            if (currentStep != null && currentStep.condition == TutorialCondition.UnitPlaced)
-                conditionDone = true;
-        }
-
-        private void HandleWaveBeginning()
-        {
-            if (currentStep != null && currentStep.condition == TutorialCondition.WaveStarted)
-                conditionDone = true;
-        }
+        private void HandleWallPlaced() => CompleteIf(TutorialCondition.WallPlaced);
+        private void HandleUnitPlaced() => CompleteIf(TutorialCondition.UnitPlaced);
+        private void HandleWaveBeginning() => CompleteIf(TutorialCondition.WaveStarted);
+        private void HandleMapSkillUsed() => CompleteIf(TutorialCondition.MapSkillUsed);
+        private void OnTargetClicked() => CompleteIf(TutorialCondition.ButtonClicked);
 
         private void HandleStageCleared(int stageNumber)
         {
             if (!finished) FinishTutorial();
         }
 
-        private void HandleStateChanged(JJBCombatState state)
+        private void HandleWaveCleared(int stageNumber, int waveNumber)
         {
-            if (state == JJBCombatState.Waving && currentStep != null &&
-                currentStep.condition == TutorialCondition.WaveStarted)
-                conditionDone = true;
-
-            if (state == JJBCombatState.GameWin && !finished)
-                FinishTutorial();
+            firstWaveCleared = true;
         }
 
         private void FinishTutorial()
@@ -273,11 +277,26 @@ namespace _00_Members._Tutorial
             finished = true;
             TutorialProgress.Complete(TutorialStage.Battle);
 
+            StopListening();
+
             gameManager.SetTutorialPause(false);
             TutorialEvents.UseFixedCell = false;
             TouchCameraScroll_HTY.isExternallyLocked = false;
-            if (currentStep != null) HideSilhouette(currentStep);
+            if (currentStep != null) TutorialBattleHelper.HideSilhouette(currentStep.silhouette);
             ui.Hide();
+        }
+
+        private void StartListening(RectTransform target)
+        {
+            if (target == null) return;
+            listenedButton = target.GetComponent<Button>();
+            if (listenedButton != null) listenedButton.onClick.AddListener(OnTargetClicked);
+        }
+
+        private void StopListening()
+        {
+            if (listenedButton != null) listenedButton.onClick.RemoveListener(OnTargetClicked);
+            listenedButton = null;
         }
 
         private void KeepTowerAlive()

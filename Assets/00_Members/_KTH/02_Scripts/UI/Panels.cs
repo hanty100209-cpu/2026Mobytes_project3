@@ -17,7 +17,8 @@ namespace _00_Members._KTH._02_Scripts.UI
         GachaRates,
         EmptyFormation,
         NickName,
-        FistNickName
+        FistNickName,
+        FinalWave
     }
 
     public class Panels : MonoBehaviour

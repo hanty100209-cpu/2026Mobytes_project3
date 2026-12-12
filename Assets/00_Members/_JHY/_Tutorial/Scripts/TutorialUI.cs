@@ -12,6 +12,7 @@ namespace _00_Members._Tutorial
         [SerializeField] private CanvasGroup dim;
         [SerializeField] private GameObject messageBox;
         [SerializeField] private TMP_Text messageText;
+        [Range(0f, 1f)] [SerializeField] private float messageDim = 0.6f;  
 
         [Header("손가락")]
         [SerializeField] private RectTransform finger;
@@ -44,13 +45,22 @@ namespace _00_Members._Tutorial
         {
             overlayRoot.SetActive(true);
 
+            bool hasMessage = !string.IsNullOrEmpty(message);
+            if (hasMessage) dimAlpha = Mathf.Max(dimAlpha, messageDim);
+
             dim.DOKill();
             dim.DOFade(dimAlpha, 0.2f).SetUpdate(true);
             dim.blocksRaycasts = block;
 
-            bool hasMessage = message != "";
             messageBox.SetActive(hasMessage);
             messageText.text = message;
+        }
+
+        public bool IsMessageShown => messageBox.activeSelf;
+
+        public void HideMessage()
+        {
+            messageBox.SetActive(false);
         }
 
         public void Hide()
@@ -148,7 +158,10 @@ namespace _00_Members._Tutorial
 
         private Vector2 GetScreenCenter(RectTransform target)
         {
-            Vector3 center = target.TransformPoint(target.rect.center);
+            Vector2 point = target.rect.center;
+            if (target.rect.width > target.rect.height * 2f && target.TryGetComponent<Button>(out _))
+                point.x += target.rect.width * 0.4f;
+            Vector3 center = target.TransformPoint(point);
             return RectTransformUtility.WorldToScreenPoint(null, center);
         }
 

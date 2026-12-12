@@ -122,9 +122,11 @@ namespace _00_Members._KTH._02_Scripts.UI
 
             int stage = selectedStage;
             var record = BattleResume.Get(stage);
+            if (resumePopup == null && panels != null)
+                resumePopup = panels.GetComponentInChildren<BattleResumePopup>(true);   // 비워두면 Panels 아래에서 찾기
             if (record != null && resumePopup != null)
             {
-                resumePopup.Show(record.waveIndex + 1,
+                resumePopup.Show(panels, record.waveIndex + 1,
                     () => loadManager.LoadStage(stage, true),
                     () => loadManager.LoadStage(stage));
                 return;

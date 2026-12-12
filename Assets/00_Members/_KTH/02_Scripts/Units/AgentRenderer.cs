@@ -26,6 +26,11 @@ namespace _00_Members._KTH._02_Scripts.Units
 
         public Transform SpriteTransform => characterSprite.transform;
 
+        // 유닛 셰이더(UnitDragOutline)는 깊이를 Z+100 위치로 기록한다. 오라를 그보다 더 뒤에 두면
+        // Effekseer 깊이 비교로 유닛 모양만큼 가려져서, 유닛 뒤에 그려진 것처럼 보인다.
+        private const float AuraDepthOffset = 200f;
+        private Vector3 AuraPosition => characterSprite.bounds.center + Vector3.forward * AuraDepthOffset;
+
         public void SetByproductAura(int stage)
         {
             auraStage = stage;
@@ -53,7 +58,7 @@ namespace _00_Members._KTH._02_Scripts.Units
             if (effect == null || EffekseerSystem.Instance == null) return;
 
             effect.LoadEffect();
-            aura = EffekseerSystem.PlayEffect(effect, characterSprite.bounds.center);
+            aura = EffekseerSystem.PlayEffect(effect, AuraPosition);
             aura.layer = gameObject.layer;
             var size = characterSprite.bounds.size;
             aura.SetScale(Vector3.one * Mathf.Max(size.x, size.y) / 1.47f);
@@ -62,7 +67,7 @@ namespace _00_Members._KTH._02_Scripts.Units
         private void LateUpdate()
         {
             if (aura.enabled && characterSprite != null)
-                aura.SetLocation(characterSprite.bounds.center);
+                aura.SetLocation(AuraPosition);
         }
 
         private void OnEnable()

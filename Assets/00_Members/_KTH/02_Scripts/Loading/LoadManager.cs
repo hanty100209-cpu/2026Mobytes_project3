@@ -152,7 +152,7 @@ namespace _KTH._02_Scripts.Loading
             tileMap?.Init(CurrentStageData);
 
             OnProgressChanged?.Invoke(0.9f);
-            
+            SkillUseManager_HTY.Instance?.Init(CurrentStageData);
             SpawnManager_HTY.Instance?.Init(CurrentStageData);
             // 전투에서는 보유 아이템 대신 복사본을 쓴다 (이어하기면 이미 쓴 개수만큼 빼고 시작)
             var battleItems = BattleResume.CreateBattleInventory(ownedItemList, pendingResume?.usedItems);

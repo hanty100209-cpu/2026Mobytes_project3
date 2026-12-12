@@ -16,7 +16,8 @@ public class UnitAttackRange_HTY : MonoBehaviour
 
     public void Show()
     {
-        _myRange = _myUnitAttack.GetRange() / 2 +1;
+        _myRange = _myUnitAttack.GetRange() / 2 + 1;
+        Debug.Log(_myRange);
         _myRangeObj.transform.localScale = new Vector3(_myRange, _myRange, 1);
         _myRangeObj.SetActive(true);
     }

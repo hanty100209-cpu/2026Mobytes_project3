@@ -8,7 +8,7 @@ Shader "Mobytes/Unit Drag Outline"
         [HideInInspector] _RendererColor ("Renderer Color", Color) = (1,1,1,1)
         [HideInInspector] _Flip ("Flip", Vector) = (1,1,1,1)
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
-        [MaterialToggle] _ZWrite ("ZWrite", Float) = 0
+        [HideInInspector] _AuraDepthPush ("Aura Depth Push", Float) = 100
         _OutlineAlpha ("Outline Alpha", Range(0, 1)) = 0
         _OutlineColor ("Outline Color", Color) = (1,1,1,1)
         [PerRendererData] _AuraOutline ("Aura Outline", Color) = (0,0,0,0)
@@ -22,7 +22,10 @@ Shader "Mobytes/Unit Drag Outline"
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" "CanUseSpriteAtlas"="True" }
         Cull Off
-        ZWrite [_ZWrite]
+        // 유닛 모양대로 깊이를 기록해, 더 뒤쪽 깊이에 그려지는 강화 오라(Effekseer)가 유닛에 가려지게 한다.
+        // 스프라이트끼리는 정렬 순서대로 그려져야 하므로 깊이 비교는 하지 않는다.
+        ZWrite On
+        ZTest Always
         Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
 
         Pass
@@ -62,6 +65,7 @@ Shader "Mobytes/Unit Drag Outline"
                 half4 _AbsorbOutline;
                 float _PoisonBladeActive;
                 float _OutlineWidth;
+                float _AuraDepthPush;
             CBUFFER_END
 
             Varyings Vertex(Attributes input)
@@ -70,6 +74,10 @@ Shader "Mobytes/Unit Drag Outline"
                 SetUpSpriteInstanceProperties();
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
                 Varyings output = CommonUnlitVertex(input);
+                // 깊이만 카메라에서 멀리 밀어서 기록한다. 화면 위치는 그대로라 보이는 모습은 같고,
+                // 유닛 근처(같은 Z)에서 재생되는 공격·피격 이펙트는 이 깊이에 가려지지 않는다.
+                float3 positionWS = TransformObjectToWorld(input.positionOS);
+                output.positionCS.z = TransformWorldToHClip(positionWS + float3(0, 0, _AuraDepthPush)).z;
                 output.color = input.color * _Color * unity_SpriteColor;
                 return output;
             }
@@ -82,6 +90,8 @@ Shader "Mobytes/Unit Drag Outline"
             half4 Fragment(Varyings input) : SV_Target
             {
                 half4 color = CommonUnlitFragment(input, input.color);
+                // 투명한 부분은 깊이를 남기지 않도록 버린다.
+                clip(color.a - 0.05);
                 if (_PoisonBladeActive > 0 && color.a > 0)
                 {
                     half4 poison = SAMPLE_TEXTURE2D(_PoisonBladeTexture, sampler_PoisonBladeTexture, input.uv);
