@@ -52,7 +52,15 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         if (_currentUnit != null) return;
         _canSpawn = false;
         _currentUnit = unit;
-        _towerGhost.ChangeImage(unit.Visual.VisualSprite);
+        if (unit.IsUnit)
+        {
+            _towerGhost.ChangeImage(unit.Visual.VisualSprite);
+        }
+        else
+        {
+            _towerGhost.TowerImage(unit.Visual.VisualSprite);
+        }
+        
         _towerGhost.ShowGhost();
     }
 

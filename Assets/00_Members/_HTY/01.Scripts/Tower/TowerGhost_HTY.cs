@@ -2,12 +2,8 @@ using UnityEngine;
 
 public class TowerGhost_HTY : MonoBehaviour
 {
-    private SpriteRenderer _sr;
-   
-    private void Awake()
-    {
-        _sr = GetComponent<SpriteRenderer>();
-    }
+    [SerializeField] private SpriteRenderer _sr;
+    [SerializeField] private SpriteRenderer _towerSr;
 
     public void ShowGhost()
     {
@@ -19,10 +15,15 @@ public class TowerGhost_HTY : MonoBehaviour
     {
         _sr.sprite = sprite;
     }
+    public void TowerImage(Sprite sprite)
+    {
+        _towerSr.sprite = sprite;
+    }
 
     public void HideGhost()
     {
         _sr.sprite = null;
+        _towerSr.sprite = null;
         gameObject.SetActive(false);
         transform.position = Vector2.zero;
     }
