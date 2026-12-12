@@ -90,12 +90,19 @@ namespace _KTH._02_Scripts.Deck
 
         public void BeginPlacement(UnitDataSO unit)
         {
-            if (unit == null || pendingUnit != null || IsUnitInDeck(unit))
+            if (unit == null || pendingUnit != null)
                 return;
 
-            pendingUnit = unit;
             characterInfo.CloseInfo();
+            int currentIndex = deckList.FindIndex(slot => slot.IsBuildDeck && slot.CurrentUnit.ID == unit.ID);
+            if (currentIndex >= 0)
+            {
+                // With no pending unit, selecting the occupied slot clears it.
+                SelectSlot(currentIndex);
+                return;
+            }
 
+            pendingUnit = unit;
             int emptyIndex = deckList.FindIndex(slot => slot.CurrentUnit == null);
             if (emptyIndex >= 0)
             {
