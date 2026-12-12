@@ -39,6 +39,17 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
         rankBadge.gameObject.SetActive(unit != null);
     }
 
+    public void Init(UnitDataSO unitData)
+    {
+        var unit = unitData;
+        cardIcon.sprite = unit.Visual?.Icon;
+        rankText.text = unit.Rank.ToString();
+
+        var sprite = Utility_HTY.Instance.unitList.UnitFrame(unit);
+        cardFrame.sprite = sprite;
+        _currentUnit = unitData;
+    }
+
     public void OnPointerDown(PointerEventData eventData)
     {
         OnSelect?.Invoke(_currentUnit);

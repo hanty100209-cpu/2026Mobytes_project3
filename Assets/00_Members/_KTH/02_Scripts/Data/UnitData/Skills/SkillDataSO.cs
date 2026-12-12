@@ -40,6 +40,7 @@ namespace _00_Members._KTH._02_Scripts.Data
             _useJcyFx = JCY.CombatFX.JCY_CombatFxBridge.Handles(caster);
             if (_useJcyFx)
             {
+                if (TryPlayProjectile(caster, target)) return;
                 PlayCombatFx(caster, target);
             }
             else
@@ -53,6 +54,8 @@ namespace _00_Members._KTH._02_Scripts.Data
 
             Execute(caster, target);
         }
+
+        protected virtual bool TryPlayProjectile(Unit caster, JHY_HealthModule target) => false;
 
         public abstract void Execute(Unit caster, JHY_HealthModule target);
 

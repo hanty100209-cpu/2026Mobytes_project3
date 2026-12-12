@@ -81,6 +81,16 @@ namespace JCY.CombatFX.Pixel
             if (!_renderer.gameObject.activeSelf) _renderer.gameObject.SetActive(true);
         }
 
+        // 같은 프레임을 여러 위치에 표시할 때 텍스처와 셰이더 값을 공유한다.
+        public void ShowCopy(JCY_PixelLayerView source, Vector3 offset)
+        {
+            var src = source._renderer.transform;
+            _renderer.transform.position = src.position + offset;
+            _renderer.transform.localScale = src.localScale;
+            _renderer.SetPropertyBlock(source._block);
+            if (!GameObject.activeSelf) GameObject.SetActive(true);
+        }
+
         public void Hide()
         {
             if (_renderer != null && _renderer.gameObject.activeSelf) _renderer.gameObject.SetActive(false);

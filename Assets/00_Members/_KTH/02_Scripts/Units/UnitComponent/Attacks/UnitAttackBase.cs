@@ -118,9 +118,11 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 
                 _owner.RendererCompo.PlayAttack();
                 // [JCY 전투 연출] 새 평타 연출이 나오면 예전 이펙트는 건너뛴다.
-                if (!JCY.CombatFX.JCY_CombatFxBridge.PlayBasic(_owner, target))
-                    PlaySlash(target.transform.position);
-                target.GetDamage(gameObject, AttackDamage);
+                int damage = AttackDamage;
+                bool played = JCY.CombatFX.JCY_CombatFxBridge.PlayBasic(_owner, target, damage);
+                if (!played) PlaySlash(target.transform.position);
+                if (!played || !JCY.CombatFX.Pixel.JCY_CombatPlan.IsRanged(_owner.Data.ID))
+                    target.GetDamage(gameObject, damage);
                 _attackCount++;
             }
         }
