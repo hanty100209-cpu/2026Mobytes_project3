@@ -53,7 +53,7 @@ public class TileCheckSpawn_HTY : MonoBehaviour
             }
             else
             {
-                if (CheckTile(unit))
+                if (CheckTile(unit) && Utility_HTY.Instance.GetCanGo())
                 {
                     CellState changeState = !unit.IsUnit ? CellState.Tower : CellState.Unit;
                     placed = SpawnSomething(unit, changeState);

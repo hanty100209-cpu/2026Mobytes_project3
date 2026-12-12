@@ -11,7 +11,6 @@ public class TileHighlights_HTY : MonoBehaviour
     [SerializeField] private Tilemap itemPreview;
     [SerializeField] private TileBase itemPreviewTile;
     private Vector2Int? itemPreviewOrigin;
-    public CheckTileGo_HTY _checkTile;
     private TileMap_HTY _tileMap;
 
     public List<Vector2Int> _selectCellList { get; private set; } = new();
@@ -42,7 +41,7 @@ public class TileHighlights_HTY : MonoBehaviour
                 
                 CellState whatState = !_isUnit ? CellState.Empty : CellState.Tower;
                 _tileMap.ChangeTile(tilePos, cellData.currentState == whatState ? _canSpawnTile : _notSpawnTile);
-                if (!_checkTile._canGo && !_isUnit)
+                if (!Utility_HTY.Instance.GetCanGo() && !_isUnit)
                 {
                     _tileMap.ChangeTile(tilePos,_notSpawnTile);
                     _selectCellList.Add(tilePos);
