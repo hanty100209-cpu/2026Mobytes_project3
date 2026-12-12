@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using _00_Members._JCY.Save;
 using _00_Members._JJB.Script.Wave;
 using _00_Members._KTH._02_Scripts.Data;
 using _00_Members._KTH._02_Scripts.Units;
@@ -36,6 +38,41 @@ namespace _00_Members._JJB.Script.Statistics
                 JJBWaveManager.Instance.SpawnRequested -= TrackWaveStart;
                 JJBWaveManager.Instance.OnWaveCleared -= TrackWaveEnd;
                 JJBWaveManager.Instance.WaveCompleted -= HandleWaveCompleted;
+            }
+        }
+
+        // 이어하기 기록에 통계 저장
+        public void Export(BattleResumeData record)
+        {
+            record.combatSeconds = combatSeconds + (waveStartedAt >= 0f ? Time.time - waveStartedAt : 0f);
+            record.unitStats.Clear();
+            foreach (var entry in unitStats)
+            {
+                record.unitStats.Add(new UnitStatSave
+                {
+                    unitId = entry.Key.ID,
+                    damage = entry.Value.damage,
+                    kills = entry.Value.kills
+                });
+            }
+        }
+
+        // 이어하기 기록에서 통계 복원
+        public void Import(BattleResumeData record, IEnumerable<UnitDataSO> units)
+        {
+            unitStats.Clear();
+            combatSeconds = (float)record.combatSeconds;
+            waveStartedAt = -1f;
+            isTracking = true;
+
+            if (record.unitStats == null || units == null)
+                return;
+
+            foreach (var saved in record.unitStats)
+            {
+                var unit = units.FirstOrDefault(u => u != null && u.ID == saved.unitId);
+                if (unit != null)
+                    unitStats[unit] = (saved.damage, saved.kills);
             }
         }
 

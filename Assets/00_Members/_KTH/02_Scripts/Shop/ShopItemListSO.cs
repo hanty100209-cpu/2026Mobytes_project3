@@ -39,5 +39,33 @@ namespace _KTH._02_Scripts.Shop
         }
 
         public int GetCounts(ShopItemData data) => _itemDict[data];
+
+        // 저장/불러오기용
+        public void SetCount(ShopItemData data, int count)
+        {
+            if (data == null)
+                return;
+
+            if (!itemList.Contains(data))
+                itemList.Add(data);
+
+            _itemDict[data] = Mathf.Max(0, count);
+        }
+
+        public void ResetCounts() => _itemDict.Clear();
+
+        public ShopItemData FindByName(string assetName) =>
+            itemList.Find(d => d != null && d.name == assetName);
+
+        public Dictionary<string, int> ToCountMap()
+        {
+            var map = new Dictionary<string, int>();
+            foreach (var data in itemList)
+            {
+                if (data != null)
+                    map[data.name] = GetCount(data);
+            }
+            return map;
+        }
     }
 }
