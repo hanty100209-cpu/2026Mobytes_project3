@@ -1,6 +1,8 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 namespace _KTH._02_Scripts.Shop
@@ -17,11 +19,21 @@ namespace _KTH._02_Scripts.Shop
         private ShopItemData itemData;
         private Action<ShopItemData> onSelectCallback;
 
+        private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+        // 언어가 바뀌면 이미 그려진 이름도 새 언어로 다시 쓴다
+        private void OnLocaleChanged(Locale _)
+        {
+            if (itemData != null)
+                nameText.SetText(itemData.LocalizedName);
+        }
+
         public void SetUp(ShopItemData data, Action<ShopItemData> onSelect)
         {
             itemData = data;
             onSelectCallback = onSelect;
-            nameText.SetText(data.itemName);
+            nameText.SetText(data.LocalizedName);
 
             if (iconImage != null)
             {

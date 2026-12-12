@@ -53,7 +53,11 @@ namespace _00_Members._Tutorial
         [SerializeField] private HorizontalScrollSnap mainScrollSnap; 
         [SerializeField, TextArea(2, 4)] private string nickNameMessage = "너의 멋진 이름을 입력해줘!!";
         [Range(0f, 1f)] [SerializeField] private float nickNameDim = 0.6f;
-        [SerializeField] private float pageMoveWait = 0.4f;         
+        [SerializeField] private float pageMoveWait = 0.4f;
+
+        [Header("씬 참조")]
+        [SerializeField] private GachaManager_JCY gacha;
+        [SerializeField] private DeckUI deck;         
 
         private MainStep currentStep;
         private Button listenedButton;
@@ -93,7 +97,6 @@ namespace _00_Members._Tutorial
 
         private IEnumerator AskNickName()
         {
-            if (mainScrollSnap == null) mainScrollSnap = FindAnyObjectByType<HorizontalScrollSnap>();
             if (mainScrollSnap != null)
             {
                 mainScrollSnap.GoToScreen(mainScrollSnap.StartingScreen);
@@ -110,7 +113,6 @@ namespace _00_Members._Tutorial
             };
             yield return RunStep(guide);
 
-            if (panels == null) panels = FindAnyObjectByType<Panels>(FindObjectsInactive.Include);
             if (panels != null)
                 panels.Open((int)PopupType.FistNickName);
             else
@@ -179,7 +181,6 @@ namespace _00_Members._Tutorial
         {
             if (step.condition == MainCondition.GachaFinished)
             {
-                GachaManager_JCY gacha = FindAnyObjectByType<GachaManager_JCY>();
                 yield return new WaitUntil(() => gacha.IsDrawing);
                 yield return new WaitUntil(() => !gacha.IsDrawing);
                 yield break;
@@ -216,8 +217,6 @@ namespace _00_Members._Tutorial
 
         private RectTransform FindOwnedCharacterCard()
         {
-            DeckUI deck = FindAnyObjectByType<DeckUI>();
-
             foreach (CharacterCardUI card in FindObjectsByType<CharacterCardUI>(FindObjectsSortMode.None))
             {
                 bool owned = card.GetComponent<Button>().interactable;   

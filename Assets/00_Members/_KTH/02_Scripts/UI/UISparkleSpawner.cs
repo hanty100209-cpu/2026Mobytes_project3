@@ -19,6 +19,7 @@ namespace _KTH._02_Scripts.UI
         [SerializeField] private float maxSize = 46f;
         [SerializeField] private float minDuration = 1.6f;
         [SerializeField] private float maxDuration = 3.2f;
+        [SerializeField] private bool fireflyMotion;
         [SerializeField] private float riseSpeed = 35f;
         [SerializeField] private float maxAlpha = 0.85f;
         [SerializeField] private Color tintA = new Color(1f, 0.95f, 0.65f, 1f);
@@ -33,6 +34,7 @@ namespace _KTH._02_Scripts.UI
             public float BaseSize;
             public float RotSpeed;
             public float DriftX;
+            public float Phase;
             public Color BaseColor;
         }
 
@@ -83,6 +85,13 @@ namespace _KTH._02_Scripts.UI
                 Vector2 pos = p.Rect.anchoredPosition;
                 pos.y += riseSpeed * dt;
                 pos.x += p.DriftX * dt;
+                if (fireflyMotion)
+                {
+                    float sway = p.Phase + p.Elapsed * 2f;
+                    pos.x += Mathf.Sin(sway) * 22f * dt;
+                    pos.y += Mathf.Cos(sway * 1.4f) * 15f * dt;
+                    pulse *= .35f + .65f * Mathf.Pow(.5f + .5f * Mathf.Sin(sway * 1.9f), 2f);
+                }
                 p.Rect.anchoredPosition = pos;
 
                 p.Rect.localEulerAngles += new Vector3(0f, 0f, p.RotSpeed * dt);
@@ -111,6 +120,7 @@ namespace _KTH._02_Scripts.UI
             p.Elapsed = randomProgress ? Random.Range(0f, p.Duration) : 0f;
             p.RotSpeed = Random.Range(-65f, 65f);
             p.DriftX = Random.Range(-12f, 12f);
+            if (fireflyMotion) p.Phase = Random.Range(0f, 6.283185f);
             p.BaseColor = Color.Lerp(tintA, tintB, Random.value);
         }
     }

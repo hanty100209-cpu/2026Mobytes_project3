@@ -82,7 +82,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             Sprite portrait = unit.Visual?.Icon;
             portraitImage.sprite = portrait;
             portraitImage.enabled = portrait != null;
-            nameText.SetText(string.IsNullOrWhiteSpace(unit.Name) ? unit.name : unit.Name);
+            nameText.SetText(unit.LocalizedName);
             enhancementStageText.SetText("+{0}", enhancementStage);
             rankText.SetText(unit.Rank.ToString());
 
@@ -94,7 +94,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             attackSpeedText.SetText(stats.HasValue && stats.Value.cooldown > 0f
                 ? $"{1f / stats.Value.cooldown:0.##}"
                 : "—");
-            BindSkill(unit.Combat);
+            BindSkill(unit);
             if (TryGetComponent(out CharacterDetailExtras extras))
                 extras.Bind(stats, unit.Enhancement, enhancementStage);
 
@@ -110,7 +110,11 @@ namespace _00_Members._KTH._02_Scripts.UI
             selectedUnit = null;
             Panels panels = GetComponentInParent<Panels>(true);
             if (panels != null)
+            {
+                enhancementConfirmUI.Close();
+                
                 panels.Close(gameObject);
+            }
             else
                 gameObject.SetActive(false);
         }
@@ -121,11 +125,12 @@ namespace _00_Members._KTH._02_Scripts.UI
             enhancementParticles?.Clear();
         }
 
-        private void BindSkill(UnitCombatData combat)
+        private void BindSkill(UnitData unit)
         {
-            skillNameText.SetText(combat?.SkillName ?? "등록된 스킬 없음");
+            UnitCombatData combat = unit.Combat;
+            skillNameText.SetText(unit.LocalizedSkillName ?? L10n.Get("no_skill", "등록된 스킬 없음"));
             if (skillDescriptionText != null)
-                skillDescriptionText.SetText(combat?.SkillDescription ?? string.Empty);
+                skillDescriptionText.SetText(unit.LocalizedSkillDescription ?? string.Empty);
             skillIcon.sprite = combat?.Skill?.Icon;
             skillIcon.enabled = skillIcon.sprite != null;
         }
@@ -135,7 +140,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             requiredCharacterPortrait.sprite = unit.Visual?.Icon ?? unit.Visual?.VisualSprite;
             requiredCharacterPortrait.enabled = requiredCharacterPortrait.sprite != null;
 
-            requiredCharacterName.SetText(unit.Name);
+            requiredCharacterName.SetText(unit.LocalizedName);
             ownedRequiredText.SetText($"{ownedCount} / {requiredCount}");
             conditionCheck.SetActive(ownedCount >= requiredCount);
             upgradeButton.interactable = characterCollector != null && characterCollector.CanEnhance(unit);

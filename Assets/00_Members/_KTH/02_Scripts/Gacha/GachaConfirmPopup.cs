@@ -25,8 +25,8 @@ namespace _00_Members._KTH._02_Scripts.Gacha
                 return;
 
             drawCount = count;
-            confirmationText.SetText(ConfirmationMessage);
-            costText.SetText(TutorialEvents.FreeGacha ? "무료" : (count * SingleDrawCost).ToString("N0"));
+            confirmationText.SetText(L10n.Get("gacha_confirm", ConfirmationMessage));
+            costText.SetText(TutorialEvents.FreeGacha ? L10n.Get("gacha_free", "무료") : (count * SingleDrawCost).ToString("N0"));
             panels.Open((int)PopupType.BuyGacha);
         }
 
@@ -47,7 +47,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
             if (!gachaManager.TryPaidDraw(drawCount, currency, drawCount * SingleDrawCost))
             {
-                confirmationText.SetText("골드가 부족합니다.");
+                confirmationText.SetText(L10n.Get("gold_not_enough", "골드가 부족합니다."));
                 return;
             }
 

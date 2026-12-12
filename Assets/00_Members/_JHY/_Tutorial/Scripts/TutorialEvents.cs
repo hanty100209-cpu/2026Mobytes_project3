@@ -21,7 +21,6 @@ namespace _00_Members._Tutorial
             if (cells.Count == 0) return true;
 
             Vector2Int leftBottom = GetLeftBottom(cells);
-            Debug.Log($"[Tutorial] 설치 칸 (왼쪽 아래): {leftBottom.x}, {leftBottom.y}"); 
 
             if (!UseFixedCell) return true;
             return leftBottom == FixedCell;

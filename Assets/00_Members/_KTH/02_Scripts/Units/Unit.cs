@@ -63,11 +63,11 @@ namespace _00_Members._KTH._02_Scripts.Units
             RendererCompo.Init(data.Visual.Prefab, spriteRenderer, data.Visual.VisualSprite);
             RendererCompo.SetByproductAura(0);
             AttackCompo.Initialize(data, this);
-            BuffInfo = new UnitBuffInfo(Data.Name, 0, 0, StageCosts[0], acquiredBuffs);
+            BuffInfo = new UnitBuffInfo(Data.LocalizedName, 0, 0, StageCosts[0], acquiredBuffs);
             return true;
         }
         
-        private static readonly int[] StageCosts = { 3, 8, 10, 14 };
+        private static readonly int[] StageCosts = { 5, 15, 33, 50 };
         private static readonly int MaxByproduct = StageCosts.Sum();
 
         public int AbsorbByproduct(int amount)
@@ -92,7 +92,7 @@ namespace _00_Members._KTH._02_Scripts.Units
 
             int required = stage < StageCosts.Length ? StageCosts[stage] : 0;
             if (stage != BuffInfo.Stage) RendererCompo.SetByproductAura(stage);
-            BuffInfo = new UnitBuffInfo(Data.Name, stage, progress, required, acquiredBuffs);
+            BuffInfo = new UnitBuffInfo(Data.LocalizedName, stage, progress, required, acquiredBuffs);
             return absorbed;
         }
         

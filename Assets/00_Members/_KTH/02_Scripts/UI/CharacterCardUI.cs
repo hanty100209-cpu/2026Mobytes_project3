@@ -1,6 +1,8 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 using UnitData = _00_Members._KTH._02_Scripts.Data.UnitDataSO;
 
@@ -22,7 +24,9 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private bool isCollect;
         private bool isInDeck;
-        private string stageLabel = "미보유";
+        // 화면에 보일 강화 단계 값. null이면 미보유, 아니면 "3" 또는 "3+".
+        // 글 자체가 아니라 값만 들고 있다가 RefreshLabel에서 현재 언어로 문장을 만든다.
+        private string stageValue;
         private Button button;
         public UnitData unit;
         private Action<UnitData> onSelected;
@@ -38,6 +42,10 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             button.onClick.RemoveListener(Select);
         }
+
+        private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        private void OnLocaleChanged(Locale _) => RefreshLabel();
 
         public void SetUp(UnitData data, int enhancementStage, Action<UnitData> onSelect)
         {
@@ -62,7 +70,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             isCollect = true;
             ChangeImageAlpha(1);
             button.interactable = true;
-            stageLabel = $"{enhancementStageLevel} 단계";
+            stageValue = enhancementStageLevel.ToString();
             RefreshLabel();
         }
 
@@ -81,7 +89,7 @@ namespace _00_Members._KTH._02_Scripts.UI
                 button.interactable = false;
             if (upgradeAvailable != null)
                 upgradeAvailable.SetActive(false);
-            stageLabel = "미보유";
+            stageValue = null;
             RefreshLabel();
         }
 
@@ -89,7 +97,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             enhancementStageLevel = stage;
             if (isCollect)
-                stageLabel = $"{stage} 단계";
+                stageValue = stage.ToString();
 
             if (upgradeAvailable != null)
                 upgradeAvailable.SetActive(isCollect && canEnhance);
@@ -107,11 +115,13 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             if (isInDeck)
             {
-                enhancementStageText.SetText("편성 중");
+                enhancementStageText.SetText(L10n.Get("card_in_deck", "편성 중"));
                 return;
             }
 
-            enhancementStageText.SetText(stageLabel);
+            enhancementStageText.SetText(stageValue == null
+                ? L10n.Get("card_not_owned", "미보유")
+                : L10n.Get("enhance_stage", "{0} 단계", stageValue));
         }
 
         private Color GetRankColor(UnitRank rank)
@@ -140,7 +150,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         public void Upgrade()
         {
             enhancementStageLevel++;
-            stageLabel = $"{enhancementStageLevel}+ 단계";
+            stageValue = $"{enhancementStageLevel}+";
             RefreshLabel();
         }
     }

@@ -19,7 +19,7 @@ namespace _KTH._02_Scripts.Deck
 
         public void Show(UnitDataListSO unitList, int slotNumber, UnitDataSO current, UnitDataSO next)
         {
-            messageText.SetText($"{slotNumber}번 슬롯의 캐릭터를 교체할까요?");
+            messageText.SetText(L10n.Get("deck_swap_confirm", "{0}번 슬롯의 캐릭터를 교체할까요?", slotNumber));
 
             Deck.BindCard(unitList, current, currentPortrait, currentName, currentRank);
             Deck.BindCard(unitList, next, nextPortrait, nextName, nextRank);

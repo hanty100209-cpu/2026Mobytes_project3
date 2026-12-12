@@ -25,7 +25,7 @@ public class GachaVisual : MonoBehaviour
    public void VisualSet(UnitDataSO unit)
    {
       _particleUI.Stop();
-      name.text = unit.Name; 
+      name.text = unit.LocalizedName; 
       rank.text = unit.Rank.ToString();
       _image.sprite = unit.Visual.VisualSprite;
       _particleUI.rectTransform.localRotation =

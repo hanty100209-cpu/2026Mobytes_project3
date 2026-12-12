@@ -27,6 +27,13 @@ namespace _00_Members._KTH._02_Scripts.Data
         [field: SerializeField] public UnitCombatData Combat { get; private set; } = new();
         [field: SerializeField] public UnitEnhancementDataSO Enhancement { get; private set; }
 
+        // 다국어: UI 테이블의 "unit_name_ID" 키를 찾고, 없으면 Name(비어 있으면 에셋 이름)을 쓴다
+        public string LocalizedName => L10n.Get($"unit_name_{ID}", string.IsNullOrWhiteSpace(Name) ? name : Name);
+
+        // 다국어: UI 테이블의 "skill_name_ID" / "skill_desc_ID" 키를 찾고, 없으면 Combat에 적힌 한국어를 쓴다
+        public string LocalizedSkillName => L10n.Get($"skill_name_{ID}", Combat?.SkillName);
+        public string LocalizedSkillDescription => L10n.Get($"skill_desc_{ID}", Combat?.SkillDescription);
+
         public void SetEnhancementStage(int stage)
         {
             CurrentLevel = stage;
