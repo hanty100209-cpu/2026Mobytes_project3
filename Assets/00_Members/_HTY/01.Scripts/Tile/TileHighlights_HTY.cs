@@ -56,6 +56,32 @@ public class TileHighlights_HTY : MonoBehaviour
         return _selectCellList.Count == _unitSize.x * _unitSize.y;
     }
 
+    public bool ShowUnitBuff(Vector2Int _unitPos, Vector2Int _unitSize)
+    {
+        TilesReset();
+        for (int x = 0; _unitSize.x > x; x++)
+        {
+            for (int y = 0; _unitSize.y > y; y++)
+            {
+                int tileX = _unitPos.x + x - 1;
+                int tileY = _unitPos.y + y - 1;
+                Vector2Int tilePos = new Vector2Int(tileX, tileY);
+
+                CellData cellData = _tileMap.GetCellData(tilePos);
+
+                if (cellData == null)
+                {
+                    TilesReset();
+                    return false;
+                }
+                _tileMap.ChangeTile(tilePos, cellData.currentState == CellState.Unit? _canSpawnTile : _notSpawnTile);
+                _selectCellList.Add(tilePos);
+            }
+        }
+
+        return _selectCellList.Count == _unitSize.x * _unitSize.y;
+    }
+
     public bool ShowUnitChangeWall(Vector2Int _unitPos,Vector2Int _unitSize)
     {
         TilesReset();
