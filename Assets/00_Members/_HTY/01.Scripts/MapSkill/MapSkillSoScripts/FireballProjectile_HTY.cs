@@ -15,6 +15,7 @@ public class FireballProjectile_HTY : MonoBehaviour
         _dealer = dealer;
         _target = target;
         _damage = damage;
+        MapSkillVfx_KBG.Launch(gameObject);
     }
 
     private void Update()
@@ -37,6 +38,7 @@ public class FireballProjectile_HTY : MonoBehaviour
 
     private void HitTarget()
     {
+        MapSkillVfx_KBG.Hit(transform.position);
         if (_target != null && !_target.IsDead) _target.GetDamage(_dealer, _damage);
         Destroy(gameObject);
     }

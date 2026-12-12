@@ -33,7 +33,16 @@ namespace _00_Members._JJB.Script
         {
             _stage = stage;
         }
-        
+
+        // 이어하기: 해당 웨이브의 선택 단계부터 시작
+        public void SetWaveIndex(int index)
+        {
+            if (_stage == null || _stage.waveList == null || _stage.waveList.Count == 0)
+                return;
+
+            waveIndex = Mathf.Clamp(index, 0, _stage.waveList.Count - 1);
+        }
+
         public void StartWave()
         {
             if (_stage == null || SpawnRequested == null)

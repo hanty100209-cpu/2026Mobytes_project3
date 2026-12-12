@@ -14,17 +14,9 @@ public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
     [SerializeField] private SpriteRenderer _coreSrCompo;
     [SerializeField] private Sprite _fireIcon;
 
-    private Sprite _originalSprite;
+    private MapSkillVfx_KBG _emblem;
     private Coroutine _activeCoroutine;
     private bool _isActivated = false;
-
-    private void Awake()
-    {
-        if (_coreSrCompo != null)
-        {
-            _originalSprite = _coreSrCompo.sprite;
-        }
-    }
 
     public void UseSkill()
     {
@@ -42,7 +34,7 @@ public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
     {
         Debug.Log("스킬 사용됨");
         _isActivated = true;
-        _coreSrCompo.sprite = _fireIcon;
+        _emblem = MapSkillVfx_KBG.Ignite(_coreSrCompo, transform);
 
         WaitForSeconds wait = new(_fireballSpanwTiem);
 
@@ -96,10 +88,7 @@ public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
             StopCoroutine(_activeCoroutine);
             _activeCoroutine = null;
         }
-        if (_coreSrCompo != null)
-        {
-            _coreSrCompo.sprite = _originalSprite;
-        }
+        if (_emblem) Destroy(_emblem.gameObject);
 
         _isActivated = false;
     }

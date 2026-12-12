@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using _00_Members._JCY.Save;
 using _00_Members._JJB.Script;
 using _JHY.Scripts;
 using _KTH._02_Scripts.CoreLib;
@@ -31,6 +32,8 @@ namespace _KTH._02_Scripts.Loading
 
         public event Action<float> OnProgressChanged;
 
+        private BattleResumeData pendingResume;
+
         protected override void Awake()
         {
             base.Awake();
@@ -57,7 +60,9 @@ namespace _KTH._02_Scripts.Loading
             return stageNumber >= 1 && stageNumber <= Mathf.Max(1, highest);
         }
 
-        public void LoadStage(int stageNumber)
+        public void LoadStage(int stageNumber) => LoadStage(stageNumber, false);
+
+        public void LoadStage(int stageNumber, bool resume)
         {
             int index = stageNumber - 1;
 
@@ -68,6 +73,10 @@ namespace _KTH._02_Scripts.Loading
             }
 
             if (!IsStageUnlocked(stageNumber)) return;
+
+            pendingResume = resume ? BattleResume.Get(stageNumber) : null;
+            if (pendingResume == null)
+                BattleResume.Discard(ownedItemList);   // 새로하기(재시작 포함): 이전 기록 정리
 
             IsTutorial = false;
             CurrentStageNum = stageNumber;
@@ -84,6 +93,7 @@ namespace _KTH._02_Scripts.Loading
             }
 
             IsTutorial = true;
+            pendingResume = null;
             CurrentStageNum = 0;
             CurrentStageData = tutorialStage;
             SceneManager.LoadScene(_loadingSceneName);
@@ -143,14 +153,23 @@ namespace _KTH._02_Scripts.Loading
 
             OnProgressChanged?.Invoke(0.9f);
             
-            SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList.unitList);
-            BattleItemManager.Instance?.Init(ownedItemList);
+            SpawnManager_HTY.Instance?.Init(CurrentStageData);
+            // 전투에서는 보유 아이템 대신 복사본을 쓴다 (이어하기면 이미 쓴 개수만큼 빼고 시작)
+            var battleItems = BattleResume.CreateBattleInventory(ownedItemList, pendingResume?.usedItems);
+            BattleItemManager.Instance?.Init(battleItems);
             var waveManager = JJBWaveManager.Instance;
             if (waveManager != null)
             {
                 waveManager.Init(CurrentStageData);
                 waveManager.WaveCompleted += UnlockNextStage;
+
+                if (!IsTutorial)
+                {
+                    var recorder = new GameObject(nameof(BattleResumeRecorder)).AddComponent<BattleResumeRecorder>();
+                    recorder.Begin(CurrentStageNum, ownedItemList, battleItems, pendingResume);
+                }
             }
+            pendingResume = null;
 
             yield return null;
             OnProgressChanged?.Invoke(1.0f);
