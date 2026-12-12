@@ -227,6 +227,6 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
             _mapSkillSpeedMultiplier = 1f;
         }
 
-        //public float
+        public float GetRange() => attackRange;
     }
 }

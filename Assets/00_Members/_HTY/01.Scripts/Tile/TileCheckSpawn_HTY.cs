@@ -122,8 +122,8 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         if(unitData.IsUnit)
         {
             GiveUnitPosData(towerObj, spawnWorldPos);
-            GameObject range = Instantiate(Utility_HTY.Instance._attackRange, towerObj.transform);
-            //GiveUnitRangeData(range,towerObj,unitData);
+            
+            GiveUnitRangeData(towerObj);
         }
             
 
@@ -132,11 +132,13 @@ public class TileCheckSpawn_HTY : MonoBehaviour
         return true;
     }
 
-    private void GiveUnitRangeData(GameObject rangeObj,GameObject unit)
+    private void GiveUnitRangeData(GameObject unit)
     {
+        GameObject range = Instantiate(Utility_HTY.Instance._attackRange, unit.transform);
+        range.SetActive(false);
         GameObject addChild = unit.transform.GetChild(0).gameObject;
         var unitRange = addChild.AddComponent<UnitAttackRange_HTY>();
-        unitRange.Init(rangeObj,unit.GetComponent<Unit>().AttackCompo);
+        unitRange.Init(range,unit.GetComponent<Unit>().AttackCompo);
     }
 
     public void GiveUnitPosData(GameObject unit,Vector3 cell)
