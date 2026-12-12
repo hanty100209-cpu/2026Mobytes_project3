@@ -203,9 +203,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 283535821}
-        m_TargetAssemblyTypeName: _00_Members._JJB.Script.JJBWaveManager, Assembly-CSharp
-        m_MethodName: StartWave
+      - m_Target: {fileID: 283535820}
+        m_TargetAssemblyTypeName: _00_Members._JJB.Script.JJBCombatStateMachine,
+          Assembly-CSharp
+        m_MethodName: Selection
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -283,7 +284,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_KTH._02_Scripts.ShopItems.BattleItemManager
   content: {fileID: 0}
-  waveItemContent: {fileID: 8050900000000000021}
+  waveItemContent: {fileID: 8050900000000000011}
   waveItemTemplate: {fileID: 1207645891986644376, guid: 3ac10e6121384baab691d39a31aef16b, type: 3}
   itemHighlighter: {fileID: 1387218339}
   coreHealth: {fileID: 582003380}

@@ -45,6 +45,7 @@ namespace _00_Members._JJB.Script
                 return;
             }
 
+            
             StartCoroutine(RunWave());
         }
 
