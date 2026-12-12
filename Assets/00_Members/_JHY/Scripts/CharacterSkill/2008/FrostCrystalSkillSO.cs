@@ -13,10 +13,14 @@ namespace _00_Members._KTH._02_Scripts.Data
         [SerializeField] private float damageScale = 1f;
         [SerializeField] private float freezeDuration = 1.5f;
 
-        // [JCY 전투 연출] Execute 와 같은 대상
-        protected override void PlayCombatFx(Unit caster, JHY_HealthModule target)
+        protected override bool TryPlayProjectile(Unit caster, JHY_HealthModule target)
         {
-            JCY.CombatFX.JCY_CombatFxBridge.PlaySkill(caster, FindEnemies(caster, target.transform.position, splashRadius, maxTargets, target));
+            var enemies = FindEnemies(caster, target.transform.position, splashRadius, maxTargets, target);
+            int damage = GetSkillDamage(caster, damageScale);
+            return JCY.CombatFX.JCY_CombatFxBridge.PlaySkill(caster, enemies, _ => damage, enemy =>
+            {
+                if (enemy == target) EnemyStatusReceiver.Get(enemy).Freeze(freezeDuration);
+            });
         }
 
         public override void Execute(Unit caster, JHY_HealthModule target)

@@ -144,6 +144,7 @@ namespace JCY.CombatFX
                 if (!instance.Manual) instance.Time += Time.deltaTime;
                 if (!instance.Manual && instance.Finished)
                 {
+                    instance.Evaluate();
                     instance.Dispose();
                     _running.RemoveAt(i);
                     continue;

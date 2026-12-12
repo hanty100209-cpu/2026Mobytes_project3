@@ -12,6 +12,12 @@ namespace _00_Members._KTH._02_Scripts.Data
         [SerializeField] private float shotInterval = 0.12f;
         [SerializeField] private float damageScalePerShot = 0.7f;
 
+        protected override bool TryPlayProjectile(Unit caster, JHY_HealthModule target)
+        {
+            int damage = GetSkillDamage(caster, damageScalePerShot);
+            return JCY.CombatFX.JCY_CombatFxBridge.PlaySkill(caster, new[] { target }, _ => damage);
+        }
+
         public override void Execute(Unit caster, JHY_HealthModule target)
         {
             caster.StartCoroutine(ShootRoutine(caster, target));
