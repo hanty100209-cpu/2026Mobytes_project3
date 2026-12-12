@@ -114,6 +114,7 @@ namespace JCY.CombatFX
         {
             if (hitMaterial == null) return;
             if (_block == null) Awake();
+            if (active && !isActiveAndEnabled) return; // 풀에 들어간(꺼진) 적은 건드리지 않는다
 
             if (!active)
             {

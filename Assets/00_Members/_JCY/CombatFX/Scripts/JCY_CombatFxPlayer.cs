@@ -21,10 +21,11 @@ namespace JCY.CombatFX
         [SerializeField] private Material hitMaterial;
 
         [Header("그리기 순서")]
-        [SerializeField] private string sortingLayerName = "Default";
         [Tooltip("바닥 쪽 연출 (캐릭터보다 뒤)")]
+        [SerializeField] private string backSortingLayer = "Default";
         [SerializeField] private int backOrder = -1;
         [Tooltip("앞쪽 연출 (캐릭터보다 앞)")]
+        [SerializeField] private string frontSortingLayer = "Default";
         [SerializeField] private int frontOrder = 100;
 
         [Header("선택")]
@@ -46,6 +47,17 @@ namespace JCY.CombatFX
             set => screenKick = value;
         }
 
+        /// <summary>코드로 만들 때 설정을 넣는다 (게임 연결용).</summary>
+        public void Configure(Material layer, Material hit, string backLayer, int back, string frontLayer, int front)
+        {
+            layerMaterial = layer;
+            hitMaterial = hit;
+            backSortingLayer = backLayer;
+            backOrder = back;
+            frontSortingLayer = frontLayer;
+            frontOrder = front;
+        }
+
         private void Awake()
         {
             if (Instance == null) Instance = this;
@@ -65,7 +77,8 @@ namespace JCY.CombatFX
         /// <param name="casterFeet">캐릭터 발밑 위치</param>
         /// <param name="facingRight">캐릭터가 오른쪽을 보는지</param>
         /// <param name="targets">적 (아군 지원 스킬이면 아군). 최소 1명.</param>
-        public JCY_CombatFxInstance Play(int unitId, bool isSkill, Vector3 casterFeet, bool facingRight, IList<JCY_FxTarget> targets)
+        /// <param name="pixelScale">연출 크기 배율. 캐릭터 그림이 2배로 커져 있으면 2.</param>
+        public JCY_CombatFxInstance Play(int unitId, bool isSkill, Vector3 casterFeet, bool facingRight, IList<JCY_FxTarget> targets, float pixelScale = 1f)
         {
             if (!JCY_CombatPlan.HasUnit(unitId))
             {
@@ -82,16 +95,17 @@ namespace JCY.CombatFX
             var list = new List<JCY_FxTarget>(targets);
             var local = new List<Vector2>(list.Count);
             float facing = facingRight ? 1f : -1f;
+            float ppu = JCY_CombatFxPalette.FxPixelsPerUnit / Mathf.Max(0.01f, pixelScale);
             foreach (var target in list)
             {
                 var w = target.CurrentFeet;
-                local.Add(new Vector2(JCY_CombatPlan.CasterPoint.x + (w.x - casterFeet.x) * JCY_CombatFxPalette.FxPixelsPerUnit * facing,
-                    JCY_CombatPlan.CasterPoint.y - (w.y - casterFeet.y) * JCY_CombatFxPalette.FxPixelsPerUnit));
+                local.Add(new Vector2(JCY_CombatPlan.CasterPoint.x + (w.x - casterFeet.x) * ppu * facing,
+                    JCY_CombatPlan.CasterPoint.y - (w.y - casterFeet.y) * ppu));
             }
 
             var plan = JCY_CombatPlan.Create(unitId, isSkill, local);
             var instance = new JCY_CombatFxInstance(plan, casterFeet, facingRight, list, transform, layerMaterial,
-                sortingLayerName, backOrder, frontOrder, applyKnockback, screenKick);
+                backSortingLayer, backOrder, frontSortingLayer, frontOrder, applyKnockback, screenKick, pixelScale);
             _running.Add(instance);
             instance.Evaluate();
             return instance;

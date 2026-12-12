@@ -67,12 +67,13 @@ namespace JCY.CombatFX.Pixel
         private bool _kicked;
         private float _lastTime = -1f;
 
-        private const float Ppu = JCY_CombatFxPalette.FxPixelsPerUnit;
+        private readonly float Ppu; // 연출 픽셀 / 월드 1칸 (기본 64, 캐릭터가 2배면 32)
 
         internal JCY_CombatFxInstance(JCY_CombatPlan plan, Vector3 casterWorld, bool facingRight, List<JCY_FxTarget> targets,
-            Transform parent, Material layerMaterial, string sortingLayer, int backOrder, int frontOrder, bool applyKnockback, JCY_ScreenKick kick)
+            Transform parent, Material layerMaterial, string backLayer, int backOrder, string frontLayer, int frontOrder, bool applyKnockback, JCY_ScreenKick kick, float pixelScale = 1f)
         {
             Plan = plan;
+            Ppu = JCY_CombatFxPalette.FxPixelsPerUnit / Mathf.Max(0.01f, pixelScale);
             _casterWorld = casterWorld;
             _facing = facingRight ? 1f : -1f;
             _targets = targets;
@@ -80,13 +81,13 @@ namespace JCY.CombatFX.Pixel
             _kick = kick;
             _startTargets = plan.Targets.ToArray();
 
-            _back = new JCY_PixelLayerView("FxBack", parent, layerMaterial, sortingLayer, backOrder);
-            _front = new JCY_PixelLayerView("FxFront", parent, layerMaterial, sortingLayer, frontOrder + 1);
+            _back = new JCY_PixelLayerView("FxBack", parent, layerMaterial, backLayer, backOrder);
+            _front = new JCY_PixelLayerView("FxFront", parent, layerMaterial, frontLayer, frontOrder + 1);
             foreach (var spec in plan.Tiles)
             {
                 var run = new TileRun { Spec = spec, Def = spec.Tag == "frost" ? JCY_TileDef.Frost : JCY_TileDef.Slash };
-                run.Front = new JCY_PixelLayerView("FxTileFront_" + spec.Tag, parent, layerMaterial, sortingLayer, frontOrder);
-                if (spec.Tag == "frost") run.Back = new JCY_PixelLayerView("FxTileBack_" + spec.Tag, parent, layerMaterial, sortingLayer, backOrder + 1);
+                run.Front = new JCY_PixelLayerView("FxTileFront_" + spec.Tag, parent, layerMaterial, frontLayer, frontOrder);
+                if (spec.Tag == "frost") run.Back = new JCY_PixelLayerView("FxTileBack_" + spec.Tag, parent, layerMaterial, backLayer, backOrder + 1);
                 _tiles.Add(run);
             }
         }
