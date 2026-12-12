@@ -13,6 +13,7 @@ namespace _00_Members._JJB.Script
     public class JJBWaveManager : MonoSingleton<JJBWaveManager>
     {
         private StageData _stage;
+        
         public event Action<JJBSpawnGroup> SpawnRequested;
         public event Action<JJBWaveData, Action> OnWaveStarted;
         public event Action WaveBeginning;
@@ -24,10 +25,10 @@ namespace _00_Members._JJB.Script
         private int waveIndex;
 
         private int aliveEnemyCount;
-
+        
         public int CurrentStageNumber => _stage.stageNum-1;
         public int CurrentWaveNumber => waveIndex + 1;
-
+        
         public void Init(StageData stage)
         {
             _stage = stage;
@@ -35,17 +36,10 @@ namespace _00_Members._JJB.Script
         
         public void StartWave()
         {
-            if (_stage == null)
+            if (_stage == null || SpawnRequested == null)
             {
                 return;
             }
-
-            if (SpawnRequested == null)
-            {
-                return;
-            }
-
-            
             StartCoroutine(RunWave());
         }
 
@@ -72,6 +66,21 @@ namespace _00_Members._JJB.Script
             {
                 yield break;
             }
+            
+            if (wave is JJBInfiniteWave infiniteWave)
+            {
+                List<JJBSpawnGroup> groups = infiniteWave.GenerateGroups(CurrentWaveNumber);
+                if (groups.Count == 0) yield break;
+
+                WaveBeginning?.Invoke();
+                yield return SpawnGroups(groups);
+                yield return new WaitUntil(() => aliveEnemyCount == 0);
+
+                waveIndex++;
+                WaveCompleted?.Invoke(false);
+                OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
+                yield break;
+            }
 
             WaveBeginning?.Invoke();
             if (OnWaveStarted != null)
@@ -81,7 +90,7 @@ namespace _00_Members._JJB.Script
                 yield return new WaitUntil(() => readyToSpawn);
             }
 
-            yield return SpawnWave(wave);
+            yield return SpawnGroups(wave.SpawnGroups);
             yield return new WaitUntil(() => aliveEnemyCount == 0);
 
             if (waveIndex < waves.Count - 1)
@@ -97,10 +106,10 @@ namespace _00_Members._JJB.Script
                 OnStageCleared?.Invoke(CurrentStageNumber);
             }
         }
-
-        private IEnumerator SpawnWave(JJBWaveData wave)
+        
+        private IEnumerator SpawnGroups(IReadOnlyList<JJBSpawnGroup> groups)
         {
-            foreach (JJBSpawnGroup group in wave.SpawnGroups)
+            foreach (JJBSpawnGroup group in groups)
             {
                 if (group == null)
                 {
