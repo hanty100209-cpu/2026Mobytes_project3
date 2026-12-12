@@ -84,25 +84,57 @@ namespace JCY.CombatFX
 
         private static bool Supports(Unit caster) => caster != null && caster.Data != null && JCY_CombatPlan.HasUnit(caster.Data.ID);
 
+        private static JCY_FxTarget ProjectileTarget(JCY_CombatFxPlayer player, Unit caster,
+            JHY_HealthModule enemy, int damage, System.Action<JHY_HealthModule> afterHit = null)
+        {
+            int version = enemy.SpawnVersion;
+            return new JCY_FxTarget(enemy.transform, player.HitFlashOf(enemy.gameObject))
+            {
+                IsValid = () => enemy != null && enemy.isActiveAndEnabled && !enemy.IsDead && enemy.SpawnVersion == version,
+                OnImpact = () =>
+                {
+                    if (caster == null) return;
+                    enemy.GetDamage(caster.gameObject, damage);
+                    if (enemy != null && !enemy.IsDead && enemy.SpawnVersion == version)
+                        afterHit?.Invoke(enemy);
+                }
+            };
+        }
+
         /// <summary>평타 연출. 재생했으면 true (예전 이펙트는 건너뛰면 된다).</summary>
-        public static bool PlayBasic(Unit caster, JHY_HealthModule target)
+        public static bool PlayBasic(Unit caster, JHY_HealthModule target, int damage)
         {
             var player = Player;
             if (player == null || target == null || !Supports(caster)) return false;
             var feet = caster.FootPosition;
-            var fxTarget = new JCY_FxTarget(target.transform, player.HitFlashOf(target.gameObject));
+            var fxTarget = JCY_CombatPlan.IsRanged(caster.Data.ID)
+                ? ProjectileTarget(player, caster, target, damage)
+                : new JCY_FxTarget(target.transform, player.HitFlashOf(target.gameObject));
             return player.Play(caster.Data.ID, false, feet, target.transform.position.x >= feet.x, new[] { fxTarget }, PixelScaleOf(caster)) != null;
         }
 
         /// <summary>적에게 쓰는 스킬 연출. targets 첫 번째가 주 대상.</summary>
-        public static bool PlaySkill(Unit caster, IList<JHY_HealthModule> targets)
+        public static bool PlaySkill(Unit caster, IList<JHY_HealthModule> targets,
+            System.Func<JHY_HealthModule, int> damage = null, System.Action<JHY_HealthModule> afterHit = null)
         {
             var player = Player;
             if (player == null || targets == null || !Supports(caster)) return false;
             var feet = caster.FootPosition;
             var list = new List<JCY_FxTarget>();
-            foreach (var t in Nearest(targets, feet))
-                list.Add(new JCY_FxTarget(t.transform, player.HitFlashOf(t.gameObject)));
+            bool frostBrand = caster.Data.ID == 2012;
+            foreach (var t in frostBrand ? targets : Nearest(targets, feet))
+            {
+                if (t == null || t.IsDead) continue;
+                var fxTarget = damage == null
+                    ? new JCY_FxTarget(t.transform, player.HitFlashOf(t.gameObject))
+                    : ProjectileTarget(player, caster, t, damage(t), afterHit);
+                if (frostBrand)
+                {
+                    int version = t.SpawnVersion;
+                    fxTarget.IsValid = () => t != null && t.isActiveAndEnabled && !t.IsDead && t.SpawnVersion == version;
+                }
+                list.Add(fxTarget);
+            }
             if (list.Count == 0) return false;
             bool right = list[0].CurrentFeet.x >= feet.x;
             return player.Play(caster.Data.ID, true, feet, right, list, PixelScaleOf(caster)) != null;

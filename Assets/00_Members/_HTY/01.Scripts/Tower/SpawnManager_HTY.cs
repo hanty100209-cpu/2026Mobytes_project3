@@ -1,6 +1,7 @@
 using _00_Members._KTH._02_Scripts.Data;
 using _KTH._02_Scripts.CoreLib;
 using System.Collections.Generic;
+using _KTH._02_Scripts.Loading;
 using UnityEngine;
 
 public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
@@ -15,6 +16,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     [SerializeField] private TileHighlights_HTY _highlight;
     [SerializeField] private CanvasGroup combatTabs;
     [SerializeField] private CanvasGroup placementStartButton;
+    [SerializeField] private UnitSpawn_HTY wall;
     private readonly HashSet<MonoBehaviour> placementDrags = new();
 
     public UnitDataSO _currentUnit { get; private set; }
@@ -24,9 +26,9 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     private bool _isDraging;
     private Vector2Int _currentPos;
 
-    public void Init(IReadOnlyList<UnitDataSO> cards)
+    public void Init(StageData stage)
     {
-        foreach (var unit in cards)
+        foreach (var unit in stage.unitDataList.unitList)
         {
             if (unit == null) continue;
 
@@ -37,6 +39,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
             _towerDrager.Add(dragCompo);
         }
 
+        wall.Init(stage.wall);
         _towerDrager.ForEach(ActionSetup);
     }
 

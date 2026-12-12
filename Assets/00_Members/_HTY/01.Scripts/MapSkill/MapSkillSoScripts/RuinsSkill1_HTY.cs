@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using _JHY.Scripts;
 
-public class RuinsSkill1_HTY : MonoBehaviour
+public class RuinsSkill1_HTY : MonoBehaviour//ai사용 컴포 =-> 범위 도트데미지 구현 
 {
     [Header("오염호수 설정")]
     [SerializeField] private Vector2Int _size = new Vector2Int(3, 2);
@@ -89,6 +89,7 @@ public class RuinsSkill1_HTY : MonoBehaviour
                         {
                             _dotTimers[health] = 0f;
                             int dotDamage = Mathf.Max(1, Mathf.RoundToInt(health.Health * _maxHpPercent));
+                            MapSkillVfx_KBG.Hit(health.transform.position, true);
                             health.GetDamage(gameObject, dotDamage);
                         }
                     }

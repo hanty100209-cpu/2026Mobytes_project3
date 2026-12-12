@@ -11,6 +11,7 @@ namespace _KTH._02_Scripts.Loading
     public class StageData : ScriptableObject
     {
         public int stageNum;
+        public UnitDataSO wall;
         public Sprite previewSprite;
         public GameObject[] stage;
         public List<JJBWaveData> waveList = new();

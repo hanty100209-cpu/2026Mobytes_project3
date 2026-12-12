@@ -40,6 +40,20 @@ namespace _KTH._02_Scripts.Loading
             DontDestroyOnLoad(gameObject);
         }
 
+#if UNITY_EDITOR
+        private void Update()
+        {
+            if (UnityEngine.InputSystem.Keyboard.current?.f1Key.wasPressedThisFrame != true ||
+                dataList == null || dataList.stageList == null || dataList.stageList.Count == 0) return;
+
+            var save = SaveManager.Instance;
+            if (save == null || save.CurrentData == null) return;
+
+            UnlockThrough(dataList.stageList.Count);
+            FindAnyObjectByType<_00_Members._KTH._02_Scripts.UI.StageUI>()?.RefreshLock();
+        }
+#endif
+
         public bool IsStageUnlocked(int stageNumber)
         {
             int highest = SaveManager.Instance.CurrentData.Get(HighestUnlockedStageKey, 1);
@@ -98,9 +112,13 @@ namespace _KTH._02_Scripts.Loading
             var tower = FindAnyObjectByType<Tower>();
             if (tower == null || tower.HealthCompo == null || tower.HealthCompo.IsDead) return;
 
+            UnlockThrough(CurrentStageNum + 1);
+        }
+
+        private void UnlockThrough(int nextStage)
+        {
             var saveManager = SaveManager.Instance;
             var data = saveManager.CurrentData;
-            int nextStage = CurrentStageNum + 1;
             int highest = data.Get(HighestUnlockedStageKey, 1);
             if (nextStage <= highest) return;
 
@@ -135,7 +153,7 @@ namespace _KTH._02_Scripts.Loading
 
             OnProgressChanged?.Invoke(0.9f);
             
-            SpawnManager_HTY.Instance?.Init(CurrentStageData.unitDataList.unitList);
+            SpawnManager_HTY.Instance?.Init(CurrentStageData);
             // 전투에서는 보유 아이템 대신 복사본을 쓴다 (이어하기면 이미 쓴 개수만큼 빼고 시작)
             var battleItems = BattleResume.CreateBattleInventory(ownedItemList, pendingResume?.usedItems);
             BattleItemManager.Instance?.Init(battleItems);

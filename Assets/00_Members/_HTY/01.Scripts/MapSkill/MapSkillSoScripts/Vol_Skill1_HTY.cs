@@ -46,6 +46,7 @@ public class Vol_Skill1_HTY : MonoBehaviour, IUseSkill_HTY
 
                 if (enemyHealth != null && !enemyHealth.IsDead)
                 {
+                    MapSkillVfx_KBG.Hit(enemyHealth.transform.position);
                     enemyHealth.GetDamage(gameObject, Mathf.RoundToInt(_damageAmount));
                 }
             }

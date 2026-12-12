@@ -64,6 +64,7 @@ namespace _00_Members._Tutorial
 
         private void OnDestroy()
         {
+            TouchCameraScroll_HTY.isExternallyLocked = false;
             TutorialEvents.UseFixedCell = false;
             Unsubscribe();
         }
@@ -133,6 +134,8 @@ namespace _00_Members._Tutorial
 
             TutorialEvents.UseFixedCell = step.useFixedCell;
             TutorialEvents.FixedCell = step.fixedCell;
+            // 벽/유닛 배치 단계에서는 카메라 스크롤을 막음 (손가락은 화면 좌표, 실루엣은 월드 좌표라 스크롤하면 어긋남)
+            TouchCameraScroll_HTY.isExternallyLocked = step.useFixedCell;
             if (step.useFixedCell) ShowSilhouette(step);
         }
 
@@ -153,6 +156,7 @@ namespace _00_Members._Tutorial
             SetButtons(step, true);
 
             TutorialEvents.UseFixedCell = false;
+            TouchCameraScroll_HTY.isExternallyLocked = false;
             HideSilhouette(step);
             ui.StopFinger();
             ui.Unhighlight();
@@ -271,6 +275,7 @@ namespace _00_Members._Tutorial
 
             gameManager.SetTutorialPause(false);
             TutorialEvents.UseFixedCell = false;
+            TouchCameraScroll_HTY.isExternallyLocked = false;
             if (currentStep != null) HideSilhouette(currentStep);
             ui.Hide();
         }
