@@ -117,7 +117,9 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
                 }
 
                 _owner.RendererCompo.PlayAttack();
-                PlaySlash(target.transform.position);
+                // [JCY 전투 연출] 새 평타 연출이 나오면 예전 이펙트는 건너뛴다.
+                if (!JCY.CombatFX.JCY_CombatFxBridge.PlayBasic(_owner, target))
+                    PlaySlash(target.transform.position);
                 target.GetDamage(gameObject, AttackDamage);
                 _attackCount++;
             }
@@ -148,7 +150,12 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
             _nextSkillDamageMultiplier += bonus;
         }
 
-        public void PlayAttackEffect(Vector3 targetPos) => PlaySlash(targetPos, 2f / 12f);
+        public void PlayAttackEffect(Vector3 targetPos)
+        {
+            // [JCY 전투 연출] 스킬 연출이 따로 그려지므로 예전 발사 이펙트는 건너뛴다.
+            if (JCY.CombatFX.JCY_CombatFxBridge.Handles(_owner)) return;
+            PlaySlash(targetPos, 2f / 12f);
+        }
 
         private void PlaySlash(Vector3 targetPos, float launchDelay = 3f / 12f)
         {

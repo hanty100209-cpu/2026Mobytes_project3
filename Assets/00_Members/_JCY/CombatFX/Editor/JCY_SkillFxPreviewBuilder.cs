@@ -26,8 +26,8 @@ namespace JCY.CombatFX.EditorTools
         [MenuItem("JCY/전투 연출/현재 씬에 스킬 미리보기 추가")]
         public static void AddToOpenScene()
         {
-            var hitMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Materials/M_JCY_HitFlash.mat");
-            var layerMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Materials/M_JCY_PixelLayer.mat");
+            var hitMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Resources/JCY_CombatFX/M_JCY_HitFlash.mat");
+            var layerMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "Resources/JCY_CombatFX/M_JCY_PixelLayer.mat");
             if (hitMaterial == null || layerMaterial == null)
             {
                 EditorUtility.DisplayDialog("전투 연출", "M_JCY_HitFlash / M_JCY_PixelLayer 머티리얼을 찾지 못했어요.", "확인");
