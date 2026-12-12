@@ -27,6 +27,7 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
             GameObject drager = Instantiate(_uiPrefab, _uiParent);
             drager.GetComponent<MapSkillUI_HTY>()._myMapSkill = skill;
             drager.GetComponentInChildren<Button>().onClick.AddListener(()=>OnSelectMode(skill));
+            _selectedMode._skillUI.Add(drager.GetComponent<MapSkillUI_HTY>());
         }
     }
 

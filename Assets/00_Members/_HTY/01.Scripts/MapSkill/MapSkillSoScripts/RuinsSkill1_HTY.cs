@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using _JHY.Scripts;
 
-public class RuinsSkill1_HTY : MonoBehaviour
+public class RuinsSkill1_HTY : MonoBehaviour//ai사용 컴포 =-> 범위 도트데미지 구현 
 {
     [Header("오염호수 설정")]
     [SerializeField] private Vector2Int _size = new Vector2Int(3, 2);
