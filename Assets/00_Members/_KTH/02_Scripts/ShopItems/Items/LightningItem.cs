@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using _JHY.Scripts;
+using _KTH._02_Scripts.Shop;
 using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
 
@@ -16,8 +17,15 @@ namespace _KTH._02_Scripts.ShopItems
         private Vector2Int dropCell;
         private bool hasDropCell;
 
-        public void Init(TileHighlights_HTY sceneHighlighter)
+        private ShopItemListSO inventory;
+        private ShopItemData data;
+        private BattleItemUI slot;
+
+        public void Init(TileHighlights_HTY sceneHighlighter, ShopItemListSO items, ShopItemData item, BattleItemUI itemSlot)
         {
+            inventory = items;
+            data = item;
+            slot = itemSlot;
             highlighter = sceneHighlighter;
             tileMap = sceneHighlighter.GetComponent<TileMap_HTY>();
         }
@@ -38,7 +46,7 @@ namespace _KTH._02_Scripts.ShopItems
 
         private void ShowPreview(Vector2 worldPos)
         {
-            if (tileMap != null)
+            if (tileMap != null && inventory.CanBuy(data))
                 highlighter.ShowItemHighlight(tileMap.WorldToCell(worldPos));
         }
 
@@ -57,9 +65,10 @@ namespace _KTH._02_Scripts.ShopItems
             if (!hasDropCell) return;
             
             hasDropCell = false;
-            if (DroppedOnUI || !tileMap.Has2X2Area(dropCell) || lightningPrefab == null)
+            if (!inventory.CanBuy(data) || DroppedOnUI || !tileMap.Has2X2Area(dropCell) || lightningPrefab == null)
                 return;
             
+            slot.Init(data, inventory.SubtractCount(data));
             Vector3 first = tileMap.CellToWord(dropCell);
             Vector3 last = tileMap.CellToWord(dropCell + Vector2Int.one);
             Vector3 center = (first + last) * 0.5f;
