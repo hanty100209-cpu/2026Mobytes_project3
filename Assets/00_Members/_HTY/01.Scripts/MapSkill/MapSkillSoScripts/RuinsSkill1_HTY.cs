@@ -89,6 +89,7 @@ public class RuinsSkill1_HTY : MonoBehaviour
                         {
                             _dotTimers[health] = 0f;
                             int dotDamage = Mathf.Max(1, Mathf.RoundToInt(health.Health * _maxHpPercent));
+                            MapSkillVfx_KBG.Hit(health.transform.position, true);
                             health.GetDamage(gameObject, dotDamage);
                         }
                     }

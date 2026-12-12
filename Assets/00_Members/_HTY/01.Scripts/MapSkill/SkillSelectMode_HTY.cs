@@ -183,7 +183,8 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
 
         if (_currentSkill._spawnPrefab != null)
         {
-            Instantiate(_currentSkill._spawnPrefab, spawnWorldPos, Quaternion.identity);
+            var placed = Instantiate(_currentSkill._spawnPrefab, spawnWorldPos, Quaternion.identity);
+            MapSkillVfx_KBG.Place(placed, _currentSkill._spawnSize);
             TutorialEvents.RaiseMapSkillUsed(_currentSkill);
             foreach (var cellPos in _highlighter._selectCellList)
             {
@@ -216,6 +217,7 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai 사용 컴포 -> 친구의 코드 방
             Debug.Log($"공벞{dmgMult}, 속벞{spdMult}");
 
             targetAttack.ApplyMapSkillBuff(dmgMult, spdMult);
+            MapSkillVfx_KBG.Buff(targetAttack.Owner.transform, dmgMult < 1f);
 
             if (!_buffedUnits.Contains(targetAttack))
                 _buffedUnits.Add(targetAttack);
