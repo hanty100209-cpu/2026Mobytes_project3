@@ -2,19 +2,28 @@ using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class UnitAttackRange_HTY : MonoBehaviour,IPointerUpHandler
+public class UnitAttackRange_HTY : MonoBehaviour
 {
-    private GameObject _myRange;
+    private GameObject _myRangeObj;
     private UnitAttackBase _myUnitAttack;
+    private float _myRange;
 
     public void Init(GameObject rangeObj,UnitAttackBase attackCompo)
     {
-        _myRange = rangeObj;
+        _myRangeObj = rangeObj;
         _myUnitAttack = attackCompo;
     }
 
-    public void OnPointerUp(PointerEventData eventData)
+
+    public void Show()
     {
-        //_myRange.transform.localScale = new Vector3(_myUnitAttack,,1);
+        _myRange = _myUnitAttack.GetRange() / 2 +1;
+        _myRangeObj.transform.localScale = new Vector3(_myRange, _myRange, 1);
+        _myRangeObj.SetActive(true);
+    }
+
+    public void Hide()
+    {
+        _myRangeObj.SetActive(false);
     }
 }
