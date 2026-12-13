@@ -1,3 +1,4 @@
+using _00_Members._JJB.Script;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -12,39 +13,56 @@ public class RuinsSkill1_HTY : MonoBehaviour//ai사용 컴포 =-> 범위 도트�
     [SerializeField] private float _maxHpPercent = 0.02f;
 
     private TileMap_HTY _tileMap;
+    private JJBWaveManager _waveManager;
     private Vector2Int _originCell;
-    private List<Vector2Int> _occupyCells = new List<Vector2Int>();
 
     private Dictionary<JHY_HealthModule, float> _stayTimers = new();
     private Dictionary<JHY_HealthModule, float> _dotTimers = new();
     private HashSet<JHY_HealthModule> _currentEnemysIn = new();
-    private bool _isDestroyed;
 
-    private void Start()
+    private void OnEnable()
     {
         _tileMap = TileMap_HTY.Instance;
         _originCell = _tileMap.WorldToCell(transform.position);
-        OccupyCells();
+        _waveManager = Utility_HTY.Instance._jBaveManager;
+        if (_waveManager != null)
+            _waveManager.WaveCompleted += HandleWaveCompleted;
+
         StartCoroutine(CoCheckArea());
     }
 
-    private void OccupyCells()
-    {
-        _occupyCells.Clear();
-        for (int x = 0; x < _size.x; x++)
-        {
-            for (int y = 0; y < _size.y; y++)
-            {
-                Vector2Int cellPos = new Vector2Int(_originCell.x + x, _originCell.y + y);
-                _occupyCells.Add(cellPos);
+    private void HandleWaveCompleted(bool isFinalWave) => DestroyLake();
 
-                var cellData = _tileMap.GetCellData(cellPos);
-                if (cellData != null)
-                {
-                    cellData.currentState = CellState.Tower;
-                }
+    private void OnDisable()
+    {
+        if (_waveManager != null)
+            _waveManager.WaveCompleted -= HandleWaveCompleted;
+
+        StopAllCoroutines();
+
+        // 설치 시 예약한 영역만 반환한다. 타일 이미지와 다른 배치물은 건드리지 않는다.
+        if (_tileMap != null)
+        {
+            foreach (var cell in new RectInt(_originCell, _size).allPositionsWithin)
+            {
+                var data = _tileMap.GetCellData(cell);
+                if (data != null && data.currentState == CellState.SkillTower)
+                    data.currentState = CellState.Empty;
             }
         }
+
+        foreach (var health in _currentEnemysIn)
+        {
+            if (health != null)
+            {
+                EnemyFSM enemy = health.GetComponentInParent<EnemyFSM>();
+                if (enemy != null) enemy.RemoveSlow();
+            }
+        }
+
+        _stayTimers.Clear();
+        _dotTimers.Clear();
+        _currentEnemysIn.Clear();
     }
 
     private IEnumerator CoCheckArea()
@@ -56,7 +74,7 @@ public class RuinsSkill1_HTY : MonoBehaviour//ai사용 컴포 =-> 범위 도트�
         Vector2 boxSize = new Vector2(_size.x * 0.9f, _size.y * 0.9f);
         List<JHY_HealthModule> removedList = new();
 
-        while (!_isDestroyed)
+        while (true)
         {
             yield return wait;
 
@@ -65,20 +83,18 @@ public class RuinsSkill1_HTY : MonoBehaviour//ai사용 컴포 =-> 범위 도트�
 
             foreach (var hit in hits)
             {
-                JHY_HealthModule health = hit.GetComponentInParent<JHY_HealthModule>();
-                if (health != null)
+                var enemy = hit.GetComponentInParent<EnemyFSM>();
+                if (enemy == null || !enemy.isActiveAndEnabled) continue;
+                var health = enemy.HealthCompo;
+                if (health != null && !health.IsDead && detectFrame.Add(health))
                 {
-                    if (health.IsDead) continue;
-                    detectFrame.Add(health);
-
                     if (!_stayTimers.ContainsKey(health))
                     {
                         _stayTimers[health] = 0f;
                         _dotTimers[health] = 0f;
                         _currentEnemysIn.Add(health);
 
-                        EnemyFSM enemy = health.GetComponentInParent<EnemyFSM>();
-                        if (enemy != null) enemy.ApplySlow(0.2f);
+                        enemy.ApplySlow(0.2f);
                     }
 
                     _stayTimers[health] += _checkInterval;
@@ -88,7 +104,7 @@ public class RuinsSkill1_HTY : MonoBehaviour//ai사용 컴포 =-> 범위 도트�
                         if (_dotTimers[health] >= 1f)
                         {
                             _dotTimers[health] = 0f;
-                            int dotDamage = Mathf.Max(1, Mathf.RoundToInt(health.Health * _maxHpPercent));
+                            int dotDamage = Mathf.Max(1, Mathf.RoundToInt(health.MaxHealth * _maxHpPercent));
                             MapSkillVfx_KBG.Hit(health.transform.position, true);
                             health.GetDamage(gameObject, dotDamage);
                         }
@@ -121,30 +137,7 @@ public class RuinsSkill1_HTY : MonoBehaviour//ai사용 컴포 =-> 범위 도트�
 
     public void DestroyLake()
     {
-        if (_isDestroyed) return;
-        _isDestroyed = true;
-
-        foreach (var health in _currentEnemysIn)
-        {
-            if (health != null)
-            {
-                EnemyFSM enemy = health.GetComponentInParent<EnemyFSM>();
-                if (enemy != null) enemy.RemoveSlow();
-            }
-        }
-
-        _stayTimers.Clear();
-        _dotTimers.Clear();
-        _currentEnemysIn.Clear();
-
-        foreach (var cellPos in _occupyCells)
-        {
-            var cellData = _tileMap.GetCellData(cellPos);
-            if (cellData != null) cellData.currentState = CellState.Empty;
-            _tileMap.ResetTile(cellPos);
-        }
-
-        _occupyCells.Clear();
+        gameObject.SetActive(false);
         Destroy(gameObject);
     }
 }

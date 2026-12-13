@@ -20,7 +20,7 @@ namespace _KTH._02_Scripts.Quests
         [SerializeField] private Image claimBackground;
 
         private Quest target;
-        private Quest nextAchievement;
+        private bool refreshPending;
         private string claimedPrefix;
         private ResourceUI resourceUI;
 
@@ -37,38 +37,66 @@ namespace _KTH._02_Scripts.Quests
             claimBtn.onClick.RemoveListener(OnClaimClicked);
         }
 
-        private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
-        private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        private void OnEnable()
+        {
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            if (target != null)
+                SetUp(target);
+        }
 
-        // 언어가 바뀌면 이미 그려진 퀘스트 이름도 새 언어로 다시 쓴다
-        // (진행도 글자는 LateUpdate에서 계속 새로 그리므로 따로 처리하지 않음)
+        private void OnDisable()
+        {
+            LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+            Unsubscribe();
+        }
+
+        private void Unsubscribe()
+        {
+            if (target == null) return;
+            target.onTaskSuccessChanged -= OnProgressChanged;
+            target.onNewTaskGroup -= OnGroupChanged;
+            target.onCompleted -= OnCompleted;
+        }
+
+        // 진행도 이벤트 직후에 퀘스트 상태가 결정되므로 같은 프레임 끝에서 한 번만 갱신한다.
+        private void OnProgressChanged(Quest quest, Task_KTH task, int current, int previous) => refreshPending = true;
+        private void OnGroupChanged(Quest quest, TaskGroup current, TaskGroup previous) => refreshPending = true;
+        private void OnCompleted(Quest quest) => refreshPending = true;
+
         private void OnLocaleChanged(Locale _)
         {
             if (target != null)
-                RefreshName();
+                RefreshRow();
         }
 
         public void SetUp(Quest achievement)
         {
-            var reward = achievement.CurrentReward;
-            resourceCountText.text = reward.Quantity.ToString();
-            resourceIconImage.sprite = reward.Icon;
-
+            Unsubscribe();
             target = achievement;
-            RefreshName();
-            RefreshStatus();
+            if (isActiveAndEnabled && !target.IsComplete)
+            {
+                target.onTaskSuccessChanged += OnProgressChanged;
+                target.onNewTaskGroup += OnGroupChanged;
+                target.onCompleted += OnCompleted;
+            }
+            RefreshRow();
         }
 
-        private void RefreshName()
+        private void RefreshRow()
         {
+            refreshPending = false;
+            var reward = target.CurrentReward;
+            resourceCountText.text = reward.Quantity.ToString();
+            resourceIconImage.sprite = reward.Icon;
             var task = target.CurrentTaskGroup.Tasks[0];
             questNameText.text = task.LocalizedName;
+            RefreshStatus();
         }
 
         private void LateUpdate()
         {
-            if (target != null)
-                RefreshStatus();
+            if (refreshPending && target != null)
+                RefreshRow();
         }
 
         private void RefreshStatus()
@@ -116,21 +144,11 @@ namespace _KTH._02_Scripts.Quests
             if (target.CanAdvanceTaskGroup)
                 target.CurrentReward?.Give(target);
             
-            if (target.TryAdvanceTaskGroup())
-            {
-                QuestSystem.Instance.Save();
-                SetUp(target);
-                return;
-            }
-
-            target.Complete();
+            if (!target.TryAdvanceTaskGroup())
+                target.Complete();
 
             QuestSystem.Instance.Save();
-
-            if (nextAchievement != null)
-                SetUp(nextAchievement);
-            else
-                RefreshStatus();
+            RefreshRow();
         }
     }
 }

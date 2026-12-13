@@ -16,16 +16,18 @@ namespace _00_Members._JJB.Script.Statistics
         private float waveStartedAt = -1f;
         private float combatSeconds;
         private bool isTracking = true;
+        private JJBWaveManager waves;
 
         private void Start()
         {
             JHY_HealthModule.DamageApplied += TrackDamage;
             
-            if (JJBWaveManager.Instance != null)
+            waves = JJBWaveManager.Instance;
+            if (waves != null)
             {
-                JJBWaveManager.Instance.SpawnRequested += TrackWaveStart;
-                JJBWaveManager.Instance.OnWaveCleared += TrackWaveEnd;
-                JJBWaveManager.Instance.WaveCompleted += HandleWaveCompleted;
+                waves.SpawnRequested += TrackWaveStart;
+                waves.OnWaveCleared += TrackWaveEnd;
+                waves.WaveCompleted += HandleWaveCompleted;
             }
         }
 
@@ -33,11 +35,11 @@ namespace _00_Members._JJB.Script.Statistics
         {
             JHY_HealthModule.DamageApplied -= TrackDamage;
 
-            if (JJBWaveManager.Instance != null)
+            if (waves != null)
             {
-                JJBWaveManager.Instance.SpawnRequested -= TrackWaveStart;
-                JJBWaveManager.Instance.OnWaveCleared -= TrackWaveEnd;
-                JJBWaveManager.Instance.WaveCompleted -= HandleWaveCompleted;
+                waves.SpawnRequested -= TrackWaveStart;
+                waves.OnWaveCleared -= TrackWaveEnd;
+                waves.WaveCompleted -= HandleWaveCompleted;
             }
         }
 

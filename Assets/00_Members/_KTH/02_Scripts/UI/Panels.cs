@@ -58,7 +58,7 @@ namespace _00_Members._KTH._02_Scripts.UI
                 return;
             }
 
-            if (currentPopup == popups[index])
+            if (currentPopup == popups[index] && currentPopup.activeInHierarchy)
                 return;
 
             HideCurrentPopup();
@@ -67,7 +67,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             restingPosition = popupRect.anchoredPosition;
             restingScale = popupRect.localScale;
             var parentRect = (RectTransform)transform;
-            float slideDistance = parentRect.rect.height;
+            float slideDistance = Mathf.Min(parentRect.rect.height * 0.08f, 124f);
             popupRect.anchoredPosition = restingPosition - Vector2.up * slideDistance;
             currentPopup.SetActive(true);
             gameObject.SetActive(true);
@@ -129,10 +129,10 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private IEnumerator PlayEntrance(RectTransform popup, float slideDistance)
         {
-            const float riseDuration = 0.30f;
-            const float settleDuration = 0.14f;
+            const float riseDuration = 0.18f;
+            const float settleDuration = 0.08f;
             Vector2 start = popup.anchoredPosition;
-            float overshoot = slideDistance * 0.025f;
+            float overshoot = slideDistance * 0.055f;
             Vector2 peak = restingPosition + Vector2.up * overshoot;
             for (float elapsed = 0f; elapsed < riseDuration; elapsed += Time.unscaledDeltaTime)
             {

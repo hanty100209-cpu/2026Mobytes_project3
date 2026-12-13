@@ -32,6 +32,12 @@ public class LanguageSelector_JCY : MonoBehaviour
         var locales = LocalizationSettings.AvailableLocales.Locales;
         int current = locales.IndexOf(LocalizationSettings.SelectedLocale);
 
+        if (_dropdown.options.Count < locales.Count)
+        {
+            for (int i = _dropdown.options.Count; i < locales.Count; i++)
+                _dropdown.options.Add(new TMP_Dropdown.OptionData(locales[i].LocaleName));
+        }
+        if (current < 0) { _dropdown.interactable = true; yield break; }
         _dropdown.SetValueWithoutNotify(current);
         ChangeFlag(current);
         _dropdown.interactable = true;
@@ -39,12 +45,15 @@ public class LanguageSelector_JCY : MonoBehaviour
     
     private void OnLanguageChanged(int index)
     {
+        if (index < 0 || index >= LocalizationSettings.AvailableLocales.Locales.Count) return;
         LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.Locales[index];
         ChangeFlag(index);
     }
 
     public void ChangeFlag(int index)
     {
-        flagImage.sprite = flags[index];
+        if (flagImage == null) return;
+        flagImage.enabled = flags != null && index >= 0 && index < flags.Length && flags[index] != null;
+        if (flagImage.enabled) flagImage.sprite = flags[index];
     }
 }

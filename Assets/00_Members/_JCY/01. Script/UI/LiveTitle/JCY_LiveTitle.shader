@@ -88,6 +88,7 @@ Shader "JCY/UI/LiveTitle"
             float4 _SpriteUV;
             // x: 이미지 가로/세로 비율, y: 시간(스크립트에서 넣음)
             float4 _LiveInfo;
+            float4 _SafeY;
 
             float  _WarpCount;
             float4 _WarpRect[MAX_WARP];   // xMin, yMin, xMax, yMax (0~1, 왼쪽 아래 기준)
@@ -123,13 +124,20 @@ Shader "JCY/UI/LiveTitle"
 
             fixed4 frag(v2f IN) : SV_Target
             {
-                // 시간은 유니티 내장 _Time 사용 (재생/에디터 모두 자동 갱신)
-                float t = _Time.y;
+                float t = _LiveInfo.y;
                 float boost = max(_LiveInfo.z, 1.0);
                 float aspect = max(_LiveInfo.x, 1e-4);
 
                 // 스프라이트 기준 0~1 좌표
                 float2 n = (IN.texcoord - _SpriteUV.xy) / _SpriteUV.zw;
+                // 원화의 발끝과 왕관을 안전 영역 안에 두고 남는 공간은 잔디와 하늘로 채운다.
+                float feet = lerp(_SafeY.x, _SafeY.y, 0.242);
+                float crown = lerp(_SafeY.x, _SafeY.y, 0.955);
+                float body = (n.y - feet) / max(crown - feet, 0.01);
+                n.y = n.y < feet ? n.y * (0.23 / max(feet, 0.01))
+                    : n.y > crown ? 1.0 - (1.0 - n.y) * 0.03 / max(1.0 - crown, 0.01)
+                    : lerp(0.23, 0.97, body);
+                n.x = (n.x - 0.5) * clamp(aspect / 0.5, 0.89, 1.0) + 0.5;
                 float2 offset = 0;
 
                 [loop]

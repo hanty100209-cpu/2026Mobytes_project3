@@ -2,6 +2,7 @@ using System.Collections;
 using _JHY.Scripts;
 using _KTH._02_Scripts.Shop;
 using _KTH._02_Scripts.ShopItems;
+using csiimnida.CSILib.SoundManager.RunTime;
 using UnityEngine;
 
 namespace _00_Members._KTH._02_Scripts.ShopItems.Items
@@ -44,6 +45,7 @@ namespace _00_Members._KTH._02_Scripts.ShopItems.Items
             Vector3 impact = camera.ViewportToWorldPoint(new Vector3(0.5f, 0.52f, depth));
 
             slot.Init(data, inventory.SubtractCount(data));
+            SceneAudio.ReserveButtonFeedback();
             btn.interactable = false;
             Vector3 left = camera.ViewportToWorldPoint(new Vector3(0f, 0.52f, depth));
             Vector3 right = camera.ViewportToWorldPoint(new Vector3(1f, 0.52f, depth));
@@ -72,6 +74,7 @@ namespace _00_Members._KTH._02_Scripts.ShopItems.Items
 
             Destroy(rocket);
             rocket = null;
+            SoundManager.Instance?.PlaySound("RocketImpact");
 
             foreach (var enemy in FindObjectsByType<EnemyFSM>(FindObjectsSortMode.None))
             {

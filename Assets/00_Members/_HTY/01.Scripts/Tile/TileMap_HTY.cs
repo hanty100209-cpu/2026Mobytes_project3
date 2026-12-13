@@ -60,9 +60,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
         _offsetY = _height / 2;
 
         _wantTileMap = data.stage[0].GetComponentInChildren<Tilemap>();
-        _wantTileTree = data.stage[1].GetComponentInChildren<Tilemap>();
         BoundsInt bounds = _wantTileMap.cellBounds;
-        BoundsInt treeBounds = _wantTileTree.cellBounds;
 
         foreach (Vector3Int pos in bounds.allPositionsWithin)
         {
@@ -72,16 +70,12 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
             }
         }
 
-        foreach (Vector3Int pos in treeBounds.allPositionsWithin)
-        {
-            if (_wantTileTree.HasTile(pos))
-            {
-                _useTiles.Add(_wantTileMap.GetTile(pos));
-            }
-        }
-
         CreateTile();
-        SpawnTree();
+        if ((data.stageNum < 1 || data.stageNum > 4) && data.stage.Length > 1 && data.stage[1] != null)
+        {
+            _wantTileTree = data.stage[1].GetComponentInChildren<Tilemap>();
+            if (_wantTileTree != null) SpawnTree();
+        }
 
         if (data.navBoundyPrefab != null)
         {

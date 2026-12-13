@@ -949,8 +949,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257280
-    m_Localized: "Place un arbre de 2x2. Les unit\xE9s proches de l'arbre gagnent
-      30 % de vitesse d'attaque."
+    m_Localized: "Arbre 2\u00d72. Les alli\u00e9s proches attaquent 15 % plus vite."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257281
@@ -958,8 +957,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257282
-    m_Localized: "B\xE9nit une seule unit\xE9. La b\xE9n\xE9diction dure une vague
-      et conf\xE8re un puissant bonus (d\xE9g\xE2ts x1,5, vitesse d'attaque x1,5)."
+    m_Localized: "Un alli\u00e9 gagne 50 % de puissance et de vitesse d\u2019attaque pour cette vague."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257283
@@ -967,10 +965,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257284
-    m_Localized: "Place un lac pollu\xE9 de 3x2. Les ennemis sur les cases voisines
-      du lac sont ralentis de 20 % et, apr\xE8s 8 secondes ou plus \xE0 proximit\xE9
-      (au total), subissent des d\xE9g\xE2ts de poison (environ 2 % de leurs PV max
-      toutes les 0,5 \xE0 1 s)."
+    m_Localized: "Lac 3\u00d72. Ralentit de 20 %. Apr\u00e8s 8 s, les ennemis perdent 2 % de leurs PV max par seconde."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645888
@@ -978,8 +973,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645889
-    m_Localized: "S'applique \xE0 une unit\xE9. Ses d\xE9g\xE2ts baissent de 30 %,
-      mais sa vitesse d'attaque augmente de 200 %."
+    m_Localized: "Un alli\u00e9 attaque deux fois plus vite avec 30 % de puissance en moins."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645890
@@ -987,8 +981,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645891
-    m_Localized: "Pose un chemin verglac\xE9 de 2x3. Les ennemis qui s'y trouvent
-      sont ralentis de 20 %."
+    m_Localized: "Glace 2\u00d73. Ralentit les ennemis de 20 %."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645892
@@ -996,8 +989,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645893
-    m_Localized: "Cr\xE9e un nuage de 2x2. Les ennemis qui y entrent sont ralentis
-      de 10 % et les alli\xE9s infligent 10 % de d\xE9g\xE2ts en plus."
+    m_Localized: "Nuage 2\u00d72. Les ennemis ralentissent de 10 % et les alli\u00e9s gagnent 10 % d\u2019attaque."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645894
@@ -1005,8 +997,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645895
-    m_Localized: "Pendant une vague, le sol tremble toutes les 15 secondes. Toutes
-      les 10 secondes, inflige 20 d\xE9g\xE2ts \xE0 tous les ennemis pr\xE9sents."
+    m_Localized: "Inflige 20 d\u00e9g\u00e2ts \u00e0 tous les ennemis toutes les 10 s durant cette vague."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645896
@@ -1014,8 +1005,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645897
-    m_Localized: "Votre tour s'impr\xE8gne de l'\xE9l\xE9ment feu et lance 2 boules
-      de feu infligeant 10 d\xE9g\xE2ts toutes les 5 secondes."
+    m_Localized: "Toutes les 5 s, la base inflige 10 d\u00e9g\u00e2ts \u00e0 chacun des 2 ennemis les plus proches."
     m_Metadata:
       m_Items: []
   - m_Id: 1291738761216000
@@ -1124,6 +1114,50 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1447877171822596
     m_Localized: "Le terrain ondoie sous une chaleur br\xFBlante"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1345982436556810
+    m_Localized: "Stats"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001000
+    m_Localized: "D\u00e9g\u00e2ts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001001
+    m_Localized: "\u00c9liminations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001002
+    m_Localized: "Statistiques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001003
+    m_Localized: "Vague {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001010
+    m_Localized: "Retirer de l\u2019\u00e9quipe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001020
+    m_Localized: "Vague termin\u00e9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001021
+    m_Localized: "Re\u00e7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001022
+    m_Localized: "R\u00e9compense"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001023
+    m_Localized: "Saisissez un pseudo de 1 \u00e0 6 caract\u00e8res."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001024
+    m_Localized: "Connexion impossible. R\u00e9essayez dans un instant."
     m_Metadata:
       m_Items: []
   references:

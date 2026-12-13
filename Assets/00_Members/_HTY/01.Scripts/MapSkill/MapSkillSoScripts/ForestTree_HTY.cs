@@ -24,7 +24,7 @@ public class ForestTree_HTY : MonoBehaviour
         _waveManager = Utility_HTY.Instance._jBaveManager;
         if (_waveManager != null)
         {
-            _waveManager.OnWaveCleared += HandleWaveCleared;
+            _waveManager.WaveCompleted += HandleWaveCleared;
         }
     }
 
@@ -32,7 +32,7 @@ public class ForestTree_HTY : MonoBehaviour
     {
         if (_waveManager != null)
         {
-            _waveManager.OnWaveCleared -= HandleWaveCleared;
+            _waveManager.WaveCompleted -= HandleWaveCleared;
         }
     }
 
@@ -48,7 +48,7 @@ public class ForestTree_HTY : MonoBehaviour
         StartCoroutine(CoCheckUnits());
     }
 
-    private void HandleWaveCleared(int stageNum, int waveNum)
+    private void HandleWaveCleared(bool victory)
     {
         DestroyTree();
     }
@@ -99,7 +99,7 @@ public class ForestTree_HTY : MonoBehaviour
                         if (!_currentUnitsBuff.Contains(unitObj))
                         {
                             _currentUnitsBuff.Add(unitObj);
-                            unit.AttackCompo.ApplyMapSkillBuff(1, _buffMultiplier);
+                            unit.AttackCompo.SetTreeSpeedMultiplier(_buffMultiplier);
                             Debug.Log($"{unitObj.name}에게 {_buffMultiplier}배 버프 적용");
                         }
                     }
@@ -117,7 +117,7 @@ public class ForestTree_HTY : MonoBehaviour
                 {
                     if (unitObj.TryGetComponent(out Unit unit))
                     {
-                        unit.AttackCompo.ResetMapSkillBuff();
+                        unit.AttackCompo.SetTreeSpeedMultiplier(1f);
                         Debug.Log($"{unitObj.name} 버프 해제");
                     }
                     unitsToRemove.Add(unitObj);
@@ -159,7 +159,7 @@ public class ForestTree_HTY : MonoBehaviour
         {
             if (unitObj != null && unitObj.TryGetComponent(out Unit unit))
             {
-                unit.AttackCompo.ResetMapSkillBuff();
+                unit.AttackCompo.SetTreeSpeedMultiplier(1f);
                 Debug.Log($"{unitObj.name} 버프 해제");
             }
         }
@@ -168,7 +168,7 @@ public class ForestTree_HTY : MonoBehaviour
         foreach (var cellPos in _occupyCells)
         {
             var cellData = _tileMap.GetCellData(cellPos);
-            if (cellData != null) cellData.currentState = CellState.Empty;
+            if (cellData?.currentState == CellState.SkillTower) cellData.currentState = CellState.Empty;
             _tileMap.ResetTile(cellPos);
         }
         _occupyCells.Clear();

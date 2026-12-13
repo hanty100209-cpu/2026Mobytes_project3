@@ -1,8 +1,11 @@
 using _00_Members._JCY._01._Script.Gacha;
 using _00_Members._KTH._02_Scripts.Data;
 using GoogleMobileAds.Api;
+using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 using AdReward = GoogleMobileAds.Api.Reward;
 
@@ -22,11 +25,35 @@ public class AdvTester_JCY : MonoBehaviour
 
     [SerializeField] private Button showAdButton;
     [SerializeField] private TextMeshProUGUI statusText;
+    [SerializeField] private Image rewardIcon;
     [SerializeField] private UnitDataSO rewardSo;
 
     // ── 내부 상태 ──
     private RewardedAd _rewardedAd;
     private bool _isLoading;
+    private bool showing;
+    private bool received;
+
+    private void OnEnable()
+    {
+        if (showAdButton == null || rewardSo == null) return;
+        if (rewardIcon != null) rewardIcon.sprite = rewardSo.Visual.Icon;
+        LocalizationSettings.SelectedLocaleChanged += RefreshReward;
+        RefreshReward(null);
+    }
+
+    private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= RefreshReward;
+
+    private void RefreshReward(Locale _)
+    {
+        if (statusText != null)
+            statusText.text = received ? L10n.Get("ad_earned", "획득 완료") : rewardSo.LocalizedName;
+    }
+
+    private void SetReady(bool ready)
+    {
+        if (showAdButton != null) showAdButton.interactable = ready && !received && rewardSo != null;
+    }
     // 로드된 광고를 보관하는 변수
 
     // ─────────────────────────────────────────────
@@ -34,13 +61,15 @@ public class AdvTester_JCY : MonoBehaviour
     // ─────────────────────────────────────────────
     private void Start()
     {
+        if (showAdButton == null || rewardSo == null) return;
         // 광고 이벤트를 Unity 메인 스레드에서 실행 (UI·GameObject를 안전하게 다룰 수 있음)
+        SetReady(false);
         MobileAds.RaiseAdEventsOnUnityMainThread = true;
 
         MobileAds.Initialize((InitializationStatus initStatus) =>
         {
             Debug.Log("Google Mobile Ads 초기화 완료");
-            LoadRewardedAd();   // 초기화가 끝난 뒤에 첫 광고를 미리 로드
+            if (this != null) LoadRewardedAd();   // 초기화가 끝난 뒤에 첫 광고를 미리 로드
         });
     }
 
@@ -49,6 +78,11 @@ public class AdvTester_JCY : MonoBehaviour
     // ─────────────────────────────────────────────
     public void LoadRewardedAd()
     {
+        if (this == null || _isLoading || showAdButton == null || rewardSo == null) return;
+        showing = false;
+        SetReady(false);
+        _isLoading = true;
+        CancelInvoke(nameof(LoadRewardedAd));
         // 이전 광고 객체가 남아 있으면 정리 (메모리 누수 방지)
         if (_rewardedAd != null)
         {
@@ -63,8 +97,11 @@ public class AdvTester_JCY : MonoBehaviour
 
         RewardedAd.Load(AdUnitId, adRequest, (RewardedAd ad, LoadAdError error) =>
         {
+            if (this == null) { ad?.Destroy(); return; }
+            _isLoading = false;
             if (error != null || ad == null)
             {
+                Invoke(nameof(LoadRewardedAd), 15f);
                 Debug.LogError("보상형 광고 로드 실패: " + error);
                 return;
             }
@@ -73,6 +110,7 @@ public class AdvTester_JCY : MonoBehaviour
 
             _rewardedAd = ad;                 // ★ 꼭 저장해야 나중에 Show 가능
             RegisterEventHandlers(_rewardedAd);
+            SetReady(true);
         });
     }
 
@@ -81,17 +119,21 @@ public class AdvTester_JCY : MonoBehaviour
     // ─────────────────────────────────────────────
     public void ShowRewardedAd()
     {   
+        if (showing || received || rewardSo == null) return;
         if (_rewardedAd != null && _rewardedAd.CanShowAd())
         {
+            showing = true;
+            SetReady(false);
             _rewardedAd.Show((AdReward  reward) =>
             {
                 // 사용자가 광고를 끝까지 봐서 보상을 받을 자격이 생김
                 Debug.Log($"보상 획득: {reward.Amount} {reward.Type}");
-                GiveReward(reward);
+                if (this != null) GiveReward(reward);
             });
         }
         else
         {
+            LoadRewardedAd();
             Debug.Log("광고가 아직 준비되지 않았습니다.");
         }
     }
@@ -99,7 +141,19 @@ public class AdvTester_JCY : MonoBehaviour
     // 실제 게임 보상 처리
     private void GiveReward(AdReward  reward)
     { 
+        if (received) return;
+        received = true;
         GachaManager_JCY.Instance._charactorCollector.Collect(rewardSo);
+        StartCoroutine(ShowReceipt());
+    }
+
+    private IEnumerator ShowReceipt()
+    {
+        RefreshReward(null);
+        yield return new WaitForSecondsRealtime(1.6f);
+        received = false;
+        RefreshReward(null);
+        SetReady(!showing && _rewardedAd != null && _rewardedAd.CanShowAd());
     }
 
     // ─────────────────────────────────────────────

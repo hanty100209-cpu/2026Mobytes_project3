@@ -2,7 +2,6 @@ using _00_Members._JJB.Script.Wave;
 using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using System;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace _00_Members._JJB.Script
 {
@@ -14,6 +13,8 @@ namespace _00_Members._JJB.Script
         [SerializeField] private Transform[] spawnPoints;
         [SerializeField] private Transform bossSpawnPoint;
         [SerializeField] private Transform tower;
+
+        private int nextLane;
 
         private void OnEnable()
         {
@@ -64,7 +65,9 @@ namespace _00_Members._JJB.Script
                 return null;
             }
 
-            return spawnPoints[Random.Range(0, spawnPoints.Length)];
+            var point = spawnPoints[nextLane];
+            nextLane = (nextLane + 1) % spawnPoints.Length;
+            return point;
         }
 
         private void HandleEnemyKilled()

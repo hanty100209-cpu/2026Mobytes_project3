@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using csiimnida.CSILib.SoundManager.RunTime;
 using _00_Members._JJB.Script;
 using TMPro;
 using UnityEngine;
@@ -135,9 +136,11 @@ namespace _01_Scripts.UI
                 });
             for (int i = 0; i < coinCount; i++)
             {
+                bool firstCoin = i == 0;
                 long share = (long)reward * (i + 1) / coinCount - (long)reward * i / coinCount;
                 var flight = FlyQuestCoin(layer, icon, origin, i).AppendCallback(() =>
                 {
+                    if (firstCoin) SoundManager.Instance?.PlaySound("GoldArrival");
                     remaining -= share;
                     pendingQuestGold -= share;
                     UpdateAmount(questGold);

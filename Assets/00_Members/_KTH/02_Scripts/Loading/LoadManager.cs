@@ -76,7 +76,7 @@ namespace _KTH._02_Scripts.Loading
 
             pendingResume = resume ? BattleResume.Get(stageNumber) : null;
             if (pendingResume == null)
-                BattleResume.Discard(ownedItemList);   // 새로하기(재시작 포함): 이전 기록 정리
+                BattleResume.Discard(ownedItemList, stageNumber);   // 새로하기(재시작 포함): 이전 기록 정리
 
             IsTutorial = false;
             CurrentStageNum = stageNumber;

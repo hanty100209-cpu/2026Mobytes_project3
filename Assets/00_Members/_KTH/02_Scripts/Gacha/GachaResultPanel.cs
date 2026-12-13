@@ -35,6 +35,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         public void Show(IReadOnlyList<UnitDataSO> results)
         {
             StopAllCoroutines();
+            SceneAudio.PlayButtonFeedback("GachaStart");
 
             singleCard.Hide();
             tenCards.ForEach(c => c.Hide());
@@ -71,19 +72,21 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
         private void RevealAll()
         {
+            SceneAudio.ReserveButtonFeedback();
             actionButton.interactable = false;
             StartCoroutine(OpenRemainingCards());
         }
 
         private IEnumerator OpenRemainingCards()
         {
+            var batchSounds = new HashSet<string>();
             var delay = new WaitForSeconds(revealInterval);
             foreach (var card in activeCards)
             {
                 if (!card.CanOpen)
                     continue;
 
-                card.Open();
+                card.OpenInBatch(batchSounds);
                 yield return delay;
             }
         }

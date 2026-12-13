@@ -1,3 +1,4 @@
+using _00_Members._JJB.Script;
 using _00_Members._KTH._02_Scripts.Units;
 using System.Collections;
 using System.Collections.Generic;
@@ -10,31 +11,61 @@ public class SnowSkill2_HTY : MonoBehaviour
     [SerializeField] private float _checkInterval = 0.2f;
 
     private TileMap_HTY _tileMap;
+    private JJBWaveManager _waveManager;
     private Vector2Int _originCell;
-    private List<Vector2Int> _occupyCells = new List<Vector2Int>();
 
     private HashSet<GameObject> _inEnemy = new();
     private HashSet<GameObject> _inUnits = new();
-    private bool _isDestroyed;
 
-    private void Start()
+    private void OnEnable()
     {
         _tileMap = TileMap_HTY.Instance;
         _originCell = _tileMap.WorldToCell(transform.position);
-        RegisCells();
+        _waveManager = Utility_HTY.Instance._jBaveManager;
+        if (_waveManager != null)
+            _waveManager.WaveCompleted += HandleWaveCompleted;
+
         StartCoroutine(CoCheckArea());
     }
 
-    private void RegisCells()
+    private void HandleWaveCompleted(bool isFinalWave) => DestroySnowCloud();
+
+    private void OnDisable()
     {
-        _occupyCells.Clear();
-        for (int x = 0; x < _size.x; x++)
+        if (_waveManager != null)
+            _waveManager.WaveCompleted -= HandleWaveCompleted;
+
+        StopAllCoroutines();
+
+        // 설치 시 예약한 영역만 반환한다. 타일 이미지와 다른 배치물은 건드리지 않는다.
+        if (_tileMap != null)
         {
-            for (int y = 0; y < _size.y; y++)
+            foreach (var cell in new RectInt(_originCell, _size).allPositionsWithin)
             {
-                _occupyCells.Add(new Vector2Int(_originCell.x + x, _originCell.y + y));
+                var data = _tileMap.GetCellData(cell);
+                if (data != null && data.currentState == CellState.SkillTower)
+                    data.currentState = CellState.Empty;
             }
         }
+
+        foreach (var enemyObj in _inEnemy)
+        {
+            if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
+            {
+                enemy.RemoveSlow();
+            }
+        }
+
+        foreach (var unitObj in _inUnits)
+        {
+            if (unitObj != null && unitObj.TryGetComponent(out Unit unit) && unit.AttackCompo != null)
+            {
+                unit.AttackCompo.ResetMapSkillBuff();
+            }
+        }
+
+        _inEnemy.Clear();
+        _inUnits.Clear();
     }
 
     private IEnumerator CoCheckArea()
@@ -50,7 +81,7 @@ public class SnowSkill2_HTY : MonoBehaviour
         List<GameObject> removeEnemy = new();
         List<GameObject> removeUnits = new();
 
-        while (!_isDestroyed)
+        while (true)
         {
             yield return wait;
 
@@ -76,7 +107,7 @@ public class SnowSkill2_HTY : MonoBehaviour
                 }
 
                 Unit unit = hit.GetComponentInParent<Unit>();
-                if (unit != null)
+                if (unit != null && unit.AttackCompo != null)
                 {
                     GameObject unitObj = unit.gameObject;
                     currentAllies.Add(unitObj);
@@ -115,7 +146,7 @@ public class SnowSkill2_HTY : MonoBehaviour
 
             foreach (var unitObj in removeUnits)
             {
-                if (unitObj != null && unitObj.TryGetComponent(out Unit unit))
+                if (unitObj != null && unitObj.TryGetComponent(out Unit unit) && unit.AttackCompo != null)
                 {
                     unit.AttackCompo.ResetMapSkillBuff();
                 }
@@ -126,28 +157,7 @@ public class SnowSkill2_HTY : MonoBehaviour
 
     public void DestroySnowCloud()
     {
-        if (_isDestroyed) return;
-        _isDestroyed = true;
-
-        foreach (var enemyObj in _inEnemy)
-        {
-            if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
-            {
-                enemy.RemoveSlow();
-            }
-        }
-
-        foreach (var unitObj in _inUnits)
-        {
-            if (unitObj != null && unitObj.TryGetComponent(out Unit unit))
-            {
-                unit.AttackCompo.ResetMapSkillBuff();
-            }
-        }
-
-        _inEnemy.Clear();
-        _inUnits.Clear();
-        _occupyCells.Clear();
+        gameObject.SetActive(false);
         Destroy(gameObject);
     }
 }

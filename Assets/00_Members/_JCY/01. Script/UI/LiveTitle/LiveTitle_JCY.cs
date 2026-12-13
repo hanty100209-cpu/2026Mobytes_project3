@@ -89,6 +89,7 @@ public class LiveTitle_JCY : MonoBehaviour, IMaterialModifier
 
     static readonly int SpriteUVId = Shader.PropertyToID("_SpriteUV");
     static readonly int LiveInfoId = Shader.PropertyToID("_LiveInfo");
+    static readonly int SafeYId = Shader.PropertyToID("_SafeY");
     static readonly int WarpCountId = Shader.PropertyToID("_WarpCount");
     static readonly int WarpRectId = Shader.PropertyToID("_WarpRect");
     static readonly int WarpParamId = Shader.PropertyToID("_WarpParam");
@@ -164,7 +165,6 @@ public class LiveTitle_JCY : MonoBehaviour, IMaterialModifier
     void Update()
     {
         if (material == null) return;
-        if (Application.isPlaying) PushStatic(); // 재생 중 인스펙터에서 바꿔도 바로 보이게
         PushTime();
     }
 
@@ -196,6 +196,11 @@ public class LiveTitle_JCY : MonoBehaviour, IMaterialModifier
         var rt = (RectTransform)transform;
         float aspect = rt.rect.height > 0.01f ? rt.rect.width / rt.rect.height : 1f;
         material.SetVector(LiveInfoId, new Vector4(aspect, CurrentTime(), testBoost, 0));
+        var safe = Screen.safeArea;
+        float height = Mathf.Max(1, Screen.height);
+        material.SetVector(SafeYId, safe.height > 0
+            ? new Vector4(safe.yMin / height, safe.yMax / height, 0, 0)
+            : new Vector4(0, 1, 0, 0));
 
         // 스프라이트가 아틀라스에 들어가 있어도 맞도록 매번 UV 영역을 갱신
         Vector4 uv = new Vector4(0, 0, 1, 1);
