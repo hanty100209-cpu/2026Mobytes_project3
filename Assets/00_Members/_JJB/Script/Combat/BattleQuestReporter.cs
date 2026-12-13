@@ -29,7 +29,7 @@ namespace _00_Members._JJB.Script
         private void OnEnable()
         {
             waveManager.WaveBeginning += BeginWave;
-            waveManager.OnWaveCleared += ReportWaveClear;
+            waveManager.WaveCompleted += ReportWaveClear;
             coreHealth.OnDamaged += MarkCoreDamage;
             if (enemySpawner != null)
                 enemySpawner.EnemyKilled += ReportEnemyKill;
@@ -38,7 +38,7 @@ namespace _00_Members._JJB.Script
         private void OnDisable()
         {
             waveManager.WaveBeginning -= BeginWave;
-            waveManager.OnWaveCleared -= ReportWaveClear;
+            waveManager.WaveCompleted -= ReportWaveClear;
             coreHealth.OnDamaged -= MarkCoreDamage;
             if (enemySpawner != null)
                 enemySpawner.EnemyKilled -= ReportEnemyKill;
@@ -52,10 +52,10 @@ namespace _00_Members._JJB.Script
         {
             coreTookDamage = false;
             var loader = FindAnyObjectByType<LoadManager>();
-            if (loader != null && loader.IsTutorial) return; 
+            trackingWave = loader == null || !loader.IsTutorial;
+            if (!trackingWave) return;
             loadedStage = loader != null && loader.CurrentStageNum > 0
                 ? loader.CurrentStageNum : waveManager.CurrentStageNumber;
-            trackingWave = true;
         }
 
         private void ReportEnemyKill()
@@ -74,7 +74,8 @@ namespace _00_Members._JJB.Script
                 coreTookDamage = true;
         }
 
-        private void ReportWaveClear(int stage, int wave)
+        // 마지막 웨이브도 포함한다. false는 패배가 아니라 다음 웨이브가 있다는 뜻이다.
+        private void ReportWaveClear(bool isLastWave)
         {
             if (!trackingWave) return;
             trackingWave = false;

@@ -17,8 +17,12 @@ namespace _00_Members._Tutorial
         private const string HighestUnlockedStageKey = "HighestUnlockedStage";
 
 #if UNITY_EDITOR
-        public const string EditorSkipKey = "Tutorial_EditorSkip";
-        public static bool EditorSkip => UnityEditor.EditorPrefs.GetBool(EditorSkipKey, false);
+        private const string EditorSkipKey = "Mobytes.Tutorial.Skip";
+        public static bool EditorSkip
+        {
+            get => UnityEditor.SessionState.GetBool(EditorSkipKey, false);
+            set => UnityEditor.SessionState.SetBool(EditorSkipKey, value);
+        }
 #endif
 
         public static TutorialStage Current
@@ -31,7 +35,7 @@ namespace _00_Members._Tutorial
                 var data = SaveManager.Instance.CurrentData;
                 if (!data.Has(Key))
                 {
-                    return data.Has(HighestUnlockedStageKey) ? TutorialStage.Done : TutorialStage.Battle;
+                    return data.Get(HighestUnlockedStageKey, 1) > 1 ? TutorialStage.Done : TutorialStage.Battle;
                 }
 
                 return (TutorialStage)data.Get(Key, 0);

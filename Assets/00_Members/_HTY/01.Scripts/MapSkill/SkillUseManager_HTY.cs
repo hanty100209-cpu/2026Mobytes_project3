@@ -17,23 +17,31 @@ public class SkillUseManager_HTY : MonoSingleton<SkillUseManager_HTY>
 
     public void Init(StageData stage)
     {
-        foreach(var item in stage.mapSkill)
-        {
-            _skillList.Add(item);
-        }
         _selectedMode = GetComponent<SkillSelectMode_HTY>();
-        foreach (var skill in _skillList)
+        foreach (var oldView in _selectedMode._skillUI)
         {
+            if (oldView == null) continue;
+            oldView.gameObject.SetActive(false);
+            Destroy(oldView.gameObject);
+        }
+        _selectedMode._skillUI.Clear();
+        _skillList.Clear();
+        if (stage.mapSkill == null) return;
+        foreach (var skill in stage.mapSkill)
+        {
+            if (skill == null || _skillList.Contains(skill)) continue;
+            _skillList.Add(skill);
             GameObject drager = Instantiate(_uiPrefab, _uiParent);
-            drager.GetComponent<MapSkillUI_HTY>()._myMapSkill = skill;
-            drager.GetComponentInChildren<Button>().onClick.AddListener(()=>OnSelectMode(skill));
-            _selectedMode._skillUI.Add(drager.GetComponent<MapSkillUI_HTY>());
+            var view = drager.GetComponent<MapSkillUI_HTY>();
+            view._myMapSkill = skill;
+            view.Init();
+            drager.GetComponentInChildren<Button>(true).onClick.AddListener(() => OnSelectMode(skill));
+            _selectedMode._skillUI.Add(view);
         }
     }
 
     public void OnSelectMode(MapSkillSO_HTY skillSo)
     {
-        Debug.Log(skillSo._useType);
         _selectedMode.OnSelectMode(skillSo);
 
     }

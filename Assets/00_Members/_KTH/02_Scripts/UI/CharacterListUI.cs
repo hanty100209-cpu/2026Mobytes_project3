@@ -81,6 +81,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             int ownedCount = _charactorCollector.GetDuplicateCount(unit.ID);
 
+            characterInfo.SetFormationAction(deckUI != null && deckUI.IsUnitInDeck(unit));
             characterInfo.SetEnhancementRequirement(unit, ownedCount, CharactorCollector.RequiredDuplicates);
             characterInfo.ShowInfo(unitList, unit, _charactorCollector.GetEnhancementStage(unit.ID));
         }

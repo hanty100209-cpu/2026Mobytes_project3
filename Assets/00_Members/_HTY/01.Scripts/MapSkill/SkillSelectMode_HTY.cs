@@ -1,286 +1,259 @@
-using System.Collections.Generic;
+Ôªøusing System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using _00_Members._KTH._02_Scripts.Units.UnitComponent;
 using _00_Members._Tutorial;
+using System.Collections;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using _00_Members._JJB.Script;
 
-public class SkillSelectMode_HTY : MonoBehaviour//ai ªÁøÎ ƒƒ∆˜ -> ƒ£±∏¿« ƒ⁄µÂ πÊΩƒ¿∏∑Œ Ω∫≈©∏≥∆Æ ∫Ø»Ø«œ±‚ ¿ß«ÿ & ¥Ÿ∏• ªÁøÎπÊΩƒ ±∏«ˆ
+public class SkillSelectMode_HTY : MonoBehaviour//ai ÏÇ¨Ïö© Ïª¥Ìè¨ -> ÏπúÍµ¨Ïùò ÏΩîÎìú Î∞©ÏãùÏúºÎ°ú Ïä§ÌÅ¨Î¶ΩÌä∏ Î≥ÄÌôòÌïòÍ∏∞ ÏúÑÌï¥ & Îã§Î•∏ ÏÇ¨Ïö©Î∞©Ïãù Íµ¨ÌòÑ
 {
-    [Header("¡¶∞≈«“ ø¿∫Í¡ß∆Æ")]
-    public List<GameObject> _setActiveObj;
+    [Header("Ï†úÍ±∞Ìï† Ïò§Î∏åÏ†ùÌä∏")]
+    public List<GameObject> _setActiveObj = new();
 
-    [Header("« ø‰ ƒƒ∆˜≥Õ∆Æ")]
+    [Header("ÌïÑÏöî Ïª¥Ìè¨ÎÑåÌä∏")]
     [SerializeField] private TileHighlights_HTY _highlighter;
     [SerializeField] private TowerGhost_HTY _towerGhost;
     [SerializeField] private TileMap_HTY _tileMap;
 
-    [Header("¡Ôπﬂ«¸ Ω∫≈≥")]
+    [Header("Ï¶âÎ∞úÌòï Ïä§ÌÇ¨")]
     [SerializeField] private Vol_Skill1_HTY fireFieldSkill;
     [SerializeField] private Vol_Skill2_HTY fireBallSkill;
 
     private MapSkillSO_HTY _currentSkill;
-    public bool IsSelecting { get; private set; } = false;
-    private bool _isDragging = false;
-    private bool _waitForRelease = false;
-    private UnitAttackBase _hoveredUnit;
+    public bool IsSelecting => _currentSkill != null;
+    public List<MapSkillUI_HTY> _skillUI { get; } = new();
     private readonly List<UnitAttackBase> _buffedUnits = new();
-    public List<MapSkillUI_HTY> _skillUI { get; set; } = new();
+    private readonly List<GameObject> hidden = new();
+    private readonly List<RaycastResult> hits = new();
+    private JJBWaveManager waves;
+    private SpawnManager_HTY placement;
+    private MessgeManager_HTY message;
+    private Coroutine notice;
+    private bool dragging;
+    private int selectedFrame;
+    private static SkillSelectMode_HTY selecting;
+    private static int releasedFrame = -1;
 
+    // Ïä§ÌÇ¨ÏùÑ ÎÜìÏùÄ ÌÑ∞ÏπòÎ°ú Ïú†Îãõ Ïù¥ÎèôÏù¥ÎÇò Ï†ïÎ≥¥Ï∞ΩÍπåÏßÄ Ïó¥Î¶¨ÏßÄ ÏïäÍ≤å ÌïúÎã§.
+    public static bool BlocksUnitInput => selecting != null || releasedFrame == Time.frameCount;
 
     private void OnEnable()
     {
-        if (Utility_HTY.Instance != null && Utility_HTY.Instance._jBaveManager != null)
-            Utility_HTY.Instance._jBaveManager.OnWaveCleared += HandleWaveCleared;
+        waves = FindAnyObjectByType<JJBWaveManager>();
+        if (waves != null) waves.WaveCompleted += HandleWaveCompleted;
+        placement = FindAnyObjectByType<SpawnManager_HTY>();
+        message = FindAnyObjectByType<MessgeManager_HTY>();
     }
 
     private void OnDisable()
     {
-        TouchCameraScroll_HTY.isExternallyLocked = false;
-        if (Utility_HTY.Instance != null && Utility_HTY.Instance._jBaveManager != null)
-            Utility_HTY.Instance._jBaveManager.OnWaveCleared -= HandleWaveCleared;
+        if (waves != null) waves.WaveCompleted -= HandleWaveCompleted;
+        OffSelectMode();
+        ClearNotice();
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused) OffSelectMode();
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) OffSelectMode();
     }
 
     private void Update()
     {
-        if (!IsSelecting || _currentSkill == null) return;
-
+        if (!IsSelecting || selectedFrame == Time.frameCount) return;
         var pointer = Pointer.current;
-        if (pointer == null) return;
-
-        if (_waitForRelease)
+        if (pointer == null)
         {
-            if (!pointer.press.isPressed)
-            {
-                _waitForRelease = false;
-            }
-            return;
-        }
-        #region µÂ∑°±◊ & µÂ∑”
-        if (pointer.press.wasPressedThisFrame)
-        {
-            _isDragging = true;
-
-            if (_currentSkill._useType == SkillUseType.Spawn && _towerGhost != null)
-            {
-                _towerGhost.ShowGhost();
-            }
-        }
-
-        if (_isDragging && pointer.press.isPressed)
-        {
-            Vector2 worldPos = GetWorldPosition();
-
-            if (_currentSkill._useType == SkillUseType.Spawn)
-            {
-                UpdateSpawnDrag(worldPos);
-            }
-            else if (_currentSkill._useType == SkillUseType.Unit)
-            {
-                UpdateUnitDrag(worldPos);
-            }
-        }
-        else if (pointer.press.wasReleasedThisFrame && _isDragging)
-        {
-            _isDragging = false;
-            Vector2 worldPos = GetWorldPosition();
-
-            if (_currentSkill._useType == SkillUseType.Spawn)
-            {
-                TrySpawn();
-            }
-            else if (_currentSkill._useType == SkillUseType.Unit)
-            {
-                TryApplyUnitBuff(worldPos);
-            }
-
             OffSelectMode();
-        }
-        #endregion
-    }
-    public void OnSelectMode(MapSkillSO_HTY skillSo)
-    {
-        if (skillSo == null || ResourceManager.Instance.BattleCoins < skillSo._cost) return;
-        _currentSkill = skillSo;
-
-
-        if (skillSo._useType == SkillUseType.CheckUse)
-        {
-            if (skillSo._isFireBall ? fireBallSkill == null || fireBallSkill.IsActive : fireFieldSkill == null) return;
-            if (!ResourceManager.Instance.SpendBattleCoins(skillSo._cost)) return;
-            UseSkill(skillSo);
-            TutorialEvents.RaiseMapSkillUsed(skillSo);
             return;
         }
 
-        IsSelecting = true;
-        _isDragging = false;
-        _waitForRelease = true;
-        TouchCameraScroll_HTY.isExternallyLocked = true; //Ω∫≈©∑—∏µ ¿·±›øÎ¿” ∞«µÈ¡ˆ æ ±‚
-        SpawnManager_HTY.Instance.SetSpawnObj(false);
-
-        if (_setActiveObj != null)
+        bool released = pointer.press.wasReleasedThisFrame;
+        if ((pointer.press.wasPressedThisFrame || released) && OverHud(pointer))
         {
-            foreach (var obj in _setActiveObj)
-                if (obj != null) obj.SetActive(false);
+            OffSelectMode();
+            return;
+        }
+        if (pointer.press.wasPressedThisFrame) dragging = true;
+        if (!dragging) return;
+
+        // ÎìúÎ°≠ ÌîÑÎ†àÏûÑÏóêÎèÑ ÌòÑÏû¨ Ï¢åÌëúÎ°ú ÎåÄÏÉÅÍ≥º Ï†ÑÏ≤¥ ÏÑ§Ïπò ÏòÅÏó≠ÏùÑ Îã§Ïãú ÌôïÏù∏ÌïúÎã§.
+        Vector2 world = Utility_HTY.Instance._pointerPos;
+        if (_currentSkill._useType == SkillUseType.Spawn)
+        {
+            if (UpdateSpawnDrag(world) && released) TrySpawn();
+        }
+        else
+        {
+            var unit = FindUnitAt(world);
+            if (released) TryApplyUnitBuff(unit);
+            else
+            {
+                Vector2 center = unit != null ? (Vector2)unit.Owner.transform.position : world;
+                _highlighter.ShowUnitBuff(Vector2Int.RoundToInt(center), new Vector2Int(2, 2));
+            }
+        }
+        if (released || !pointer.press.isPressed) OffSelectMode();
+    }
+
+    private bool OverHud(Pointer pointer)
+    {
+        var events = EventSystem.current;
+        if (events == null) return false;
+        var data = new PointerEventData(events) { position = pointer.position.ReadValue() };
+        events.RaycastAll(data, hits);
+        foreach (var hit in hits)
+            if (hit.module is GraphicRaycaster) return true;
+        return false;
+    }
+
+    public void OnSelectMode(MapSkillSO_HTY skill)
+    {
+        if (IsSelecting || skill == null || ResourceManager.Instance.BattleCoins < skill._cost) return;
+        var view = _skillUI.Find(item => item != null && item._myMapSkill == skill);
+        if (view == null || view.Locked) return;
+
+        if (skill._useType == SkillUseType.CheckUse)
+        {
+            if (skill._isFireBall ? fireBallSkill == null || !fireBallSkill.CanActivate
+                : fireFieldSkill == null || !fireFieldSkill.isActiveAndEnabled || fireFieldSkill.IsActive) return;
+            if (FindAnyObjectByType<JJBCombatStateMachine>() == null ||
+                !ResourceManager.Instance.SpendBattleCoins(skill._cost)) return;
+            ClearNotice();
+            if (skill._isFireBall)
+            {
+                fireBallSkill.UseSkill();
+                message?.ShowBoxKey("message_mapskill_fireball", "ÌÉÄÏõåÍ∞Ä Î∂àÍΩÉÏùò ÌûòÏùÑ Ìù°ÏàòÌï©ÎãàÎã§");
+            }
+            else
+            {
+                fireFieldSkill.UseSkill();
+                message?.ShowBoxKey("message_mapskill_firefield", "ÌïÑÎìúÍ∞Ä Îú®Í±∞Ïö¥ Ïó¥Í∏∞Î°ú Ïö∏Î†ÅÏûÖÎãàÎã§");
+            }
+            notice = StartCoroutine(HideNotice());
+            CompleteSkill(skill);
+            return;
         }
 
-        if (skillSo._useType == SkillUseType.Spawn && _towerGhost != null)
+        if (!BattleDragLock.TryAcquire(this)) return;
+        ClearNotice();
+        _currentSkill = skill;
+        selecting = this;
+        selectedFrame = Time.frameCount;
+        if (skill._useType == SkillUseType.Spawn)
+            message?.ShowBoxKey("message_mapskill_place", "Íµ¨Ï°∞Î¨ºÏùÑ ÎìúÎûòÍ∑∏ & ÎìúÎ°≠ÏúºÎ°ú Î∞∞ÏπòÌïòÏÑ∏Ïöî");
+        else
+            message?.ShowBoxKey("message_mapskill_buff", "Ïú†ÎãõÏóêÍ≤å ÎìúÎûòÍ∑∏ & ÎìúÎ°≠ÏúºÎ°ú Ìö®Í≥ºÎ•º Î∂ÄÏó¨ÌïòÏÑ∏Ïöî");
+
+        if (placement != null) placement.SetSpawnObj(false);
+        foreach (var obj in _setActiveObj)
         {
-            if (skillSo._spawnPrefab != null && skillSo._spawnPrefab.TryGetComponent(out SpriteRenderer sr))
-            {
-                _towerGhost.ChangeImage(sr.sprite);
-            }
-            _towerGhost.HideGhost();
+            if (obj == null || !obj.activeSelf) continue;
+            hidden.Add(obj);
+            obj.SetActive(false);
         }
     }
 
     public void OffSelectMode()
     {
-        IsSelecting = false;
+        if (!IsSelecting) return;
         _currentSkill = null;
-        _isDragging = false;
-        _waitForRelease = false;
-        _hoveredUnit = null;
-        TouchCameraScroll_HTY.isExternallyLocked = false;
-        SpawnManager_HTY.Instance.SetSpawnObj(true);
-
-        if (_setActiveObj != null)
-        {
-            foreach (var obj in _setActiveObj)
-                if (obj != null) obj.SetActive(true);
-        }
-        _towerGhost?.HideGhost();
-        _highlighter?.TilesReset();
+        dragging = false;
+        selecting = null;
+        releasedFrame = Time.frameCount;
+        BattleDragLock.Release(this);
+        if (placement != null) placement.SetSpawnObj(true);
+        foreach (var obj in hidden)
+            if (obj != null) obj.SetActive(true);
+        hidden.Clear();
+        if (_towerGhost != null) _towerGhost.HideGhost();
+        if (_highlighter != null) _highlighter.TilesReset();
+        if (message != null) message.HideBox();
     }
 
-    private void UpdateSpawnDrag(Vector2 worldPos)
+    private bool UpdateSpawnDrag(Vector2 world)
     {
-        Vector2Int gridPos = new Vector2Int(Mathf.RoundToInt(worldPos.x), Mathf.RoundToInt(worldPos.y));
+        var size = _currentSkill._spawnSize;
+        var anchor = _tileMap.WorldToCell(world);
+        Vector2 center = _tileMap.CellToWord(anchor);
+        // ÏßùÏàò Ìè≠ÏùÄ ÏÖÄ Í≤ΩÍ≥Ñ, ÌôÄÏàò Ìè≠ÏùÄ Í∞ÄÏö¥Îç∞ ÏÖÄÏùò Ï§ëÏã¨Ïóê ÎßûÏ∂òÎã§.
+        if (size.x % 2 == 0 && world.x >= center.x) anchor.x++;
+        if (size.y % 2 == 0 && world.y >= center.y) anchor.y++;
 
+        var cells = _highlighter._selectCellList;
+        if (!_highlighter.ShowTowerHighlight(anchor, size, false) ||
+            cells.Count == 0 || cells.Count != size.x * size.y)
+        {
+            if (_towerGhost != null) _towerGhost.HideGhost();
+            return false;
+        }
         if (_towerGhost != null)
-            _towerGhost.transform.position = _tileMap.CellToWord(gridPos);
-
-        _highlighter?.ShowTowerHighlight(gridPos, _currentSkill._spawnSize, false);
-    }//≈∏øˆ
+        {
+            Vector3 midpoint = (_tileMap.CellToWord(cells[0]) + _tileMap.CellToWord(cells[^1])) * 0.5f;
+            _towerGhost.ShowSkill(_currentSkill._icon, midpoint, size);
+        }
+        return true;
+    }
 
     private void TrySpawn()
     {
-        if (_highlighter == null || _highlighter._selectCellList.Count == 0) return;
-
-        foreach (var cellPos in _highlighter._selectCellList)
-        {
-            var cellData = _tileMap.GetCellData(cellPos);
-            if (cellData == null || cellData.currentState != CellState.Empty)
-            {
-                Debug.Log("º≥ƒ° ∫“∞° ±∏ø™¿‘¥œ¥Ÿ.");
-                return;
-            }
-        }
+        var cells = _highlighter._selectCellList;
+        foreach (var pos in cells)
+            if (_tileMap.GetCellData(pos)?.currentState != CellState.Empty) return;
 
         if (_currentSkill._spawnPrefab == null || !ResourceManager.Instance.SpendBattleCoins(_currentSkill._cost)) return;
-
-        foreach(var skill in _skillUI)
-        {
-            if(skill._myMapSkill == _currentSkill)
-            {
-                skill.LockBuy();
-            }
-        }
-
+        var placed = Instantiate(_currentSkill._spawnPrefab, _tileMap.CellToWord(cells[0]), Quaternion.identity);
+        foreach (var pos in cells)
+            _tileMap.GetCellData(pos).currentState = CellState.SkillTower;
+        MapSkillVfx_KBG.Place(placed, _currentSkill._spawnSize);
         Utility_HTY.Instance.BakeNav();
-        InputSystem.ResetDevice(Pointer.current, true);
+        CompleteSkill(_currentSkill);
+    }
 
-        Vector2Int targetCell = _highlighter._selectCellList[0];
-        Vector3 spawnWorldPos = _tileMap.CellToWord(targetCell);
-
-        if (_currentSkill._spawnPrefab != null)
-        {
-            var placed = Instantiate(_currentSkill._spawnPrefab, spawnWorldPos, Quaternion.identity);
-            MapSkillVfx_KBG.Place(placed, _currentSkill._spawnSize);
-            TutorialEvents.RaiseMapSkillUsed(_currentSkill);
-            foreach (var cellPos in _highlighter._selectCellList)
-            {
-                var cellData = _tileMap.GetCellData(cellPos);
-                if (cellData != null)
-                    cellData.currentState = CellState.SkillTower;
-            }
-        }
-    }//≈∏øˆ
-
-    private void UpdateUnitDrag(Vector2 worldPos)
+    private void TryApplyUnitBuff(UnitAttackBase target)
     {
-        UnitAttackBase currentHover = FindUnitAt(worldPos);
-        if (_hoveredUnit != currentHover)
-        {
-            _hoveredUnit = currentHover;
-        }
-    }//¿Ø¥÷
+        if (target == null || !ResourceManager.Instance.SpendBattleCoins(_currentSkill._cost)) return;
+        target.ApplyMapSkillBuff(_currentSkill._attackDamage, _currentSkill._attackSpeed);
+        MapSkillVfx_KBG.Buff(target.Owner.transform, _currentSkill._attackDamage < 1f);
+        _buffedUnits.Add(target);
+        CompleteSkill(_currentSkill);
+    }
 
-    private void TryApplyUnitBuff(Vector2 worldPos)
+    private void CompleteSkill(MapSkillSO_HTY skill)
     {
-        UnitAttackBase targetAttack = FindUnitAt(worldPos);
+        foreach (var view in _skillUI)
+            if (view != null && view._myMapSkill == skill) view.LockBuy();
+        TutorialEvents.RaiseMapSkillUsed(skill);
+    }
 
-        if (targetAttack != null && ResourceManager.Instance.SpendBattleCoins(_currentSkill._cost))
-        {
-            TutorialEvents.RaiseMapSkillUsed(_currentSkill);
-            float dmgMult = _currentSkill._attackDamage;
-            float spdMult = _currentSkill._attackSpeed;
-
-            Debug.Log($"∞¯ìπ{dmgMult}, º”ìπ{spdMult}");
-
-            targetAttack.ApplyMapSkillBuff(dmgMult, spdMult);
-            MapSkillVfx_KBG.Buff(targetAttack.Owner.transform, dmgMult < 1f);
-
-            if (!_buffedUnits.Contains(targetAttack))
-                _buffedUnits.Add(targetAttack);
-            Debug.Log($"{targetAttack.name}ø°∞‘ µÂ∑”«œø© πˆ«¡ ¿˚øÎ øœ∑·!");
-            foreach (var skill in _skillUI)
-            {
-                if (skill._myMapSkill == _currentSkill)
-                {
-                    skill.LockBuy();
-                }
-            }
-        }
-        else
-        {
-            Debug.Log("µÂ∑” ¿ßƒ°ø° ¿Ø¥÷¿Ã æ¯æÓ √Îº“µ«æ˙Ω¿¥œ¥Ÿ.");
-        }
-    }//¿Ø¥÷
-
-    private void UseSkill(MapSkillSO_HTY skillSo)//¡Ôπﬂ
+    private IEnumerator HideNotice()
     {
-        if (skillSo._isFireBall)
-        {
-            fireBallSkill.UseSkill();
-            foreach (var skill in _skillUI)
-            {
-                if (skill._myMapSkill == _currentSkill)
-                {
-                    skill.LockBuy();
-                }
-            }
-        }
+        yield return new WaitForSeconds(1f);
+        notice = null;
+        if (message != null) message.HideBox();
+    }
 
-        else
-        {
-            fireFieldSkill.UseSkill();
-            foreach (var skill in _skillUI)
-            {
-                if (skill._myMapSkill == _currentSkill)
-                {
-                    skill.LockBuy();
-                }
-            }
-        }
-            
+    private void ClearNotice()
+    {
+        if (notice == null) return;
+        StopCoroutine(notice);
+        notice = null;
+        if (message != null) message.HideBox();
     }
 
     private UnitAttackBase FindUnitAt(Vector2 position)
     {
         foreach (var attack in UnitAttackBase.ActiveUnits)
         {
-            var renderer = attack.Owner?.RendererCompo;
+            if (attack == null || attack.Owner == null) continue;
+            var renderer = attack.Owner.RendererCompo;
             if (renderer == null) continue;
 
             foreach (var sprite in renderer.GetComponentsInChildren<SpriteRenderer>())
@@ -292,27 +265,15 @@ public class SkillSelectMode_HTY : MonoBehaviour//ai ªÁøÎ ƒƒ∆˜ -> ƒ£±∏¿« ƒ⁄µÂ πÊ
             }
         }
         return null;
-    }//¿Ø¥÷
+    }//Ïú†Îãõ
 
-    private Vector2 GetWorldPosition()
+    private void HandleWaveCompleted(bool victory)
     {
-        if (Utility_HTY.Instance != null)
-            return Utility_HTY.Instance._pointerPos;
-
-        if (Camera.main != null && Pointer.current != null)
-            return Camera.main.ScreenToWorldPoint(Pointer.current.position.ReadValue());
-
-        return Vector2.zero;
-    }//¿ßƒ°øÎ
-
-    private void HandleWaveCleared(int stageNum, int waveNum)
-    {
+        OffSelectMode();
         foreach (var unit in _buffedUnits)
-        {
             if (unit != null) unit.ResetMapSkillBuff();
-        }
         _buffedUnits.Clear();
-        _skillUI.ForEach((a) => a.ResetLimit());
-
-    }//ø˛¿Ã∫Í ∞ËªÍ
+        foreach (var view in _skillUI)
+            if (view != null) view.ResetLimit();
+    }
 }

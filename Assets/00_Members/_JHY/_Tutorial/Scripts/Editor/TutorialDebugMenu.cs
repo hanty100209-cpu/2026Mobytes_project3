@@ -18,6 +18,7 @@ namespace _00_Members._Tutorial
                 return;
             }
 
+            TutorialProgress.EditorSkip = false;
             SaveManager.Instance.ResetData();   // 메모리의 데이터만 비움 (서버 데이터는 안 지움)
             FirebaseAuth.DefaultInstance.SignOut();
             // 플레이를 여기서 바로 끄면 Firebase 정리가 끝나기 전에 꺼져서 에디터가 멈출 수 있으므로 직접 끄게 함
@@ -31,7 +32,7 @@ namespace _00_Members._Tutorial
         private static void ToggleSkip()
         {
             bool skip = !TutorialProgress.EditorSkip;
-            EditorPrefs.SetBool(TutorialProgress.EditorSkipKey, skip);
+            TutorialProgress.EditorSkip = skip;
             Debug.Log(skip ? "[Tutorial] 튜토리얼 건너뛰기 켜짐" : "[Tutorial] 튜토리얼 건너뛰기 꺼짐");
         }
 

@@ -1,6 +1,7 @@
 using _00_Members._KTH._02_Scripts.UI;
 using _00_Members._KTH._02_Scripts.Units;
 using _00_Members._KTH._02_Scripts.Units.UnitComponent;
+using _00_Members._Tutorial;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using static TileMap_HTY;
@@ -22,6 +23,8 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     private bool _isDrag = false;
 
+    public Vector2Int TilePos => _unitTilePos;
+
     public void InitData(Vector3 pos, TileHighlights_HTY high)
     {
         _dragCamera = Camera.main;
@@ -34,10 +37,12 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        if (SkillSelectMode_HTY.BlocksUnitInput) return;
         if (_isDrag || eventData.button != PointerEventData.InputButton.Left) return;
 
         _dragCamera = eventData.pressEventCamera;
-        if (_dragCamera == null) return;
+        if (_dragCamera == null || _unitRoot == null || _highlighter == null) return;
+        if (!BattleDragLock.TryAcquire(this)) return;
 
         Vector2 pressPoint = _dragCamera.ScreenToWorldPoint(eventData.pressPosition);
         _grabOffset = (Vector2)_unitRoot.position - pressPoint;
@@ -45,11 +50,13 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
         _isDrag = true;
         if (_attack != null) _attack.IsPlacementDragging = true;
         placementHud = FindAnyObjectByType<SpawnManager_HTY>();
-        placementHud?.SetPlacementDrag(this, true);
+        if (placementHud != null)
+        {
+            placementHud.SetPlacementDrag(this, true);
+            placementHud.SetSpawnObj(false);
+        }
         _unitPosTileChange = _unitTilePos;
         _lastHighlightPos = _unitTilePos;
-        SpawnManager_HTY.Instance.SetSpawnObj(false);
-        TouchCameraScroll_HTY.isExternallyLocked = true;
 
         _highlighter.ShowUnitChangeWall(_unitTilePos, new Vector2Int(2, 2));
         foreach (var cell in _highlighter._selectCellList)
@@ -85,8 +92,6 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
     public void OnEndDrag(PointerEventData eventData)
     {
         if (!_isDrag || eventData.pointerId != _dragPointerId) return;
-        SpawnManager_HTY.Instance.SetSpawnObj(true);
-        TouchCameraScroll_HTY.isExternallyLocked = false;
         EndDragUnit();
     }
 
@@ -100,13 +105,32 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
         if (!hasFocus && _isDrag) EndDragUnit(forceCancel: true);
     }
 
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused && _isDrag) EndDragUnit(forceCancel: true);
+    }
+
     public void EndDragUnit(bool forceCancel = false)
     {
         if (!_isDrag) return;
 
+        _isDrag = false;
+        BattleDragLock.Release(this);
+        if (_attack != null) _attack.IsPlacementDragging = false;
         if (placementHud != null)
+        {
             placementHud.SetPlacementDrag(this, false);
+            if (!SkillSelectMode_HTY.BlocksUnitInput)
+                placementHud.SetSpawnObj(true);
+        }
         placementHud = null;
+
+        if (_unitRoot == null) return;
+        if (_highlighter == null)
+        {
+            _unitRoot.position = _unitPos;
+            return;
+        }
 
         if (!forceCancel)
         {
@@ -139,9 +163,7 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
             RestoreOriginalPosition();
         }
 
-        _isDrag = false;
-        if (_attack != null) _attack.IsPlacementDragging = false;
-        _highlighter?.TilesReset();
+        _highlighter.TilesReset();
     }
 
     private bool CanSpawn()
@@ -243,9 +265,37 @@ public class UnitChangeWall_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (SkillSelectMode_HTY.BlocksUnitInput) return;
         if (eventData.dragging || eventData.button != PointerEventData.InputButton.Left) return;
 
         if (transform.root.TryGetComponent(out Unit unit))
             UnitBuffInfoUI.Instance.Show(unit);
+    }
+}
+
+// 배치·이동·부산물·맵 스킬은 먼저 선택한 대상만 스크롤 잠금을 해제한다.
+internal static class BattleDragLock
+{
+    private static MonoBehaviour owner;
+    private static bool lockedCamera;
+
+    public static bool TryAcquire(MonoBehaviour requester)
+    {
+        if (owner != null) return false;
+        if (TouchCameraScroll_HTY.isExternallyLocked && !TutorialEvents.UseFixedCell) return false;
+
+        owner = requester;
+        lockedCamera = !TouchCameraScroll_HTY.isExternallyLocked;
+        TouchCameraScroll_HTY.isExternallyLocked = true;
+        return true;
+    }
+
+    public static void Release(MonoBehaviour requester)
+    {
+        if (owner != requester) return;
+        owner = null;
+        if (lockedCamera && !TutorialEvents.UseFixedCell)
+            TouchCameraScroll_HTY.isExternallyLocked = false;
+        lockedCamera = false;
     }
 }

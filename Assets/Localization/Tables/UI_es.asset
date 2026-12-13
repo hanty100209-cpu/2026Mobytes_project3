@@ -326,18 +326,6 @@ MonoBehaviour:
     m_Localized: Etapa finalizada
     m_Metadata:
       m_Items: []
-  - m_Id: 1345982436556810
-    m_Localized: "Estad\u00edsticas"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1345982436556811
-    m_Localized: "Da\u00f1o"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1345982436556812
-    m_Localized: "Bajas"
-    m_Metadata:
-      m_Items: []
   - m_Id: 1938749997061
     m_Localized: Principal
     m_Metadata:
@@ -965,8 +953,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257280
-    m_Localized: "Coloca un \xE1rbol de 2x2. Las unidades cercanas al \xE1rbol obtienen
-      un 30% m\xE1s de velocidad de ataque."
+    m_Localized: "\u00c1rbol de 2\u00d72. Los aliados cercanos atacan un 15 % m\u00e1s r\u00e1pido."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257281
@@ -974,8 +961,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257282
-    m_Localized: "Bendice a una sola unidad. La bendici\xF3n dura una oleada y otorga
-      una gran mejora (da\xF1o x1,5, velocidad de ataque x1,5)."
+    m_Localized: "Un aliado gana un 50 % de ataque y de velocidad de ataque esta oleada."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257283
@@ -983,10 +969,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826732257284
-    m_Localized: "Coloca un lago contaminado de 3x2. Los enemigos en las casillas
-      junto al lago pierden un 20% de velocidad de movimiento y, tras 8 segundos
-      o m\xE1s cerca (en total), sufren da\xF1o por veneno (alrededor del 2% de su
-      vida m\xE1xima cada 0,5\u20131 s)."
+    m_Localized: "Lago de 3\u00d72. Ralentiza un 20 %. Tras 8 s, los enemigos pierden un 2 % de su vida m\u00e1x. por segundo."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645888
@@ -994,8 +977,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645889
-    m_Localized: "Se aplica a una unidad. Su da\xF1o se reduce un 30%, pero su velocidad
-      de ataque aumenta un 200%."
+    m_Localized: "Un aliado ataca el doble de r\u00e1pido con un 30 % menos de potencia."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645890
@@ -1003,8 +985,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645891
-    m_Localized: "Coloca un camino helado de 2x3. Los enemigos sobre \xE9l pierden
-      un 20% de velocidad de movimiento."
+    m_Localized: "Hielo de 2\u00d73. Reduce la velocidad de los enemigos un 20 %."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645892
@@ -1012,8 +993,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645893
-    m_Localized: "Crea una nube de 2x2. Los enemigos que entran pierden un 10% de
-      velocidad de movimiento y los aliados infligen un 10% m\xE1s de da\xF1o."
+    m_Localized: "Nube de 2\u00d72. Reduce la velocidad enemiga un 10 % y aumenta el ataque aliado un 10 %."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645894
@@ -1021,8 +1001,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645895
-    m_Localized: "Durante la oleada, el suelo tiembla cada 15 segundos. Cada 10 segundos
-      inflige 20 de da\xF1o a todos los enemigos en el campo."
+    m_Localized: "Inflige 20 de da\u00f1o a todos los enemigos cada 10 s esta oleada."
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645896
@@ -1030,8 +1009,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1058826740645897
-    m_Localized: "Tu torre absorbe el elemento fuego y lanza 2 bolas de fuego que
-      infligen 10 de da\xF1o cada 5 segundos."
+    m_Localized: "Cada 5 s, la base inflige 10 de da\u00f1o a cada uno de los 2 enemigos m\u00e1s cercanos."
     m_Metadata:
       m_Items: []
   - m_Id: 1291738761216000
@@ -1098,7 +1076,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1345982415585280
-    m_Localized: "\xBFContinuar desde la oleada {0}?"
+    m_Localized: "\xBFCargar los datos de la oleada de tu partida anterior?"
     m_Metadata:
       m_Items: []
   - m_Id: 1345982436556800
@@ -1111,6 +1089,74 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1345982436556802
     m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1447877138268160
+    m_Localized: Arrastra y suelta para colocar una unidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1447877171822592
+    m_Localized: Arrastra y suelta para colocar un muro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1447877171822593
+    m_Localized: Arrastra y suelta para colocar la estructura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1447877171822594
+    m_Localized: Arrastra y suelta sobre una unidad para aplicar el efecto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1447877171822595
+    m_Localized: Las torres absorben el poder de las llamas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1447877171822596
+    m_Localized: El campo ondula con un calor abrasador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1345982436556810
+    m_Localized: "Datos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001000
+    m_Localized: "Da\u00f1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001001
+    m_Localized: "Bajas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001002
+    m_Localized: "Estad\u00edsticas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001003
+    m_Localized: "Oleada {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001010
+    m_Localized: "Quitar del equipo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001020
+    m_Localized: "Oleada superada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001021
+    m_Localized: "Recibido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001022
+    m_Localized: "Recompensa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001023
+    m_Localized: "Elige un nombre de 1 a 6 caracteres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1513121300001024
+    m_Localized: "No se pudo iniciar sesi\u00f3n. Int\u00e9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   references:

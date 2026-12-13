@@ -6,40 +6,29 @@ using UnityEngine.UI;
 
 namespace _00_Members._JCY.Save
 {
-    // 메인 화면 "이어하기 / 새로하기" 팝업 (Panels의 FinalWave 팝업에 붙인다)
+    // 저장된 전투를 이어갈지 확인한다. 취소하면 기록을 유지하고 로비에 남는다.
     public class BattleResumePopup : MonoBehaviour
     {
         [Tooltip("비워두면 팝업에 적어둔 문구를 그대로 쓴다")]
         [SerializeField] private TextMeshProUGUI messageText;
         [SerializeField] private Button continueButton;   // 네
-        [SerializeField] private Button newGameButton;    // 아니오
-        [SerializeField] private Button closeButton;      // 선택
+        [SerializeField] private Button cancelButton;
 
         private Panels panels;
         private Action onContinue;
-        private Action onNewGame;
-        private bool bound;
 
-        // 팝업이 꺼진 상태라 Awake가 아직 안 불렸을 수 있으므로 열 때 연결한다
-        private void Bind()
+        private void Awake()
         {
-            if (bound) return;
-            bound = true;
-
-            if (continueButton != null)
-                continueButton.onClick.AddListener(() => Choose(onContinue));
-            if (newGameButton != null)
-                newGameButton.onClick.AddListener(() => Choose(onNewGame));
-            if (closeButton != null)
-                closeButton.onClick.AddListener(() => Choose(null));
+            continueButton.onClick.AddListener(() => Choose(true));
+            cancelButton.onClick.AddListener(() => Choose(false));
         }
 
-        public void Show(Panels owner, int waveNumber, Action continueAction, Action newGameAction)
+        private void OnDisable() => onContinue = null;
+
+        public void Show(Panels owner, Action continueAction)
         {
-            Bind();
             panels = owner != null ? owner : GetComponentInParent<Panels>(true);
             onContinue = continueAction;
-            onNewGame = newGameAction;
 
             if (panels != null)
                 panels.Open((int)PopupType.FinalWave);
@@ -47,20 +36,22 @@ namespace _00_Members._JCY.Save
                 gameObject.SetActive(true);
 
             if (messageText != null)
-                messageText.SetText(L10n.Get("battle_resume_msg", "{0}웨이브부터 이어서 하시겠습니까?", waveNumber));
+                messageText.SetText(L10n.Get("battle_resume_title", "마지막 웨이브부터 이어할까요?"));
+            continueButton.GetComponentInChildren<TMP_Text>().text = L10n.Get("common_yes", "네");
+            cancelButton.GetComponentInChildren<TMP_Text>().text = L10n.Get("common_no", "아니요");
         }
 
-        private void Choose(Action action)
+        private void Choose(bool resume)
         {
+            var action = onContinue;
             onContinue = null;
-            onNewGame = null;
 
             if (panels != null)
                 panels.Close(gameObject);
             else
                 gameObject.SetActive(false);
 
-            action?.Invoke();
+            if (resume) action?.Invoke();
         }
     }
 }

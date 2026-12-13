@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using csiimnida.CSILib.SoundManager.RunTime;
-using TMPro;
 using UnityEngine;
 
 namespace _KTH._02_Scripts.Shop
@@ -26,6 +24,7 @@ namespace _KTH._02_Scripts.Shop
         {
             saveManager = SaveManager.Instance;
             saveManager.CurrentDataChanged += RefreshAllStock;
+            RefreshAllStock();
         }
 
         private void OnDisable()
@@ -66,10 +65,13 @@ namespace _KTH._02_Scripts.Shop
         }
         
 
+        public bool HasStock(ShopItemData data) => shopItemList.CanBuy(data);
+
         public bool TryBuy(ShopItemData data)
         {
             if (data == null || !_shopItemDict.TryGetValue(data, out var card) ||
-                !shopItemList.CanBuy(data) || (data.character != null && characterCollector == null))
+                !HasStock(data) || (data.character != null && characterCollector == null) ||
+                (!isCollectCharacter && ownedItemList == null))
                 return false;
 
             if (!ResourceManager.Instance.TrySpendResource(data.type, data.buyPrice))
@@ -85,7 +87,7 @@ namespace _KTH._02_Scripts.Shop
                 ownedItemList.AddOne(data);
             if (saveManager != null)
                 saveManager.Save();   // 재고, 보유 아이템, 골드 함께 저장
-            SoundManager.Instance?.PlaySound("Buy");
+            SceneAudio.PlayButtonFeedback("Buy");
             return true;
         }
         private void OnItemSlotClicked(ShopItemData selectedData)

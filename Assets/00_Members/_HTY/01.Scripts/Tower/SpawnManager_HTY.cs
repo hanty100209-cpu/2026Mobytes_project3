@@ -67,13 +67,12 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
             _towerGhost.TowerImage(unit.Visual.VisualSprite);
         }
         
-        _towerGhost.ShowGhost();
-        _isDraging = true;
     }
 
     public void MoveGhost(Vector2Int unitPos)
     {
         if (_currentUnit == null) return;
+        _isDraging = true;
         _currentPos = unitPos;
         Utility_HTY.Instance.BakeNav();
         _canSpawn = _highlight.ShowTowerHighlight(unitPos, new Vector2Int(2, 2), _currentUnit.IsUnit);
@@ -87,7 +86,7 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
         _checkTile.SelectEnd(unit,_canSpawn);
         ClearPlacement();
         SetSpawnObj(true);
-        _isDraging = false;
+        MessgeManager_HTY.Instance?.HideBox();
     }
 
     private void CancelPlacement(UnitDataSO unit)
@@ -96,6 +95,8 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 
         SetPlacementDrag(this, false);
         if (_highlight != null) _highlight.TilesReset();
+        SetSpawnObj(true);
+        MessgeManager_HTY.Instance.HideBox();
         ClearPlacement();
     }
 
@@ -117,6 +118,8 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 
     private void ClearPlacement()
     {
+        _isDraging = false;
+        timer = 0f;
         if (_towerGhost != null) _towerGhost.HideGhost();
         _currentUnit = null;
         _canSpawn = false;
@@ -124,9 +127,14 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
 
     private void HideTabsForDrag(UnitDataSO unit)
     {
-        if (_currentUnit != null && _currentUnit == unit)
-            SetPlacementDrag(this, true);
+        if (_currentUnit == null || _currentUnit != unit) return;
+        _towerGhost.ShowGhost();
+        SetPlacementDrag(this, true);
         SetSpawnObj(false);
+        if (unit.IsUnit)
+            MessgeManager_HTY.Instance.ShowBoxKey("message_place_unit", "유닛을 드래그 & 드롭으로 배치하세요");
+        else
+            MessgeManager_HTY.Instance.ShowBoxKey("message_place_wall", "벽을 드래그 & 드롭으로 배치하세요");
     }
 
     public void SetPlacementDrag(MonoBehaviour source, bool dragging)
@@ -167,6 +175,8 @@ public class SpawnManager_HTY : MonoSingleton<SpawnManager_HTY>
     {
         Color colorA = Color.white;
         colorA.a = ative ? 1f : 0.5f;
-        _spawnImages.ForEach((a) => a.color = colorA);
+        _spawnImages.RemoveAll(image => image == null);
+        foreach (var image in _spawnImages)
+            image.color = colorA;
     }
 }

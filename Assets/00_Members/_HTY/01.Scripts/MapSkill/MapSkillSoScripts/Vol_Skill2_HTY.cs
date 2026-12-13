@@ -4,7 +4,7 @@ using UnityEngine;
 using _JHY.Scripts;
 using _00_Members._JJB.Script;
 
-public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
+public class Vol_Skill2_HTY : MonoBehaviour, IUseSkill_HTY
 {
     [Header("파이어 볼 설정")]
     [SerializeField] private float _fireballSpanwTiem = 5f;
@@ -15,31 +15,36 @@ public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
     [SerializeField] private Sprite _fireIcon;
 
     private MapSkillVfx_KBG _emblem;
+    private JJBCombatStateMachine _combat;
     private Coroutine _activeCoroutine;
-    private bool _isActivated = false;
-    public bool IsActive => _isActivated;
+    public bool IsActive => _activeCoroutine != null;
+    public bool CanActivate => isActiveAndEnabled && !IsActive && _fireballPrefab != null;
 
     public void UseSkill()
     {
-        if (_isActivated) return;
+        if (!CanActivate) return;
 
-        if (_activeCoroutine != null)
-        {
-            StopCoroutine(_activeCoroutine);
-        }
-
+        _combat = FindAnyObjectByType<JJBCombatStateMachine>();
+        if (_combat == null) return;
+        _combat.OnStateChanged += HandleStateChanged;
+        _emblem = MapSkillVfx_KBG.Ignite(_coreSrCompo, transform);
         _activeCoroutine = StartCoroutine(CoFireballRoutine());
+    }
+
+    private void HandleStateChanged(JJBCombatState state)
+    {
+        if (state is JJBCombatState.WaveEnd or JJBCombatState.GameWin or JJBCombatState.GameLose)
+            DeactivateSkill();
     }
 
     private IEnumerator CoFireballRoutine()
     {
-        Debug.Log("스킬 사용됨");
-        _isActivated = true;
-        _emblem = MapSkillVfx_KBG.Ignite(_coreSrCompo, transform);
+        if (_combat.State != JJBCombatState.Waving)
+            yield return new WaitUntil(() => _combat.State == JJBCombatState.Waving);
 
         WaitForSeconds wait = new(_fireballSpanwTiem);
 
-        while (_isActivated)
+        while (true)
         {
             yield return wait;
             SearchAndFire();
@@ -48,18 +53,14 @@ public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
 
     private void SearchAndFire()
     {
-        JHY_HealthModule[] enemys = FindObjectsByType<JHY_HealthModule>(FindObjectsSortMode.None);
-        if (enemys == null || enemys.Length == 0) return;
-        List<JHY_HealthModule> sortedEnemies = new List<JHY_HealthModule>(enemys);
-        foreach(var enemy in sortedEnemies)
+        var sortedEnemies = new List<JHY_HealthModule>();
+        foreach (var enemy in FindObjectsByType<EnemyFSM>(FindObjectsSortMode.None))
         {
-            if(enemy.gameObject.TryGetComponent(out JJBTowerHealthBarUI tower))
-            {
-                sortedEnemies.Remove(enemy);
-                break;
-            }
+            if (!enemy || !enemy.isActiveAndEnabled) continue;
+            var health = enemy.HealthCompo;
+            if (!health || !health.isActiveAndEnabled || health.IsDead) continue;
+            sortedEnemies.Add(health);
         }
-        sortedEnemies.RemoveAll(e => e.IsDead);
 
         if (sortedEnemies.Count == 0) return;
         sortedEnemies.Sort((a, b) =>
@@ -72,25 +73,19 @@ public class Vol_Skill2_HTY : MonoBehaviour,IUseSkill_HTY
 
         for (int i = 0; i < targetCount; i++)
         {
-            JHY_HealthModule target = sortedEnemies[i];
-            if (target != null && _fireballPrefab != null)
-            {
-                FireballProjectile_HTY fireball = Instantiate(_fireballPrefab, transform.position, Quaternion.identity);
-                fireball.Init(gameObject, target, _damage);
-            }
+            var fireball = Instantiate(_fireballPrefab, transform.position, Quaternion.identity);
+            fireball.Init(gameObject, sortedEnemies[i], _damage);
         }
     }
+
+    private void OnDisable() => DeactivateSkill();
+
     public void DeactivateSkill()
     {
-        if (!_isActivated) return;
-
-        if (_activeCoroutine != null)
-        {
-            StopCoroutine(_activeCoroutine);
-            _activeCoroutine = null;
-        }
+        if (_combat != null) _combat.OnStateChanged -= HandleStateChanged;
+        if (_activeCoroutine != null) StopCoroutine(_activeCoroutine);
+        _activeCoroutine = null;
         if (_emblem) Destroy(_emblem.gameObject);
-
-        _isActivated = false;
+        _emblem = null;
     }
 }

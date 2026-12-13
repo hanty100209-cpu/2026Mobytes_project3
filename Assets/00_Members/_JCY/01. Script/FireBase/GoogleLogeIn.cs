@@ -24,6 +24,7 @@ public class GoogleLogeIn : MonoBehaviour
     private bool isLinking;   // true면 로그인 대신 게스트 계정에 구글 연동
     
     public TextMeshProUGUI noticeText;     // 유저에게 보여줄 안내 문구
+    [SerializeField] private GameObject noticePanel;
     public GameObject linkGoogleButton;    // "구글 연동" 버튼 (게스트일 때만 표시)
 
     [Header("팝업 (PopUpManager로 띄움)")]
@@ -50,9 +51,10 @@ public class GoogleLogeIn : MonoBehaviour
     
     public async void SignInAsGuest()
     {
-        if (auth == null || isBusy) return;
+        if (isBusy) return;
+        if (auth == null) { ShowLoginError(); return; }
         isBusy = true;
-        PopUpManager.Instance.Close(previousLoginPopUp);
+        if (previousLoginPopUp != null) PopUpManager.Instance.Close(previousLoginPopUp);
 
         try
         {
@@ -90,6 +92,7 @@ public class GoogleLogeIn : MonoBehaviour
         catch (Exception e)
         {
             AddToInformation("Guest Sign In Error = " + e.Message);
+            ShowLoginError();
         }
         finally
         {
@@ -113,10 +116,7 @@ public class GoogleLogeIn : MonoBehaviour
             auth = FirebaseAuth.DefaultInstance;
 
             RefreshButtons();
-
-            // 이전 로그인이 남아 있으면 바로 넘어가지 않고 팝업으로 물어봄
-            if (auth.CurrentUser != null)
-                ShowPreviousLoginPopup();
+            // 이전 계정 팝업은 시작할 때 띄우지 않고, 구글 로그인 버튼을 눌렀을 때 띄움 (SignInWithGoogle)
         }
         catch (Exception e)
         {
@@ -140,7 +140,28 @@ public class GoogleLogeIn : MonoBehaviour
         PopUpManager.Instance.Show(previousLoginPopUp,
             L10n.Get("login_previous_account", "이전 계정({0})으로 로그인 하시겠어요?", account),
             onYes: OnClickPreviousLoginYes,
-            onNo: null);   // 아니오: 팝업만 닫히고 타이틀에 머무름
+            onNo: OnClickPreviousLoginNo);   // 아니오: 다른 구글 계정으로 새로 로그인
+    }
+
+    // 팝업 "아니오": 이전 구글 세션을 정리하고 계정 선택부터 다시 진행
+    // (이번 실행에서 세이브를 불러오지 않았으므로 SaveAsync 하지 않음 - 서버 데이터 덮어쓰기 방지)
+    private void OnClickPreviousLoginNo()
+    {
+        if (auth == null || isBusy) return;
+
+        try
+        {
+            GoogleSignIn.Configuration = configuration;
+            GoogleSignIn.DefaultInstance.SignOut();
+        }
+        catch (Exception e)
+        {
+            AddToInformation("Google SignOut Skipped = " + e.Message);
+        }
+        auth.SignOut();
+
+        isLinking = false;
+        OnSignIn();
     }
 
     // 팝업 "예"
@@ -175,6 +196,17 @@ public class GoogleLogeIn : MonoBehaviour
  
     public void SignInWithGoogle()
     {
+        if (isBusy) return;
+        if (auth == null) { ShowLoginError(); return; }
+
+        // 이전에 로그인한 구글 계정이 남아 있으면 먼저 물어봄 (팝업이 연결돼 있을 때만)
+        FirebaseUser user = auth.CurrentUser;
+        if (user != null && !user.IsAnonymous && previousLoginPopUp != null)
+        {
+            ShowPreviousLoginPopup();
+            return;
+        }
+
         isLinking = false;
         OnSignIn();
     }
@@ -184,15 +216,20 @@ public class GoogleLogeIn : MonoBehaviour
         if (auth == null || isBusy) return;
         isBusy = true;
 
-        GoogleSignIn.Configuration = configuration;
-        GoogleSignIn.Configuration.UseGameSignIn = false;
-        GoogleSignIn.Configuration.RequestIdToken = true;
-        AddToInformation("Calling SignIn");
         try
         {
+            GoogleSignIn.Configuration = configuration;
+            GoogleSignIn.Configuration.UseGameSignIn = false;
+            GoogleSignIn.Configuration.RequestIdToken = true;
+            AddToInformation("Calling SignIn");
             Task<GoogleSignInUser> task = GoogleSignIn.DefaultInstance.SignIn();
             await Task.WhenAny(task);              
             await OnAuthenticationFinished(task);
+        }
+        catch (Exception e)
+        {
+            AddToInformation("Google Sign In Error = " + e.Message);
+            ShowLoginError();
         }
         finally
         {
@@ -218,6 +255,7 @@ public class GoogleLogeIn : MonoBehaviour
     {
         if (task.IsFaulted)
         {
+            ShowLoginError();
             using (IEnumerator<Exception> enumerator = task.Exception.InnerExceptions.GetEnumerator())
             {
                 if (enumerator.MoveNext() && enumerator.Current is GoogleSignIn.SignInException error)
@@ -233,7 +271,6 @@ public class GoogleLogeIn : MonoBehaviour
         else
         {
             AddToInformation("Welcome: " + task.Result.DisplayName + "!");
-            AddToInformation("Email = " + task.Result.Email);
             await SignInWithGoogleOnFirebase(task.Result.IdToken);
         }
     }
@@ -269,6 +306,7 @@ public class GoogleLogeIn : MonoBehaviour
                 else
                     ShowNotice(L10n.Get("login_link_failed", "연동에 실패했습니다. 잠시 후 다시 시도해주세요."));
             }
+            else ShowLoginError();
         }
     }
     
@@ -312,6 +350,17 @@ public class GoogleLogeIn : MonoBehaviour
                || code == AuthError.EmailAlreadyInUse;
     }
     
+    private void ShowLoginError()
+    {
+        if (this != null)
+            ShowNotice(L10n.Get("login_try_again", "로그인할 수 없습니다. 잠시 후 다시 시도해 주세요."));
+    }
+
+    private void HideNotice()
+    {
+        if (noticePanel != null) noticePanel.SetActive(false);
+    }
+
     private void ShowNotice(string msg)
     {
         AddToInformation(msg);                       // 로그에도 남김
@@ -319,12 +368,21 @@ public class GoogleLogeIn : MonoBehaviour
         if (noticePopUp != null)
             PopUpManager.Instance.Show(noticePopUp, msg);
         else if (noticeText != null)
+        {
             noticeText.text = msg;
+            if (noticePanel != null)
+            {
+                noticePanel.SetActive(true);
+                CancelInvoke(nameof(HideNotice));
+                Invoke(nameof(HideNotice), 3f);
+            }
+        }
     }
 
     private void RefreshButtons()
     {
-        bool isGuest = auth != null && auth.CurrentUser != null && auth.CurrentUser.IsAnonymous;
-        if (linkGoogleButton != null) linkGoogleButton.SetActive(isGuest);
+        // 구글 로그인 버튼은 항상 보여줌
+        // (처음 실행, 게스트, 이전 구글 계정 모두 이 버튼으로 로그인 / 이전 계정이면 버튼을 누를 때 팝업으로 물어봄)
+        if (linkGoogleButton != null) linkGoogleButton.SetActive(true);
     }
 }

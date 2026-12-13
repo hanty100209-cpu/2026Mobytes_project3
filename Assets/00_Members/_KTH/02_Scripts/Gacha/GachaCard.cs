@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using csiimnida.CSILib.SoundManager.RunTime;
 using _00_Members._KTH._02_Scripts.Data;
 using TMPro;
@@ -36,8 +37,17 @@ namespace _00_Members._KTH._02_Scripts.Gacha
         private Vector3 normalRevealScale;
         private bool isSsr;
         private string revealSound;
+        private HashSet<string> batchSounds;
+
+        private void PlayRevealSound()
+        {
+            if (batchSounds == null || batchSounds.Add(revealSound))
+                SoundManager.Instance?.PlaySound(revealSound);
+        }
 
         private static readonly int SsrShow = Animator.StringToHash("Base Layer.SSRShow");
+        // SSR 공개 진동: 짧게 "톡" 한 번, 잠깐 쉬고 길게 "쿵" (밀리초)
+        private static readonly long[] SsrVibrationPattern = { 0, 80, 60, 250 };
         private const float SsrFaceTime = 0.50f / 1.39f;
         private const float SsrImpactTime = 0.97f / 1.39f;
 
@@ -69,6 +79,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             result.SetActive(false);
             background.sprite = closedBackground;
             isSsr = unit.Rank == UnitRank.SSR;
+            batchSounds = null;
             revealSound = unit.Rank.ToString();
 
             icon.sprite = unit.Visual.Icon;
@@ -124,9 +135,18 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
         public void Open()
         {
+            if (!CanOpen) return;
+            // SSR의 전용음은 버튼을 누른 직후가 아니라 애니메이션의 강조 시점에 재생한다.
+            SceneAudio.ReserveButtonFeedback();
+            OpenInBatch(null);
+        }
+
+        public void OpenInBatch(HashSet<string> sounds)
+        {
             if (!CanOpen)
                 return;
 
+            batchSounds = sounds;
             cardButton.interactable = false;
             StartCoroutine(isSsr ? RevealSsr() : Reveal());
         }
@@ -160,7 +180,8 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
                 if (progress >= SsrImpactTime && !impactPlayed)
                 {
-                    SoundManager.Instance?.PlaySound(revealSound);
+                    PlayRevealSound();
+                    Vibration_JCY.Vibrate(SsrVibrationPattern, -1);
                     impactPlayed = true;
                 }
 
@@ -176,7 +197,10 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             }
 
             if (!impactPlayed)
-                SoundManager.Instance?.PlaySound(revealSound);
+            {
+                PlayRevealSound();
+                Vibration_JCY.Vibrate(SsrVibrationPattern, -1);
+            }
             ResetRevealGlow();
             ShowOpenedBackground();
             resultGroup.alpha = 1f;
@@ -193,7 +217,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
 
         private IEnumerator Reveal()
         {
-            SoundManager.Instance?.PlaySound(revealSound);
+            PlayRevealSound();
             resultGroup.alpha = 0f;
             result.SetActive(true);
             revealGlow.color = new Color(revealColor.r, revealColor.g, revealColor.b, 0f);

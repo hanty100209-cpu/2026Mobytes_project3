@@ -15,6 +15,7 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
     public Action<UnitDataSO> OnDragStarted;
     public Action<UnitDataSO> OnDragCancelled;
     public Action<UnitDataSO> OffSelect;
+    private int? activePointer;
     private bool dragging;
 
     public UnitDataSO _currentUnit;
@@ -51,18 +52,23 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (activePointer.HasValue || _currentUnit == null || SkillSelectMode_HTY.BlocksUnitInput ||
+            eventData.button != PointerEventData.InputButton.Left || !BattleDragLock.TryAcquire(this)) return;
+        activePointer = eventData.pointerId;
         OnSelect?.Invoke(_currentUnit);
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        _currentPos = new Vector2Int(int.MinValue, int.MinValue);
+        if (activePointer != eventData.pointerId) return;
         dragging = true;
+        _currentPos = new Vector2Int(int.MinValue, int.MinValue);
         OnDragStarted?.Invoke(_currentUnit);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
+        if (activePointer != eventData.pointerId) return;
         Vector3 world = Utility_HTY.Instance._mainCam.ScreenToWorldPoint(eventData.position);
         _unitPos = Vector2Int.RoundToInt(world);
         if (_currentPos != _unitPos)
@@ -75,7 +81,16 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        if (activePointer != eventData.pointerId) return;
+        if (!dragging)
+        {
+            CancelDrag();
+            return;
+        }
+        OnDrag(eventData);
         dragging = false;
+        activePointer = null;
+        BattleDragLock.Release(this);
         OffSelect?.Invoke(_currentUnit);
     }
 
@@ -86,11 +101,17 @@ public class UnitSpawn_HTY : MonoBehaviour, IBeginDragHandler, IDragHandler, IPo
         if (!hasFocus) CancelDrag();
     }
 
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) CancelDrag();
+    }
+
     private void CancelDrag()
     {
-        if (!dragging) return;
-
+        if (!activePointer.HasValue) return;
         dragging = false;
+        activePointer = null;
+        BattleDragLock.Release(this);
         OnDragCancelled?.Invoke(_currentUnit);
     }
 }

@@ -131,7 +131,6 @@ namespace _00_Members._Tutorial
                 conditionDone = true;
         }
 
-        // since 이후 tapIgnoreTime이 지났고, 이번 프레임에 화면을 눌렀는지
         private bool IsNewTap(float since)
         {
             return Time.unscaledTime - since >= tapIgnoreTime &&

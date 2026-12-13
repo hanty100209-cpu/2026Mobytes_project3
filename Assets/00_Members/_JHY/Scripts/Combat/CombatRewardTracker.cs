@@ -11,6 +11,7 @@ namespace _KTH._02_Scripts.Combat
 
         private int earnedCoin;
         private bool settled;
+        private bool recordedBattle;
 
         private JJBWaveManager waveManager;
         private JHY_HealthModule towerHealth;
@@ -29,7 +30,7 @@ namespace _KTH._02_Scripts.Combat
             {
                 towerHealth = tower.HealthCompo;
                 if (towerHealth != null)
-                    towerHealth.OnDead += Settle;
+                    towerHealth.OnDead += HandleDefeat;
             }
         }
 
@@ -38,7 +39,7 @@ namespace _KTH._02_Scripts.Combat
             if (waveManager != null)
                 waveManager.WaveCompleted -= HandleWaveCompleted;
             if (towerHealth != null)
-                towerHealth.OnDead -= Settle;
+                towerHealth.OnDead -= HandleDefeat;
 
             base.OnDestroy();
         }
@@ -46,31 +47,43 @@ namespace _KTH._02_Scripts.Combat
         public void Add(int amount)
         {
             if (settled || amount <= 0) return;
-            earnedCoin += amount;
+            earnedCoin += Mathf.Min(amount, int.MaxValue - earnedCoin);
         }
 
+        internal void BeginRecordedBattle(int savedGold)
+        {
+            recordedBattle = true;
+            earnedCoin = Mathf.Max(0, savedGold);
+        }
+
+        // 이어하기 기록이 없는 튜토리얼 등은 마지막 웨이브 또는 기지 파괴 시 직접 정산한다.
         private void HandleWaveCompleted(bool isVictory)
         {
-            if (!settled && isVictory && coinType != null)
-                VictoryCoins = earnedCoin;
-            Settle();
+            if (!recordedBattle && isVictory) Settle(true);
         }
 
-        private void Settle()
+        private void HandleDefeat()
+        {
+            if (!recordedBattle) Settle(false);
+        }
+
+        internal void Settle(bool victory)
         {
             if (settled) return;
             settled = true;
 
-            if (earnedCoin <= 0) return;
-
-            if (coinType == null) return;
+            if (earnedCoin <= 0 || coinType == null) return;
           
             var saveManager = SaveManager.Instance;
             var data = saveManager.CurrentData;
             string key = coinType.MainBalanceSaveKey;
+            int balance = data.Get(key, coinType.initValue);
+            earnedCoin = (int)System.Math.Min(earnedCoin, (long)int.MaxValue - balance);
+            data.Set(key, balance + earnedCoin);
+            if (victory) VictoryCoins = earnedCoin;
 
-            data.Set(key, data.Get(key, coinType.initValue) + earnedCoin);
-            saveManager.Save();
+            // 일반 전투는 기록을 지울 때 보상과 남은 아이템까지 한 번에 저장한다.
+            if (!recordedBattle) saveManager.Save();
         }
     }
 }
