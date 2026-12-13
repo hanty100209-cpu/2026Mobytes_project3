@@ -45,7 +45,7 @@ public class TouchCameraScroll_HTY : MonoBehaviour//블로그 & ai 사용 컴포
 
     private void FitMap()
     {
-        const float mapWidth = 16f;
+        float mapWidth = TileMap_HTY.BattleBounds.width;
         _lastAspect = targetCamera.aspect;
         float halfHeight = Mathf.Min(mapWidth * 0.5f / _lastAspect,
             _originalHalfHeight + (maxY - minY) * 0.5f);

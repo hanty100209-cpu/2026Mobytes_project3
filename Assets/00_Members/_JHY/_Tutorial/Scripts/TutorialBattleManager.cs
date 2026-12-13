@@ -86,11 +86,15 @@ namespace _00_Members._Tutorial
                     yield return new WaitForSeconds(byproductWaitTime);
                 }
 
-                bool split = HasMessage(step) && HasPointer(step);
+                // 맵 스킬 탭과 사용 버튼은 안내가 뜨는 순간부터 첫 클릭을 받는다.
+                bool skillButton = isMapSkillPart && (step.condition == TutorialCondition.ButtonClicked || step.pointMapSkillButton);
+                bool split = !skillButton && HasMessage(step) && HasPointer(step);
                 if (split)
                 {
                     yield return ShowMessageOnly(step);
                     if (finished) yield break;
+                    if (step.condition == TutorialCondition.CameraScrolled && Touchscreen.current == null)
+                        continue;
                 }
 
                 BeginStep(step, !split);
@@ -334,6 +338,7 @@ namespace _00_Members._Tutorial
             bool selecting = skillSelect.IsSelecting;
             if (selecting && !fingerHiddenForSkill)
             {
+                ui.HideMessage();
                 ui.StopFinger();
                 ui.Unhighlight();
                 fingerHiddenForSkill = true;
