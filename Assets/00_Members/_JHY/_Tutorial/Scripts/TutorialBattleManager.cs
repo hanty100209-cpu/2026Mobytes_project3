@@ -15,7 +15,8 @@ namespace _00_Members._Tutorial
         [SerializeField] private List<TutorialStep> steps = new();
         [SerializeField] private List<TutorialStep> mapSkillSteps = new();   
         [SerializeField] private bool invincibleTower = true;   
-        [SerializeField] private float tapIgnoreTime = 0.3f;    
+        [SerializeField] private float tapIgnoreTime = 0.3f;
+        [SerializeField] private float byproductWaitTime = 1.5f;      
         [SerializeField] private GameObject[] hideInTutorial;   
 
         [Header("씬 참조")]
@@ -36,6 +37,10 @@ namespace _00_Members._Tutorial
         private Button listenedButton;
         private SkillSelectMode_HTY skillSelect;
         private bool fingerHiddenForSkill;
+        private float startCameraY;
+        private int startAbsorbed;
+        private UnitChangeWall_HTY movingUnit;
+        private Vector2Int movingUnitStartTile;
 
         private IEnumerator Start()
         {
@@ -74,6 +79,13 @@ namespace _00_Members._Tutorial
             {
                 if (finished) yield break;
 
+                if (step.condition == TutorialCondition.ByproductAbsorbed && TutorialBattleHelper.FindByproduct() == null)
+                {
+                    ui.Hide();  
+                    yield return new WaitUntil(() => finished || TutorialBattleHelper.FindByproduct() != null);
+                    yield return new WaitForSeconds(byproductWaitTime);
+                }
+
                 bool split = HasMessage(step) && HasPointer(step);
                 if (split)
                 {
@@ -103,6 +115,7 @@ namespace _00_Members._Tutorial
             CheckHideMessage();
             UpdateFingerDrag();
             UpdateSkillFinger();
+            CheckPlayerAction();
         }
 
         private void Subscribe()
@@ -146,7 +159,13 @@ namespace _00_Members._Tutorial
         private bool HasMessage(TutorialStep step) => !string.IsNullOrEmpty(step.message);
 
         private bool HasPointer(TutorialStep step) =>
-            step.sceneTarget != null || step.unitCard != null || step.pointMapSkillButton || step.useFixedCell;
+            step.sceneTarget != null || step.unitCard != null || step.pointMapSkillButton || step.useFixedCell ||
+            IsPlayerAction(step.condition);
+
+        private bool IsPlayerAction(TutorialCondition condition) =>
+            condition == TutorialCondition.CameraScrolled ||
+            condition == TutorialCondition.ByproductAbsorbed ||
+            condition == TutorialCondition.UnitMoved;
 
         private IEnumerator ShowMessageOnly(TutorialStep step)
         {
@@ -189,6 +208,61 @@ namespace _00_Members._Tutorial
 
             if (step.condition == TutorialCondition.ButtonClicked)
                 StartListening(currentTarget);
+
+            if (IsPlayerAction(step.condition))
+                BeginPlayerAction(step);
+        }
+
+        private void BeginPlayerAction(TutorialStep step)
+        {
+            switch (step.condition)
+            {
+                case TutorialCondition.CameraScrolled:
+                    startCameraY = Camera.main.transform.position.y;
+                    ui.SwipeFingerVertical();
+                    break;
+
+                case TutorialCondition.ByproductAbsorbed:
+                    TouchCameraScroll_HTY.isExternallyLocked = true;
+                    startAbsorbed = TutorialBattleHelper.TotalAbsorbed();
+                    var pickup = TutorialBattleHelper.FindByproduct();
+                    var absorbUnit = TutorialBattleHelper.FindAbsorbUnit();
+                    if (pickup != null && absorbUnit != null)
+                        ui.DragFingerWorld(pickup.transform.position, absorbUnit.CenterPosition);
+                    break;
+
+                case TutorialCondition.UnitMoved:
+                    TouchCameraScroll_HTY.isExternallyLocked = true;
+                    var moveUnits = TutorialBattleHelper.FindMovableUnits();
+                    movingUnit = moveUnits.Count > 0 ? moveUnits[0].GetComponentInChildren<UnitChangeWall_HTY>() : null;
+                    if (movingUnit != null) movingUnitStartTile = movingUnit.TilePos;
+                    if (moveUnits.Count >= 2)
+                        ui.DragFingerWorld(moveUnits[0].CenterPosition, moveUnits[1].CenterPosition);
+                    else if (moveUnits.Count == 1)
+                        ui.BlinkAtDropPoint(moveUnits[0].CenterPosition);
+                    break;
+            }
+        }
+
+        private void CheckPlayerAction()
+        {
+            switch (currentStep.condition)
+            {
+                case TutorialCondition.CameraScrolled:
+                    if (Mathf.Abs(Camera.main.transform.position.y - startCameraY) >= currentStep.conditionValue)
+                        conditionDone = true;
+                    break;
+
+                case TutorialCondition.ByproductAbsorbed:
+                    if (TutorialBattleHelper.TotalAbsorbed() > startAbsorbed)
+                        conditionDone = true;
+                    break;
+
+                case TutorialCondition.UnitMoved:
+                    if (movingUnit != null && movingUnit.TilePos != movingUnitStartTile)
+                        conditionDone = true;
+                    break;
+            }
         }
 
         private IEnumerator WaitStep(TutorialStep step)

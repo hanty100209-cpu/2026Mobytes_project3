@@ -2,6 +2,9 @@
 using _00_Members._KTH._02_Scripts.Data;
 using _JHY.Scripts;
 using _KTH._02_Scripts.Loading;
+using System.Collections.Generic;
+using _00_Members._KTH._02_Scripts.Units;
+using _KTH._02_Scripts.Byproduct;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -63,6 +66,40 @@ namespace _00_Members._Tutorial
             foreach (SpriteRenderer sprite in silhouette.GetComponentsInChildren<SpriteRenderer>())
                 sprite.DOKill();
             silhouette.SetActive(false);
+        }
+    
+
+        public static ByProductPickUp FindByproduct()
+        {
+            return Object.FindAnyObjectByType<ByProductPickUp>();
+        }
+
+        public static Unit FindAbsorbUnit()
+        {
+            foreach (Unit unit in Object.FindObjectsByType<Unit>(FindObjectsSortMode.None))
+                if (unit.Data != null && unit.CanAbsorbByproduct) return unit;
+            return null;
+        }
+
+        public static int TotalAbsorbed()
+        {
+            int total = 0;
+            foreach (Unit unit in Object.FindObjectsByType<Unit>(FindObjectsSortMode.None))
+                total += unit.AbsorbedByproduct;
+            return total;
+        }
+
+
+
+        public static List<Unit> FindMovableUnits()
+        {
+            var units = new List<Unit>();
+            foreach (UnitChangeWall_HTY wall in Object.FindObjectsByType<UnitChangeWall_HTY>(FindObjectsSortMode.None))
+            {
+                Unit unit = wall.transform.root.GetComponent<Unit>();
+                if (unit != null) units.Add(unit);
+            }
+            return units;
         }
     }
 }

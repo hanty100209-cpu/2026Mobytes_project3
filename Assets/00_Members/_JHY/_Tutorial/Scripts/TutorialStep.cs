@@ -13,7 +13,10 @@ namespace _00_Members._Tutorial
         WaveStarted, 
         Delay,
         MapSkillUsed,    
-        ButtonClicked  
+        ButtonClicked,
+        CameraScrolled,      
+        ByproductAbsorbed,   
+        UnitMoved            
     }
 
     [Serializable]
