@@ -2,6 +2,7 @@ using _00_Members._JCY.Save;
 using _KTH._02_Scripts;
 using _KTH._02_Scripts.Deck;
 using _KTH._02_Scripts.Loading;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
@@ -19,13 +20,18 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private GameObject lockedNotice;
         [SerializeField] private Button battleButton;
         [SerializeField] private BattleResumePopup resumePopup;
+        [SerializeField] private RectTransform previousArrow;
+        [SerializeField] private RectTransform nextArrow;
 
         private SaveManager saveManager;
 
         private int selectedStage = 1;
+        private Vector2 previewOrigin;
+        private Tween slide;
 
         private void Awake()
         {
+            previewOrigin = stagePreview.rectTransform.anchoredPosition;
             if (lockedNotice == null)
             {
                 var prefab = Resources.Load<GameObject>("UI/LockedStageNotice");
@@ -35,7 +41,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
             if (battleButton != null) return;
 
-            var canvas = GetComponentInParent<Canvas>();
+            var canvas = GetComponentInParent<Canvas>()?.rootCanvas;
             if (canvas == null) return;
 
             foreach (var button in canvas.GetComponentsInChildren<Button>(true))
@@ -62,6 +68,8 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void OnDisable()
         {
+            slide?.Kill();
+            stagePreview.rectTransform.anchoredPosition = previewOrigin;
             if (saveManager != null)
                 saveManager.CurrentDataChanged -= RefreshLock;
             LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
@@ -82,10 +90,19 @@ namespace _00_Members._KTH._02_Scripts.UI
                 return;
 
             var stage = stages[stageNumber - 1];
+            int direction = System.Math.Sign(stageNumber - selectedStage);
             selectedStage = stageNumber;
+            if (previousArrow != null) previousArrow.gameObject.SetActive(stageNumber > 1);
+            if (nextArrow != null) nextArrow.gameObject.SetActive(stageNumber < stages.Count);
             stageNameText.SetText(L10n.Get("stage_name", "스테이지 {0}", stage.stageNum));
             stagePreview.sprite = stage.previewSprite;
             RefreshLock();
+
+            if (direction == 0 || !isActiveAndEnabled) return;
+            slide?.Kill();
+            var preview = stagePreview.rectTransform;
+            preview.anchoredPosition = previewOrigin + Vector2.right * (direction * preview.rect.width * 0.055f);
+            slide = preview.DOAnchorPos(previewOrigin, 0.3f).SetEase(Ease.InOutSine).SetUpdate(true);
         }
 
         public void PreviousStage() => SelectStage(selectedStage - 1);
@@ -98,7 +115,7 @@ namespace _00_Members._KTH._02_Scripts.UI
                 lockedNotice.SetActive(locked);
             if (battleButton != null)
                 battleButton.interactable = !locked;
-            stagePreview.color = locked ? new Color(0.45f, 0.45f, 0.45f) : Color.white;
+            stagePreview.color = locked ? new Color(0.64f, 0.7f, 0.78f) : Color.white;
         }
 
         public void StartBattle()
@@ -124,11 +141,14 @@ namespace _00_Members._KTH._02_Scripts.UI
             var record = BattleResume.Get(stage);
             if (resumePopup == null && panels != null)
                 resumePopup = panels.GetComponentInChildren<BattleResumePopup>(true);   // 비워두면 Panels 아래에서 찾기
-            if (record != null && resumePopup != null)
+            if (record != null)
             {
-                resumePopup.Show(panels,
-                    () => loadManager.LoadStage(stage, true),
-                    () => loadManager.LoadStage(stage));
+                if (resumePopup == null)
+                {
+                    Debug.LogError("이어하기 팝업이 연결되지 않았습니다.", this);
+                    return;
+                }
+                resumePopup.Show(panels, () => loadManager.LoadStage(stage, true));
                 return;
             }
 

@@ -7,6 +7,9 @@ namespace _00_Members._KTH._02_Scripts.UI
 {
     public sealed class CharacterDetailExtras : MonoBehaviour
     {
+        [SerializeField] private TextMeshProUGUI damageLabel;
+        [SerializeField] private TextMeshProUGUI speedLabel;
+        [SerializeField] private TextMeshProUGUI rangeLabel;
         [SerializeField] private TextMeshProUGUI rangeValue;
 
         [SerializeField] private RectTransform enhancementRows;
@@ -20,6 +23,9 @@ namespace _00_Members._KTH._02_Scripts.UI
             UnitLevelStats? stats,
             UnitEnhancementDataSO enhancement, int currentStage)
         {
+            damageLabel.SetText(L10n.Get("buff_attack_damage", "공격력"));
+            speedLabel.SetText(L10n.Get("buff_attack_speed", "공격 속도"));
+            rangeLabel.SetText(L10n.Get("buff_attack_range", "사거리"));
             rangeValue.SetText(stats.HasValue ? stats.Value.range.ToString("0.##") : "—");
             enhancementData = enhancement != null ? enhancement : defaultEnhancement;
             BindEnhancementRows(enhancementData, currentStage);

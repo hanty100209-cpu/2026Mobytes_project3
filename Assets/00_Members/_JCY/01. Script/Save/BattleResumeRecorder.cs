@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
+using _KTH._02_Scripts.Byproduct;
+using _00_Members._KTH._02_Scripts.Units;
 using _00_Members._JJB.Script;
 using _00_Members._JJB.Script.Statistics;
 using _00_Members._KTH._02_Scripts.Data;
 using _JHY.Scripts;
+using _KTH._02_Scripts.Combat;
 using _KTH._02_Scripts.Loading;
 using _KTH._02_Scripts.Shop;
 using UnityEngine;
@@ -21,6 +24,7 @@ namespace _00_Members._JCY.Save
         private JJBCombatStateMachine stateMachine;
         private Tower tower;
         private CombatStatsTracker stats;
+        private CombatRewardTracker rewards;
         private bool finished;
 
         public void Begin(int stage, ShopItemListSO ownedItems, ShopItemListSO battleInventory, BattleResumeData resume)
@@ -32,10 +36,14 @@ namespace _00_Members._JCY.Save
             stateMachine = FindAnyObjectByType<JJBCombatStateMachine>();
             tower = FindAnyObjectByType<Tower>();
             stats = FindAnyObjectByType<CombatStatsTracker>();
+            rewards = FindAnyObjectByType<CombatRewardTracker>();
+            if (stateMachine != null && rewards != null)
+                rewards.BeginRecordedBattle(resume?.earnedGold ?? 0);
 
             if (resume != null)
                 Restore(resume);
 
+            ByProductPickUp.Absorbed += SaveBuffs;
             waveManager.WaveBeginning += HandleWaveBeginning;
             waveManager.OnWaveCleared += HandleWaveCleared;
             if (stateMachine != null)
@@ -44,8 +52,25 @@ namespace _00_Members._JCY.Save
             Record();   // 첫 웨이브(또는 이어한 웨이브) 선택 단계 기록
         }
 
+        private void SaveBuffs(Unit unit)
+        {
+            if (finished || unit.Data == null) return;
+            var record = BattleResume.Get(stageNum);
+            var saved = record?.placements?.Find(p => p.isUnit && p.unitName == unit.Data.name);
+            if (saved == null)
+            {
+                if (stateMachine != null && stateMachine.State == JJBCombatState.Selection) Record();
+                return;
+            }
+
+            saved.absorbed = unit.AbsorbedByproduct;
+            saved.buffs = unit.GetBuffIds();
+            BattleResume.Write(record);
+        }
+
         private void OnDestroy()
         {
+            ByProductPickUp.Absorbed -= SaveBuffs;
             if (waveManager != null)
             {
                 waveManager.WaveBeginning -= HandleWaveBeginning;
@@ -60,7 +85,10 @@ namespace _00_Members._JCY.Save
             waveManager.SetWaveIndex(resume.waveIndex);
 
             if (tower != null && tower.HealthCompo != null && resume.coreHealth > 0)
+            {
                 tower.HealthCompo.Health = resume.coreHealth;
+                tower.GetComponent<JJBTowerHealthBarUI>()?.RefreshImmediate();
+            }
 
             var stage = LoadManager.Instance.CurrentStageData;
             if (stats != null && stage != null && stage.unitDataList != null)
@@ -87,6 +115,13 @@ namespace _00_Members._JCY.Save
                     Debug.LogWarning($"배치 복원 실패: {placement.unitName} ({placement.x}, {placement.y})");
             }
 
+            foreach (var marker in FindObjectsByType<PlacedUnitMarker_JCY>(FindObjectsSortMode.None))
+            {
+                if (!marker.TryGetComponent<Unit>(out var unit)) continue;
+                var saved = placements.FirstOrDefault(p => p.isUnit && p.unitName == marker.Data.name);
+                if (saved != null) unit.AbsorbByproduct(saved.absorbed, saved.buffs);
+            }
+
             Utility_HTY.Instance.BakeNav();
         }
 
@@ -109,9 +144,12 @@ namespace _00_Members._JCY.Save
                 if (marker == null || marker.Data == null) continue;
 
                 var anchor = marker.Anchor;
+                var unit = marker.GetComponent<Unit>();
                 list.Add(new PlacementSave
                 {
                     unitName = marker.Data.name,
+                    absorbed = unit != null ? unit.AbsorbedByproduct : 0,
+                    buffs = unit != null ? unit.GetBuffIds() : null,
                     isUnit = marker.Data.IsUnit,
                     x = anchor.x,
                     y = anchor.y
@@ -140,18 +178,21 @@ namespace _00_Members._JCY.Save
 
             finished = true;
             BattleResume.ApplyResult(owned, battleItems);
-            BattleResume.Clear();   // 안에서 저장까지 함
+            if (rewards != null)
+                rewards.Settle(state == JJBCombatState.GameWin);
+            BattleResume.Clear(stageNum);   // 안에서 저장까지 함
         }
 
         private void Record()
         {
+            BattleResume.ApplyResult(owned, battleItems);
             var record = new BattleResumeData
             {
                 stageNum = stageNum,
                 battleCoins = ResourceManager.Instance.BattleCoins,
+                earnedGold = rewards != null ? rewards.EarnedCoin : 0,
                 waveIndex = waveManager.CurrentWaveNumber - 1,
                 coreHealth = tower != null && tower.HealthCompo != null ? tower.HealthCompo.Health : 0,
-                usedItems = BattleResume.GetUsed(owned, battleItems),
                 placements = CollectPlacements()
             };
 

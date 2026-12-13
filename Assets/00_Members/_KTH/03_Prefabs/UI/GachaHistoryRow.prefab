@@ -168,12 +168,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 10
-  m_fontSizeBase: 64
+  m_fontSize: 48
+  m_fontSizeBase: 48
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 10
-  m_fontSizeMax: 64
+  m_fontSizeMin: 16
+  m_fontSizeMax: 48
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -454,8 +454,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 12.02 14:35
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b0c39294194b31a46b064e85a13421d0, type: 2}
-  m_sharedMaterial: {fileID: -6750148884969942881, guid: b0c39294194b31a46b064e85a13421d0, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: f40224f7f5e42af42b736aade2f829af, type: 2}
+  m_sharedMaterial: {fileID: -8384959643436997779, guid: f40224f7f5e42af42b736aade2f829af, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -479,12 +479,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294296469
-  m_fontSize: 10
-  m_fontSizeBase: 52
+  m_fontSize: 42
+  m_fontSizeBase: 42
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 10
-  m_fontSizeMax: 45
+  m_fontSizeMin: 16
+  m_fontSizeMax: 42
   m_fontStyle: 0
   m_HorizontalAlignment: 4
   m_VerticalAlignment: 512
@@ -569,9 +569,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7210435081570249946}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8a8695521f0d02e499659fee002a26c2, type: 3}
+  m_Script: {fileID: 11500000, guid: 178f3d2da9eb4eedba8be93cbd001782, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GridLayoutGroup
+  m_EditorClassIdentifier: Assembly-CSharp::_00_Members._KTH._02_Scripts.UI.CharacterGridLayout
   m_Padding:
     m_Left: 3
     m_Right: 3
@@ -584,6 +584,8 @@ MonoBehaviour:
   m_Spacing: {x: 13, y: 14}
   m_Constraint: 1
   m_ConstraintCount: 5
+  cellAspectRatio: 0.68
+  rowsToFit: 0
 --- !u!1 &7895985420224101566
 GameObject:
   m_ObjectHideFlags: 0

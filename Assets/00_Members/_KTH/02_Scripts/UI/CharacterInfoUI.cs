@@ -1,5 +1,6 @@
 using _00_Members._KTH._02_Scripts.Data;
 using Coffee.UIExtensions;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,6 +18,9 @@ namespace _00_Members._KTH._02_Scripts.UI
         [Header("Btn Settings")]
         [SerializeField] private Button closeButton;
         [SerializeField] private Button upgradeButton;
+        [SerializeField] private Image formationButtonImage;
+        [SerializeField] private TMP_Text formationButtonLabel;
+        [SerializeField] private Sprite removeFromDeckSprite;
         
         [Header("Portrait Settings")]
         [SerializeField] private Image portraitBackground;
@@ -55,6 +59,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         private UnitData selectedUnit;
         public UnitData SelectedUnit => selectedUnit;
         private UnitDataListSO selectedUnitList;
+        private Tween portraitPulse;
 
         private void Awake()
         {
@@ -79,7 +84,7 @@ namespace _00_Members._KTH._02_Scripts.UI
                 UnitRank.SSR => ssrPortraitBackground,
                 _ => rPortraitBackground
             };
-            Sprite portrait = unit.Visual?.Icon;
+            Sprite portrait = unit.Visual?.Icon ?? unit.Visual?.VisualSprite;
             portraitImage.sprite = portrait;
             portraitImage.enabled = portrait != null;
             nameText.SetText(unit.LocalizedName);
@@ -121,7 +126,17 @@ namespace _00_Members._KTH._02_Scripts.UI
         private void OnDisable()
         {
             selectedUnit = null;
+            portraitPulse?.Kill(true);
+            portraitPulse = null;
             enhancementParticles?.Clear();
+        }
+
+        public void SetFormationAction(bool inDeck)
+        {
+            formationButtonImage.overrideSprite = inDeck ? removeFromDeckSprite : null;
+            formationButtonLabel.SetText(inDeck
+                ? L10n.Get("deck_remove", "편성 해제")
+                : L10n.Get("CharacterInfoPopup_Text_TMP", "편성"));
         }
 
         private void BindSkill(UnitData unit)
@@ -140,9 +155,14 @@ namespace _00_Members._KTH._02_Scripts.UI
             requiredCharacterPortrait.enabled = requiredCharacterPortrait.sprite != null;
 
             requiredCharacterName.SetText(unit.LocalizedName);
-            ownedRequiredText.SetText($"{ownedCount} / {requiredCount}");
-            conditionCheck.SetActive(ownedCount >= requiredCount);
-            upgradeButton.interactable = characterCollector != null && characterCollector.CanEnhance(unit);
+            int stage = characterCollector != null ? characterCollector.GetEnhancementStage(unit.ID) : 0;
+            bool maxed = unit.Enhancement != null && stage >= unit.Enhancement.Stages.Count;
+            bool available = characterCollector != null && characterCollector.CanEnhance(unit);
+            ownedRequiredText.SetText(maxed ? "MAX" : $"{ownedCount} / {requiredCount}");
+            ownedRequiredText.color = maxed ? new Color32(255, 215, 100, 255)
+                : available ? new Color32(105, 245, 176, 255) : new Color32(255, 173, 150, 255);
+            conditionCheck.SetActive(available);
+            upgradeButton.interactable = available;
         }
         
         private void OpenEnhancementConfirm()
@@ -157,6 +177,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             var unit = selectedUnit;
             var collector = characterCollector;
             if (unit == null || collector == null || !collector.TryEnhance(unit)) return;
+            SceneAudio.PlayButtonFeedback("EnhanceSuccess");
             
             int ownedCount = collector.GetDuplicateCount(unit.ID);
             
@@ -165,6 +186,10 @@ namespace _00_Members._KTH._02_Scripts.UI
             ShowInfo(selectedUnitList, unit, currentStage);
 
             PlayEnhancementParticles(unit.Rank);
+            portraitPulse?.Kill(true);
+            portraitPulse = portraitImage.rectTransform
+                .DOPunchScale(Vector3.one * (unit.Rank == UnitRank.SSR ? 0.14f : 0.09f), 0.36f, 2, 0.3f)
+                .SetUpdate(true).OnComplete(() => portraitPulse = null);
             Vibration_JCY.Vibrate(150); // 강화 성공 진동
             if (TryGetComponent(out CharacterDetailExtras extras))
                 extras.PlayEnhancementUnlock(currentStage, GetEnhancementTint(unit.Rank));

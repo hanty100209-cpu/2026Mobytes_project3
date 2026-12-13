@@ -43,7 +43,11 @@ namespace _00_Members._KTH._02_Scripts.UI
             button.onClick.RemoveListener(Select);
         }
 
-        private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        private void OnEnable()
+        {
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            if (unit != null) RefreshLabel();
+        }
         private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         private void OnLocaleChanged(Locale _) => RefreshLabel();
 
@@ -113,7 +117,10 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         private void RefreshLabel()
         {
-            if (isInDeck)
+            bool assigned = isInDeck && isCollect;
+            enhancementStageText.color = assigned ? new Color32(255, 222, 119, 255)
+                : isCollect ? Color.white : new Color32(184, 197, 212, 255);
+            if (assigned)
             {
                 enhancementStageText.SetText(L10n.Get("card_in_deck", "편성 중"));
                 return;

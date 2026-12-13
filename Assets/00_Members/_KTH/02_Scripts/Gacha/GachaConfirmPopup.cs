@@ -24,7 +24,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             if ((count != 1 && count != 10) || gachaManager.IsDrawing)
                 return;
 
-            drawCount = count;
+            drawCount = TutorialEvents.FreeGacha ? 10 : count;
             confirmationText.SetText(L10n.Get("gacha_confirm", ConfirmationMessage));
             costText.SetText(TutorialEvents.FreeGacha ? L10n.Get("gacha_free", "무료") : (count * SingleDrawCost).ToString("N0"));
             panels.Open((int)PopupType.BuyGacha);
@@ -39,8 +39,7 @@ namespace _00_Members._KTH._02_Scripts.Gacha
             if (TutorialEvents.FreeGacha)
             {
                 TutorialEvents.FreeGacha = false;
-                if (drawCount == 10) gachaManager.TenGachaStart();
-                else gachaManager.OneGachaStart();
+                gachaManager.TenGachaStart();
                 panels.Close(gameObject);
                 return;
             }

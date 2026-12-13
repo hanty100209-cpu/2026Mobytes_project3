@@ -27,6 +27,7 @@ namespace _00_Members._KTH._02_Scripts.ShopItems.Items
             if (core == null || !core.CanHeal || !inventory.CanBuy(data)) return;
 
             int remaining = inventory.SubtractCount(data);
+            SceneAudio.PlayButtonFeedback("CoreRepair");
             slot.Init(data, remaining);
             btn.interactable = remaining > 0;
             StartCoroutine(Repair());

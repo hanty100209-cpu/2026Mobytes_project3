@@ -21,6 +21,7 @@ public class BossWarningUI : MonoBehaviour
     private void Show(Action onComplete)
     {
         blinkTween?.Kill();
+        csiimnida.CSILib.SoundManager.RunTime.SoundManager.Instance?.PlaySound("BossAppear");
         // 보스 경고: 두근두근 세 번 진동
         Vibration_JCY.Vibrate(new long[] { 0, 200, 150, 200, 150, 200 }, -1);
         warningGroup.gameObject.SetActive(true);

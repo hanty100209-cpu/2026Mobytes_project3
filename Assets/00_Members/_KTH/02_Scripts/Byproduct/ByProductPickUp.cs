@@ -3,6 +3,7 @@ using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using _00_Members._KTH._02_Scripts.UI;
 using _00_Members._KTH._02_Scripts.Units;
 using _KTH._02_Scripts.CoreLib.Pool;
+using csiimnida.CSILib.SoundManager.RunTime;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,6 +18,7 @@ namespace _KTH._02_Scripts.Byproduct
         [SerializeField] private Sprite bossSprite;
         [SerializeField, Min(0f)] private float collectRadius = 0.4f;
 
+        public static event System.Action<Unit> Absorbed;
         public PoolItemSO Item => poolItem;
         public GameObject GameObject => gameObject;
 
@@ -49,9 +51,10 @@ namespace _KTH._02_Scripts.Byproduct
 
         public void OnBeginDrag(PointerEventData eventData)
         {
+            if (SkillSelectMode_HTY.BlocksUnitInput) return;
             if (claimed || eventData.button != PointerEventData.InputButton.Left) return;
+            if (!BattleDragLock.TryAcquire(this)) return;
 
-            TouchCameraScroll_HTY.isExternallyLocked = true;
             startPos = transform.position;
             previousPoint = startPos;
             dragPointer = eventData.pointerId;
@@ -121,7 +124,6 @@ namespace _KTH._02_Scripts.Byproduct
 
         public void OnEndDrag(PointerEventData eventData)
         {
-            TouchCameraScroll_HTY.isExternallyLocked = false;
             if (dragPointer != eventData.pointerId) return;
 
             Vector2 point = WorldPoint(eventData);
@@ -164,7 +166,9 @@ namespace _KTH._02_Scripts.Byproduct
             if (fullPickups > 0)
                 pool.Push(this);
 
+            Absorbed?.Invoke(target);
             int reachedStage = newStage > previousStage ? newStage : 0;
+            SoundManager.Instance?.PlaySound(reachedStage > 0 ? "ByproductStageUp" : "ByproductAbsorb");
             target.RendererCompo?.PlayByproductAbsorb(point, reachedStage);
             FindAnyObjectByType<UnitBuffInfoUI>()?.RefreshIfShowing(target);
         }
@@ -183,7 +187,10 @@ namespace _KTH._02_Scripts.Byproduct
         public void ResetItem()
         {
             if (dragPointer.HasValue)
+            {
+                BattleDragLock.Release(this);
                 transform.position = startPos;
+            }
 
             foreach (var pickup in collected)
             {
@@ -201,6 +208,16 @@ namespace _KTH._02_Scripts.Byproduct
         }
 
         private void OnDisable() => ResetItem();
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus && dragPointer.HasValue) ResetItem();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && dragPointer.HasValue) ResetItem();
+        }
 
         private void ClearOutline()
         {

@@ -1,4 +1,5 @@
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 
 namespace _00_Members._JJB.Script
@@ -7,9 +8,11 @@ namespace _00_Members._JJB.Script
     {
         [SerializeField] private RectTransform banner;
         [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField] private TMP_Text clearLabel;
         
         private Sequence clearSequence;
         private Vector2 restingPosition;
+        private JJBWaveManager waves;
 
         private void Awake()
         {
@@ -19,16 +22,17 @@ namespace _00_Members._JJB.Script
 
         private void OnEnable()
         {
-            JJBWaveManager.Instance.OnWaveCleared += ShowClear;
-            JJBWaveManager.Instance.WaveBeginning += Hide;
+            waves = JJBWaveManager.Instance;
+            waves.OnWaveCleared += ShowClear;
+            waves.WaveBeginning += Hide;
         }
 
         private void OnDisable()
         {
-            if (JJBWaveManager.Instance != null)
+            if (waves != null)
             {
-                JJBWaveManager.Instance.OnWaveCleared -= ShowClear;
-                JJBWaveManager.Instance.WaveBeginning -= Hide;
+                waves.OnWaveCleared -= ShowClear;
+                waves.WaveBeginning -= Hide;
             }
 
             Hide();
@@ -36,6 +40,8 @@ namespace _00_Members._JJB.Script
 
         private void ShowClear(int stageNumber, int waveNumber)
         {
+            if (clearLabel != null)
+                clearLabel.text = L10n.Get("combat_wave_clear", "WAVE CLEAR");
             clearSequence?.Kill();
             banner.anchoredPosition = restingPosition;
             banner.localScale = Vector3.one * 0.82f;

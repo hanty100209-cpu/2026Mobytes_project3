@@ -24,18 +24,34 @@ public class AudioControler_JCY : MonoBehaviour
 
         // 예전 코드는 0을 0.0001로 바꿔 저장했기 때문에, 이 값 이하도 0(꺼짐)으로 본다
         private const float MuteThreshold = 0.0001f;
+        private static float BgmVolume => ReadVolume("BGMVolume", 0.60f);
+        private static float SfxVolume => ReadVolume("SFXVolume", 0.75f);
+
+        private static float ReadVolume(string key, float initial)
+        {
+            float value = PlayerPrefs.GetFloat(key, initial);
+            return value <= MuteThreshold ? 0f : Mathf.Clamp01(value);
+        }
+
+        // 프로필 창을 열기 전에도 타이틀과 전투에서 저장된 설정을 적용한다.
+        public static void ApplySavedVolumes(AudioMixer mixer)
+        {
+            ApplyVolume(mixer, "BGMVol", "BGM", BgmVolume);
+            ApplyVolume(mixer, "SoundVol", "SFX", SfxVolume);
+        }
+
+        private static void ApplyVolume(AudioMixer mixer, string lobbyKey, string sceneKey, float volume)
+        {
+            if (mixer == null) return;
+            string key = mixer.GetFloat(lobbyKey, out _) ? lobbyKey : sceneKey;
+            float db = volume <= MuteThreshold ? -80f : 20f * Mathf.Log10(Mathf.Clamp01(volume));
+            mixer.SetFloat(key, db);
+        }
     
         private void Start()
         {
-            float defaultVolume = 0.3f;
-            float defaultBGM = 0.3f;          
-    
-            float bgmVol = PlayerPrefs.GetFloat("BGMVolume", defaultBGM);
-            float sfxVol = PlayerPrefs.GetFloat("SFXVolume", defaultVolume);
-
-            // 예전에 저장된 0.0001은 0으로 돌려서 슬라이더가 끝까지 내려가 보이게 한다
-            if (bgmVol <= MuteThreshold) bgmVol = 0f;
-            if (sfxVol <= MuteThreshold) sfxVol = 0f;
+            float bgmVol = BgmVolume;
+            float sfxVol = SfxVolume;
     
             // 슬라이더를 움직이면 바로 볼륨이 바뀌도록 코드에서 직접 연결
             // (Inspector의 On Value Changed에 따로 연결하지 않아도 된다)
@@ -50,9 +66,15 @@ public class AudioControler_JCY : MonoBehaviour
                 sfxSlider.onValueChanged.AddListener(SetSFXVolume);
             }
 
-            // 볼륨 적용 + 아이콘 상태도 여기서 함께 맞춰진다
-            SetBGMVolume(bgmVol);
-            SetSFXVolume(sfxVol);
+            ApplySavedVolumes(audioMixer);
+            UpdateIcon(bgmIcon, bgmVol, bgmOnSprite, bgmOffSprite);
+            UpdateIcon(sfxIcon, sfxVol, sfxOnSprite, sfxOffSprite);
+        }
+
+        private void OnDestroy()
+        {
+            if (bgmSlider != null) bgmSlider.onValueChanged.RemoveListener(SetBGMVolume);
+            if (sfxSlider != null) sfxSlider.onValueChanged.RemoveListener(SetSFXVolume);
         }
     
         public void SetBGMVolume(float volume)
@@ -60,8 +82,7 @@ public class AudioControler_JCY : MonoBehaviour
             UpdateIcon(bgmIcon, volume, bgmOnSprite, bgmOffSprite);
             PlayerPrefs.SetFloat("BGMVolume", volume);
 
-            if (volume <= 0) volume = MuteThreshold;
-            audioMixer.SetFloat("BGMVol", Mathf.Log10(volume) * 20 + 10f);
+            ApplyVolume(audioMixer, "BGMVol", "BGM", volume);
         }
     
         public void SetSFXVolume(float volume)
@@ -69,8 +90,7 @@ public class AudioControler_JCY : MonoBehaviour
             UpdateIcon(sfxIcon, volume, sfxOnSprite, sfxOffSprite);
             PlayerPrefs.SetFloat("SFXVolume", volume);
 
-            if (volume <= 0) volume = MuteThreshold;
-            audioMixer.SetFloat("SoundVol", Mathf.Log10(volume) * 20 + 20f);
+            ApplyVolume(audioMixer, "SoundVol", "SFX", volume);
         }
 
         // 슬라이더 값이 0이면 꺼짐 아이콘, 0보다 크면 켜짐 아이콘으로 바꾼다

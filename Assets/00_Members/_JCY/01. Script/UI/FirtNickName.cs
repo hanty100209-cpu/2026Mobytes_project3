@@ -9,9 +9,8 @@ public class FirtNickName : MonoBehaviour
     [SerializeField] private Panels panels;
     public void NickNameSet()
     {
-        if (inputName != null && inputName.text.Length < 7)
+        if (inputName != null && ProfilePopup.TrySaveNickname(inputName.text, nickname))
         {
-            nickname.text = inputName.text;
             panels.Close();
         }
         else
