@@ -14,7 +14,10 @@ namespace _00_Members._Tutorial
         Delay,
         MapSkillUsed,    
         ButtonClicked,
-        TapOrTimeout
+        TapOrTimeout,
+        CameraScrolled,
+        ByproductAbsorbed,
+        UnitMoved
     }
 
     [Serializable]

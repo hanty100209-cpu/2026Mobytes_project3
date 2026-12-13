@@ -1,6 +1,7 @@
 using _00_Members._JJB.Script.Wave;
 using _00_Members._KTH._02_Scripts.CoreLib.Pool;
 using System;
+using _KTH._02_Scripts.Data;
 using UnityEngine;
 
 namespace _00_Members._JJB.Script
@@ -15,6 +16,7 @@ namespace _00_Members._JJB.Script
         [SerializeField] private Transform tower;
 
         private int nextLane;
+        private EnemyData scaledData;
 
         private void OnEnable()
         {
@@ -24,6 +26,12 @@ namespace _00_Members._JJB.Script
         private void OnDisable()
         {
             JJBWaveManager.Instance.SpawnRequested -= SpawnEnemy;
+        }
+        
+        private void OnDestroy()
+        {
+            if (scaledData != null)
+                Destroy(scaledData);
         }
 
         private void SpawnEnemy(JJBSpawnGroup group)
@@ -51,6 +59,34 @@ namespace _00_Members._JJB.Script
             }
 
             enemy.Setup(tower, HandleEnemyKilled);
+            
+            if (group.StatMultiplier > 1f)
+            {
+                ApplyStatMultiplier(enemy, group.StatMultiplier);
+            }
+        }
+        
+        private void ApplyStatMultiplier(EnemyFSM enemy, float multiplier)
+        {
+            if (enemy.Data == null) return;
+
+            if (enemy.HealthCompo != null)
+            {
+                int scaledHp = Mathf.Max(1, Mathf.RoundToInt(enemy.Data.HP * multiplier));
+                enemy.HealthCompo.SetHealth(scaledHp);
+            }
+
+            if (enemy.AttackCompo != null)
+            {
+                if (scaledData == null)
+                    scaledData = ScriptableObject.CreateInstance<EnemyData>();
+
+                scaledData.Damage = Mathf.Max(1, Mathf.RoundToInt(enemy.Data.Damage * multiplier));
+                scaledData.AttackCool = enemy.Data.AttackCool;
+                scaledData.AttackRange = enemy.Data.AttackRange;
+                scaledData.AttackEffect = enemy.Data.AttackEffect;
+                enemy.AttackCompo.SetDefault(scaledData);
+            }
         }
         
         private Transform GetSpawnPoint(JJBSpawnGroup group)
