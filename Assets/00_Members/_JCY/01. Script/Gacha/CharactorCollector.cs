@@ -130,42 +130,47 @@ public class CharactorCollector : MonoBehaviour, ISaveable
 
     public const int RequiredDuplicates = 1;
 
-    public bool CanEnhance(UnitDataSO unit)
+    public bool CanEnhance(UnitDataSO unit) => GetAvailableEnhancementCount(unit) > 0;
+
+    public int GetAvailableEnhancementCount(UnitDataSO unit)
     {
         if (unit == null || unit.Enhancement == null ||
-            !ownedUnits.TryGetValue(unit.ID, out var progress) ||
-            progress.duplicationCount < RequiredDuplicates)
-            return false;
+            !ownedUnits.TryGetValue(unit.ID, out var progress))
+            return 0;
 
+        int count = 0;
+        int limit = progress.duplicationCount / RequiredDuplicates;
+        while (count < limit && HasStage(unit, progress.enhancementStage + count + 1))
+            count++;
+        return count;
+    }
+
+    private static bool HasStage(UnitDataSO unit, int number)
+    {
         foreach (var stage in unit.Enhancement.Stages)
-        {
-            if (stage.number == progress.enhancementStage + 1)
-                return true;
-        }
-
+            if (stage.number == number) return true;
         return false;
     }
 
-    public bool TryEnhance(UnitDataSO unit)
+    public bool TryEnhance(UnitDataSO unit, int count = 1)
     {
-        if (!CanEnhance(unit))
+        if (count <= 0 || count > GetAvailableEnhancementCount(unit))
             return false;
 
         var progress = ownedUnits[unit.ID];
-        progress.duplicationCount -= RequiredDuplicates;
-        progress.enhancementStage++;
-        if (unit.IsUnit)
-            unit.SetEnhancementStage(progress.enhancementStage);
-        RefreshOwnedCard(unit);
-        RequestSave();
-
-        if (unit.IsUnit && enhancementQuestCategory != null)
+        var quests = unit.IsUnit && enhancementQuestCategory != null ? QuestSystem.Instance : null;
+        for (int i = 0; i < count; i++)
         {
-            var quests = QuestSystem.Instance;
-            quests.ReceiveReport(enhancementQuestCategory.CodeName, null, progress.enhancementStage);
-            quests.Save();
+            progress.duplicationCount -= RequiredDuplicates;
+            progress.enhancementStage++;
+            if (unit.IsUnit)
+                unit.SetEnhancementStage(progress.enhancementStage);
+            quests?.ReceiveReport(enhancementQuestCategory.CodeName, null, progress.enhancementStage);
         }
 
+        RefreshOwnedCard(unit);
+        RequestSave();
+        quests?.Save();
         return true;
     }
 
