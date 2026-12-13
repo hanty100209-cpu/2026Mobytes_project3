@@ -2505,6 +2505,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6674186550894973863, guid: b9798f29f858545bab583cbfdb256f29, type: 3}
+      propertyPath: m_fontSize
+      value: 63.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6674186550894973863, guid: b9798f29f858545bab583cbfdb256f29, type: 3}
       propertyPath: m_textAlignment
       value: 65535
       objectReference: {fileID: 0}
@@ -2701,6 +2705,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6674186552300500027, guid: b9798f29f858545bab583cbfdb256f29, type: 3}
+      propertyPath: m_fontSize
+      value: 72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6674186552300500027, guid: b9798f29f858545bab583cbfdb256f29, type: 3}
       propertyPath: m_textAlignment
       value: 65535
       objectReference: {fileID: 0}
@@ -2767,6 +2775,10 @@ PrefabInstance:
     - target: {fileID: 6674186552653964106, guid: b9798f29f858545bab583cbfdb256f29, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 6674186552797667649, guid: b9798f29f858545bab583cbfdb256f29, type: 3}
+      propertyPath: m_fontSize
+      value: 70.6
       objectReference: {fileID: 0}
     - target: {fileID: 6674186552797667649, guid: b9798f29f858545bab583cbfdb256f29, type: 3}
       propertyPath: m_textAlignment
@@ -4491,7 +4503,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &482907743
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9131,7 +9143,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &878307503
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11703,9 +11715,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
   m_StringReference:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:5df7d07de4aaec941bc1aeaaa97c32aa
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 1345982436556801
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
@@ -11713,7 +11725,19 @@ MonoBehaviour:
   m_FormatArguments: []
   m_UpdateString:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1062648905}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
   references:
     version: 2
     RefIds: []
@@ -15816,7 +15840,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1803569580622305967, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3758200885536704660, guid: 54f68592330c4c548a55059b4a5e4662, type: 3}
       propertyPath: m_IsActive
@@ -17772,9 +17796,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
   m_StringReference:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:5df7d07de4aaec941bc1aeaaa97c32aa
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 1935499411457
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
@@ -17782,7 +17806,19 @@ MonoBehaviour:
   m_FormatArguments: []
   m_UpdateString:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1655606676}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
   references:
     version: 2
     RefIds: []

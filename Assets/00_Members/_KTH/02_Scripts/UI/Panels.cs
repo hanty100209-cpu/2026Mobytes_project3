@@ -30,6 +30,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [SerializeField] private bool fitPortraitPopups;
 
         private GameObject currentPopup;
+        private GameObject overlayPopup;
         private Coroutine entrance;
         private Vector2 restingPosition;
         private Vector3 restingScale;
@@ -76,8 +77,42 @@ namespace _00_Members._KTH._02_Scripts.UI
             PopupChanged?.Invoke(currentPopup);
         }
 
+        // 지금 열린 팝업은 그대로 두고 그 위에 팝업을 하나 더 띄운다. (예: 입력창 위 경고창)
+        public void OpenOverlay(int index)
+        {
+            if (currentPopup == null || !currentPopup.activeInHierarchy)
+            {
+                Open(index);
+                return;
+            }
+
+            if (popups == null || index < 0 || index >= popups.Length ||
+                popups[index] == null)
+            {
+                Debug.LogWarning($"Popup reference is missing at index {index}.", this);
+                return;
+            }
+
+            if (popups[index] == currentPopup) return;
+
+            HideOverlay();
+            overlayPopup = popups[index];
+            overlayPopup.SetActive(true);
+        }
+
+        private bool HideOverlay()
+        {
+            if (overlayPopup == null) return false;
+            overlayPopup.SetActive(false);
+            overlayPopup = null;
+            return true;
+        }
+
         public void Close()
         {
+            // 덧띄운 팝업이 있으면 그것만 닫고 아래 팝업은 유지한다.
+            if (HideOverlay()) return;
+
             HideCurrentPopup();
             gameObject.SetActive(false);
             PopupChanged?.Invoke(null);
@@ -85,12 +120,16 @@ namespace _00_Members._KTH._02_Scripts.UI
 
         public void Close(GameObject popup)
         {
-            if (currentPopup == popup)
+            if (overlayPopup != null && overlayPopup == popup)
+                HideOverlay();
+            else if (currentPopup == popup)
                 Close();
         }
 
         private void HideCurrentPopup()
         {
+            HideOverlay();
+
             if (entrance != null)
             {
                 StopCoroutine(entrance);

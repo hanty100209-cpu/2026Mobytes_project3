@@ -15,7 +15,8 @@ public class FirtNickName : MonoBehaviour
         }
         else
         {
-            panels.Open((int)PopupType.NickName);
+            // 입력창은 열어둔 채로 경고창만 위에 띄운다.
+            panels.OpenOverlay((int)PopupType.NickName);
         }
     }
 }

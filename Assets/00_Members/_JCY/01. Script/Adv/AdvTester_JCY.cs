@@ -1,5 +1,6 @@
 using _00_Members._JCY._01._Script.Gacha;
 using _00_Members._KTH._02_Scripts.Data;
+using _KTH._02_Scripts;
 using GoogleMobileAds.Api;
 using System.Collections;
 using TMPro;
@@ -33,16 +34,47 @@ public class AdvTester_JCY : MonoBehaviour
     private bool _isLoading;
     private bool showing;
     private bool received;
+    private bool _adWatched; // 광고를 한 번 보면 true → 이후 버튼 비활성화 (계정 세이브에 저장)
+    private bool _adsInitialized;
+    private SaveManager _saveManager;
+
+    private const string AdWatchedKey = "AdRewardWatched";
 
     private void OnEnable()
     {
         if (showAdButton == null || rewardSo == null) return;
         if (rewardIcon != null) rewardIcon.sprite = rewardSo.Visual.Icon;
         LocalizationSettings.SelectedLocaleChanged += RefreshReward;
+        _saveManager = SaveManager.Instance;
+        _saveManager.CurrentDataChanged += LoadWatched;
+        LoadWatched();
         RefreshReward(null);
     }
 
-    private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= RefreshReward;
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= RefreshReward;
+        // 종료 중 Instance 호출 시 새 오브젝트가 생기므로 받아둔 참조로 해제
+        if (_saveManager != null) _saveManager.CurrentDataChanged -= LoadWatched;
+    }
+
+    // 세이브에서 시청 여부를 읽어와 버튼 상태에 반영 (로그인/불러오기 끝났을 때도 다시 호출됨)
+    private void LoadWatched()
+    {
+        if (this == null || _saveManager == null) return;
+        _adWatched = _saveManager.CurrentData.Get(AdWatchedKey, false);
+
+        if (_adWatched) SetReady(false);
+        else if (_adsInitialized && _rewardedAd == null) LoadRewardedAd();      // 다른 계정 등으로 풀렸으면 광고 다시 준비
+        else SetReady(!showing && _rewardedAd != null && _rewardedAd.CanShowAd());
+    }
+
+    private void SaveWatched()
+    {
+        if (_saveManager == null) return;
+        _saveManager.CurrentData.Set(AdWatchedKey, true);
+        _saveManager.Save();   // 보상으로 받은 유닛도 같이 저장됨
+    }
 
     private void RefreshReward(Locale _)
     {
@@ -52,7 +84,7 @@ public class AdvTester_JCY : MonoBehaviour
 
     private void SetReady(bool ready)
     {
-        if (showAdButton != null) showAdButton.interactable = ready && !received && rewardSo != null;
+        if (showAdButton != null) showAdButton.interactable = ready && !received && !_adWatched && rewardSo != null;
     }
     // 로드된 광고를 보관하는 변수
 
@@ -69,7 +101,9 @@ public class AdvTester_JCY : MonoBehaviour
         MobileAds.Initialize((InitializationStatus initStatus) =>
         {
             Debug.Log("Google Mobile Ads 초기화 완료");
-            if (this != null) LoadRewardedAd();   // 초기화가 끝난 뒤에 첫 광고를 미리 로드
+            if (this == null) return;
+            _adsInitialized = true;
+            LoadRewardedAd();   // 초기화가 끝난 뒤에 첫 광고를 미리 로드
         });
     }
 
@@ -78,7 +112,7 @@ public class AdvTester_JCY : MonoBehaviour
     // ─────────────────────────────────────────────
     public void LoadRewardedAd()
     {
-        if (this == null || _isLoading || showAdButton == null || rewardSo == null) return;
+        if (this == null || _isLoading || _adWatched || showAdButton == null || rewardSo == null) return;
         showing = false;
         SetReady(false);
         _isLoading = true;
@@ -119,7 +153,7 @@ public class AdvTester_JCY : MonoBehaviour
     // ─────────────────────────────────────────────
     public void ShowRewardedAd()
     {   
-        if (showing || received || rewardSo == null) return;
+        if (showing || received || _adWatched || rewardSo == null) return;
         if (_rewardedAd != null && _rewardedAd.CanShowAd())
         {
             showing = true;
@@ -141,9 +175,12 @@ public class AdvTester_JCY : MonoBehaviour
     // 실제 게임 보상 처리
     private void GiveReward(AdReward  reward)
     { 
-        if (received) return;
+        if (received || _adWatched) return;
         received = true;
+        _adWatched = true;
+        SetReady(false);
         GachaManager_JCY.Instance._charactorCollector.Collect(rewardSo);
+        SaveWatched();
         StartCoroutine(ShowReceipt());
     }
 

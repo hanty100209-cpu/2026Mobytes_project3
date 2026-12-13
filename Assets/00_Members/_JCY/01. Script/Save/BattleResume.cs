@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using _00_Members._JJB.Script.Wave;
 using _KTH._02_Scripts;
+using _KTH._02_Scripts.Loading;
 using _KTH._02_Scripts.Data;
 using _KTH._02_Scripts.Shop;
 using UnityEngine;
@@ -12,6 +14,13 @@ namespace _00_Members._JCY.Save
     {
         private const string Key = "BattleResume";
         private static SaveData Data => SaveManager.Instance.CurrentData;
+
+        // 이어하기 저장을 지원하는 스테이지인지 (무한 웨이브 스테이지는 제외)
+        public static bool Supports(StageData stage)
+        {
+            if (stage == null) return false;
+            return stage.waveList == null || !stage.waveList.Any(wave => wave is JJBInfiniteWave);
+        }
 
         public static BattleResumeData Get(int stageNum)
         {
