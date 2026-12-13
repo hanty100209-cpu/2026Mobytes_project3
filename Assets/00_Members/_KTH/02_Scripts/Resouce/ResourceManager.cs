@@ -129,6 +129,24 @@ public class ResourceManager : MonoSingleton<ResourceManager>, ISaveable
     public void Load(SaveData data)
     {
         _rList.list.ForEach(r => resourceAmountDict[r] = data.Get(r.MainBalanceSaveKey, r.initValue));
+        ResetCoinOnce(data);
         OnResourceAmountChanged?.Invoke();
+    }
+
+    // 예전 저장 데이터에 남은 Coin(100만)을 딱 한 번만 initValue(300)로 되돌린다.
+    private const string CoinResetSaveKey = "main.resource.migration.coinReset.v1";
+
+    private void ResetCoinOnce(SaveData data)
+    {
+        if (data.Has(CoinResetSaveKey)) return;
+
+        foreach (var r in _rList.list)
+        {
+            if (r == null || r.resourceName != "Coin") continue;
+            resourceAmountDict[r] = r.initValue;
+            data.Set(r.MainBalanceSaveKey, r.initValue);
+        }
+
+        data.Set(CoinResetSaveKey, true);
     }
 }

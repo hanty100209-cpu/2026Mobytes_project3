@@ -29,6 +29,11 @@ public class AdvTester_JCY : MonoBehaviour
     [SerializeField] private Image rewardIcon;
     [SerializeField] private UnitDataSO rewardSo;
 
+    [Header("보상 획득 연출")]
+    [Tooltip("광고 보상을 받으면 잠깐 켜졌다가 꺼지는 UI (비워두면 연출 없음)")]
+    [SerializeField] private GameObject rewardEffectUI;
+    [SerializeField] private float rewardEffectDuration = 3f;
+
     // ── 내부 상태 ──
     private RewardedAd _rewardedAd;
     private bool _isLoading;
@@ -37,6 +42,9 @@ public class AdvTester_JCY : MonoBehaviour
     private bool _adWatched; // 광고를 한 번 보면 true → 이후 버튼 비활성화 (계정 세이브에 저장)
     private bool _adsInitialized;
     private SaveManager _saveManager;
+    private bool _adOpen;               // 광고 전체화면이 떠 있는 동안 true
+    private bool _rewardEffectPending;  // 보상은 받았는데 아직 연출을 못 띄운 상태
+    private Coroutine _rewardEffectRoutine;
 
     private const string AdWatchedKey = "AdRewardWatched";
 
@@ -56,6 +64,14 @@ public class AdvTester_JCY : MonoBehaviour
         LocalizationSettings.SelectedLocaleChanged -= RefreshReward;
         // 종료 중 Instance 호출 시 새 오브젝트가 생기므로 받아둔 참조로 해제
         if (_saveManager != null) _saveManager.CurrentDataChanged -= LoadWatched;
+
+        // 연출 도중 꺼지면 코루틴이 멈추므로 UI가 남지 않게 정리
+        if (_rewardEffectRoutine != null)
+        {
+            StopCoroutine(_rewardEffectRoutine);
+            _rewardEffectRoutine = null;
+        }
+        if (rewardEffectUI != null) rewardEffectUI.SetActive(false);
     }
 
     // 세이브에서 시청 여부를 읽어와 버튼 상태에 반영 (로그인/불러오기 끝났을 때도 다시 호출됨)
@@ -157,6 +173,7 @@ public class AdvTester_JCY : MonoBehaviour
         if (_rewardedAd != null && _rewardedAd.CanShowAd())
         {
             showing = true;
+            _adOpen = true;
             SetReady(false);
             _rewardedAd.Show((AdReward  reward) =>
             {
@@ -182,6 +199,28 @@ public class AdvTester_JCY : MonoBehaviour
         GachaManager_JCY.Instance._charactorCollector.Collect(rewardSo);
         SaveWatched();
         StartCoroutine(ShowReceipt());
+
+        _rewardEffectPending = true;
+        TryShowRewardEffect();
+    }
+
+    // 광고 화면이 닫힌 뒤에 연출을 띄움 (광고 뒤에 가려진 채로 3초가 지나가 버리지 않도록)
+    private void TryShowRewardEffect()
+    {
+        if (this == null || !_rewardEffectPending || _adOpen) return;
+        _rewardEffectPending = false;
+        if (rewardEffectUI == null || !isActiveAndEnabled) return;
+
+        if (_rewardEffectRoutine != null) StopCoroutine(_rewardEffectRoutine);
+        _rewardEffectRoutine = StartCoroutine(RewardEffectRoutine());
+    }
+
+    private IEnumerator RewardEffectRoutine()
+    {
+        rewardEffectUI.SetActive(true);
+        yield return new WaitForSecondsRealtime(rewardEffectDuration);
+        rewardEffectUI.SetActive(false);
+        _rewardEffectRoutine = null;
     }
 
     private IEnumerator ShowReceipt()
@@ -213,12 +252,16 @@ public class AdvTester_JCY : MonoBehaviour
         ad.OnAdFullScreenContentClosed += () =>
         {
             Debug.Log("광고 닫힘");
+            _adOpen = false;
+            TryShowRewardEffect();
             LoadRewardedAd();
         };
         // 광고 표시에 실패했을 때 → 다시 로드
         ad.OnAdFullScreenContentFailed += (AdError error) =>
         {
             Debug.LogError("광고 표시 실패: " + error);
+            _adOpen = false;
+            TryShowRewardEffect();
             LoadRewardedAd();
         };
     }

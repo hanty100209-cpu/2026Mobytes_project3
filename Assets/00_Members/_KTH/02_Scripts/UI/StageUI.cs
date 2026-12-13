@@ -151,7 +151,9 @@ namespace _00_Members._KTH._02_Scripts.UI
                     Debug.LogError("이어하기 팝업이 연결되지 않았습니다.", this);
                     return;
                 }
-                resumePopup.Show(panels, () => loadManager.LoadStage(stage, true));
+                resumePopup.Show(panels,
+                    () => loadManager.LoadStage(stage, true),   // 네: 이어하기
+                    () => loadManager.LoadStage(stage));        // 아니요: 기록 지우고 처음부터
                 return;
             }
 
