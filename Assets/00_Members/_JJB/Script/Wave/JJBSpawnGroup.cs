@@ -21,7 +21,7 @@ namespace _00_Members._JJB.Script.Wave
         public float SpawnInterval => spawnInterval;
         public float GroupDelay => groupDelay;
         public string PoolItemName => poolItemName;
-        public bool IsBoss => isBoss;
+        public bool IsBoss => isBoss || (enemyPrefab != null && enemyPrefab.TryGetComponent(out EnemyFSM enemy) && enemy.IsBoss);
         public float StatMultiplier => statMultiplier <= 0f ? 1f : statMultiplier;
         
         public JJBSpawnGroup() { }

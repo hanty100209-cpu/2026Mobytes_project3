@@ -12,8 +12,8 @@ namespace _00_Members._JJB.Script.Wave
         [SerializeField, Min(0)] private int commonDifference = 2;
 
         [Header("Stat Scaling"), SerializeField, Min(1f)] private float baseMultiplier = 1.5f;
-        [SerializeField, Min(1f)] private float tenWaveMultiplier = 1.2f;
-        [SerializeField, Min(1)] private int boostWaveInterval = 10;
+        [SerializeField, Min(1f)] private float stepMultiplier = 1.2f;
+        [SerializeField, Min(1)] private int boostWaveInterval = 5;
 
         [Header("Boss Settings"), SerializeField] private List<JJBSpawnGroup> bossCandidates = new();
         [SerializeField, Min(1)] private int bossWaveInterval = 10;
@@ -21,8 +21,8 @@ namespace _00_Members._JJB.Script.Wave
 
         public float GetStatMultiplier(int waveNumber)
         {
-            int boostSteps = waveNumber / boostWaveInterval;
-            return baseMultiplier * Mathf.Pow(tenWaveMultiplier, boostSteps);
+            int boostSteps = (waveNumber - 1) / boostWaveInterval;
+            return baseMultiplier * Mathf.Pow(stepMultiplier, boostSteps);
         }
 
         public List<JJBSpawnGroup> GenerateGroups(int waveNumber)

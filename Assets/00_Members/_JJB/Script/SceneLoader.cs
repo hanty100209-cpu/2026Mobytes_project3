@@ -1,4 +1,5 @@
 ﻿using System;
+using _KTH._02_Scripts;
 using UnityEngine;
 using _KTH._02_Scripts.Combat;
 using UnityEngine.SceneManagement;
@@ -28,9 +29,16 @@ namespace _00_Members._JJB.Script
             {
                 return;
             }
-
+            
             isLoading = true;
             var tracker = CombatRewardTracker.Instance;
+            
+            if (JJBWaveManager.Instance != null && JJBWaveManager.Instance.IsInfinite && tracker != null)
+            {
+                tracker.Settle(false);
+                SaveManager.Instance.Save();
+            }
+            
             pendingVictoryCoins = tracker != null ? tracker.VictoryCoins : 0;
             _ = LoadMainSceneAsync();
         }

@@ -12,6 +12,8 @@ namespace _00_Members._JJB.Script
 {
     public class JJBWaveManager : MonoSingleton<JJBWaveManager>
     {
+        [SerializeField, Min(1)] private int maxInfiniteWave = 1000000;
+        
         private StageData _stage;
         
         public event Action<JJBSpawnGroup> SpawnRequested;
@@ -29,6 +31,7 @@ namespace _00_Members._JJB.Script
 
         private int aliveEnemyCount;
         
+        public bool IsInfinite => _stage != null && _stage.waveList != null && _stage.waveList.Count > 0 && _stage.waveList[0] is JJBInfiniteWave;
         public int CurrentStageNumber => _stage.stageNum-1;
         public int CurrentWaveNumber => waveIndex + 1;
         
@@ -78,7 +81,6 @@ namespace _00_Members._JJB.Script
 
             if (wave == null)
             {
-                Debug.LogError($"Missing wave asset: stage {_stage.stageNum}, wave {CurrentWaveNumber}", _stage);
                 yield break;
             }
             
@@ -92,10 +94,18 @@ namespace _00_Members._JJB.Script
                 yield return SpawnGroups(groups);
                 yield return new WaitUntil(() => aliveEnemyCount == 0);
 
-                waveIndex++;
                 running = false;
-                WaveCompleted?.Invoke(false);
-                OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
+                if (CurrentWaveNumber >= maxInfiniteWave)
+                {
+                    WaveCompleted?.Invoke(true);
+                    OnStageCleared?.Invoke(CurrentStageNumber);
+                }
+                else
+                {
+                    waveIndex++;
+                    WaveCompleted?.Invoke(false);
+                    OnWaveCleared?.Invoke(CurrentStageNumber, CurrentWaveNumber);
+                }
                 yield break;
             }
 

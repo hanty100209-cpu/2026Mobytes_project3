@@ -1561,6 +1561,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f413c496c38b9541af57db18bb79a67, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_JJB.Script.JJBWaveManager
+  maxInfiniteWave: 1000000
 --- !u!114 &283535822
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7600,7 +7601,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1240598557}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -8971,6 +8972,7 @@ MonoBehaviour:
     disableButtons: []
   invincibleTower: 1
   tapIgnoreTime: 0.3
+  byproductWaitTime: 1.5
   hideInTutorial:
   - {fileID: 1218244929}
   - {fileID: 1218244928}
