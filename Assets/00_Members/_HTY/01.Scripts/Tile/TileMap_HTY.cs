@@ -29,6 +29,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
     [SerializeField] private TileBase _outLineTile;
     [SerializeField] private int _width, _height;
     public static int _offsetX, _offsetY;
+    public static readonly RectInt BattleBounds = new RectInt(-7, -23, 14, 48);
     [Header("TileMapCopy")]
     [field: SerializeField] public Tilemap _wantTileMap { get; private set; }
     [field: SerializeField] public Tilemap _wantTileTree { get; private set; }
@@ -96,6 +97,7 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
             for (int x = 0; x < _width; x++)
             {
                 var sourceCell = GetSourceCell(x, y);
+                if (!BattleBounds.Contains(new Vector2Int(x - _offsetX, y - _offsetY))) continue;
                 var tile = _wantTileTree.GetTile(sourceCell);
                 if (tile != null)
                 {
@@ -117,6 +119,11 @@ public class TileMap_HTY : MonoSingleton<TileMap_HTY>
             for (int x = 0; x < _width; x++)
             {
                 _boardData[x, y] = new CellData();
+                if (!BattleBounds.Contains(new Vector2Int(x - _offsetX, y - _offsetY)))
+                {
+                    _boardData[x, y].currentState = CellState.NotSpawn;
+                    continue;
+                }
                 if (_wantTileMap != null)
                 {
                     var sourceCell = GetSourceCell(x, y);
