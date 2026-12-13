@@ -1,8 +1,4 @@
-﻿using System.Text;
-using System.Collections.Generic;
-using _00_Members._JJB.Script.Wave;
-using _00_Members._KTH._02_Scripts.Data;
-using _00_Members._KTH._02_Scripts.Units;
+using _00_Members._JJB.Script.Statistics;
 using _JHY.Scripts;
 using _JJB.Script;
 using UnityEngine.UI;
@@ -24,21 +20,23 @@ namespace _00_Members._JJB.Script
         [SerializeField] private RectTransform clearTitle;
         [SerializeField] private RectTransform rewardCard;
         [SerializeField] private RectTransform returnButton;
+        [SerializeField] private RectTransform statsButton;
         [SerializeField] private RectTransform mvpCard;
         [SerializeField] private Image mvpPortrait;
         [SerializeField] private TMP_Text mvpName;
         [SerializeField] private TMP_Text mvpDamage;
         [SerializeField] private TMP_Text mvpKills;
         [SerializeField] private TMP_Text mvpDps;
+        [SerializeField] private TMP_Text damageLabel;
+        [SerializeField] private TMP_Text killsLabel;
         [SerializeField] private float fadeDuration = 0.4f;
         [SerializeField] private CanvasGroup defeatPanel;
         
         private Tween fadeTween;
         private bool hasGranted;
         private JHY_HealthModule coreHealth;
-        private readonly Dictionary<UnitDataSO, (long damage, int kills)> unitStats = new();
-        private float waveStartedAt = -1f;
-        private float combatSeconds;
+        private JJBWaveManager waves;
+        [SerializeField] private CombatStatsTracker statsTracker;
 
         private void Awake()
         {
@@ -58,91 +56,39 @@ namespace _00_Members._JJB.Script
                 }
             }
 
-            if (mvpCard != null)
-                JHY_HealthModule.DamageApplied += TrackDamage;
-
-            if (JJBWaveManager.Instance != null)
-            {
-                JJBWaveManager.Instance.WaveCompleted += HandleWaveCompleted;
-                if (mvpCard != null)
-                {
-                    JJBWaveManager.Instance.SpawnRequested += TrackWaveStart;
-                    JJBWaveManager.Instance.OnWaveCleared += TrackWaveEnd;
-                }
-            }
+            waves = JJBWaveManager.Instance;
+            waves.WaveCompleted += HandleWaveCompleted;
         }
 
         private void OnDestroy()
         {
             if (coreHealth != null)
                 coreHealth.OnDead -= ShowDefeat;
-            JHY_HealthModule.DamageApplied -= TrackDamage;
-
-            if (JJBWaveManager.Instance != null)
-            {
-                JJBWaveManager.Instance.WaveCompleted -= HandleWaveCompleted;
-                JJBWaveManager.Instance.SpawnRequested -= TrackWaveStart;
-                JJBWaveManager.Instance.OnWaveCleared -= TrackWaveEnd;
-            }
+            if (waves != null)
+                waves.WaveCompleted -= HandleWaveCompleted;
 
             fadeTween?.Kill();
-        }
-
-        private void TrackWaveStart(JJBSpawnGroup group)
-        {
-            if (waveStartedAt < 0f)
-                waveStartedAt = Time.time;
-        }
-
-        private void TrackWaveEnd(int stage, int wave)
-        {
-            if (waveStartedAt < 0f) return;
-            combatSeconds += Time.time - waveStartedAt;
-            waveStartedAt = -1f;
-        }
-
-        private void TrackDamage(GameObject dealer, int damage, bool killed)
-        {
-            if (hasGranted || dealer == null) return;
-
-            var unit = dealer.GetComponentInParent<Unit>();
-            if (unit == null || unit.Data == null) return;
-
-            unitStats.TryGetValue(unit.Data, out var stats);
-            stats.damage += damage;
-            if (killed) stats.kills++;
-            unitStats[unit.Data] = stats;
         }
 
         private bool ShowMvp()
         {
             if (mvpCard == null) return false;
 
-            UnitDataSO bestUnit = null;
-            long bestDamage = 0;
-            int bestKills = 0;
-            foreach (var entry in unitStats)
-            {
-                var (damage, kills) = entry.Value;
-                if (bestUnit != null && (damage < bestDamage || (damage == bestDamage &&
-                    (kills < bestKills || (kills == bestKills && entry.Key.ID >= bestUnit.ID)))))
-                    continue;
+            // 이어하기로 복구된 피해량과 전투 시간까지 통계창과 동일하게 표시한다.
+            var stats = statsTracker != null ? statsTracker.GetSortedStats() : null;
+            bool hasMvp = stats != null && stats.Count > 0;
+            mvpCard.gameObject.SetActive(hasMvp);
+            if (!hasMvp) return false;
 
-                bestUnit = entry.Key;
-                bestDamage = damage;
-                bestKills = kills;
-            }
-
-            mvpCard.gameObject.SetActive(bestUnit != null);
-            if (bestUnit == null) return false;
-
-            mvpPortrait.sprite = bestUnit.Visual.Icon;
+            var mvp = stats[0];
+            mvpPortrait.sprite = mvp.Unit.Visual.Icon;
             mvpPortrait.enabled = mvpPortrait.sprite != null;
-            mvpName.SetText(bestUnit.LocalizedName);
-            double dps = combatSeconds > 0f ? bestDamage / (double)combatSeconds : 0d;
-            mvpDamage.SetText($"{bestDamage:N0}");
-            mvpKills.SetText($"{bestKills:N0}");
-            mvpDps.SetText($"{dps:N1}");
+            mvpName.SetText(mvp.Unit.LocalizedName);
+            if (damageLabel != null) damageLabel.text = L10n.Get("combat_damage", "Damage");
+            if (killsLabel != null) killsLabel.text = L10n.Get("combat_kills", "Kills");
+            mvpDamage.SetText($"{mvp.Damage:N0}");
+            mvpKills.SetText($"{mvp.Kills:N0}");
+            mvpDps.SetText($"{mvp.Dps:N1}");
             return true;
         }
 
@@ -154,6 +100,7 @@ namespace _00_Members._JJB.Script
             }
 
             hasGranted = true;
+            GetComponent<JJBWaveBannerUI>()?.ResetBanner();
             SoundManager.Instance?.PlaySound("Win");
             ShowPanel();
         }
@@ -162,6 +109,7 @@ namespace _00_Members._JJB.Script
         {
             if (hasGranted || defeatPanel.gameObject.activeSelf) return;
 
+            GetComponent<JJBWaveBannerUI>()?.ResetBanner();
             FindAnyObjectByType<JJBCombatStateMachine>()?.LoseGame();
             SoundManager.Instance?.PlaySound("Lose");
             Time.timeScale = 0f;
@@ -208,6 +156,8 @@ namespace _00_Members._JJB.Script
                 motion.Insert(rewardDelay, rewardCard.DOScale(1f, 0.3f).From(Vector3.zero).SetEase(Ease.OutBack));
             if (returnButton != null)
                 motion.Insert(rewardDelay + 0.16f, returnButton.DOScale(1f, 0.24f).From(Vector3.zero).SetEase(Ease.OutBack));
+            if (statsButton != null)
+                motion.Insert(rewardDelay + 0.16f, statsButton.DOScale(1f, 0.24f).From(Vector3.zero).SetEase(Ease.OutBack));
             motion.OnComplete(() => panelCanvasGroup.interactable = true);
             fadeTween = motion;
         }

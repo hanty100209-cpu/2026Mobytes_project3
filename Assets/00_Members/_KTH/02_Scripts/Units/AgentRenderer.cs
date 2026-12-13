@@ -21,7 +21,7 @@ namespace _00_Members._KTH._02_Scripts.Units
         private SpriteRenderer characterSprite;
         private ByproductAbsorbEffect absorbEffect;
         private MaterialPropertyBlock outlineProperties;
-        private EffekseerHandle aura = new(-1);
+        private EffekseerHandle aura;
         private int auraStage;
 
         public Transform SpriteTransform => characterSprite.transform;
@@ -69,6 +69,8 @@ namespace _00_Members._KTH._02_Scripts.Units
             if (aura.enabled && characterSprite != null)
                 aura.SetLocation(AuraPosition);
         }
+
+        private void Awake() => aura = new EffekseerHandle(-1);
 
         private void OnEnable()
         {

@@ -15,27 +15,30 @@ namespace _00_Members._JCY.Save
 
         public static BattleResumeData Get(int stageNum)
         {
+            var current = Data.Get<BattleResumeData>(Key + "_" + stageNum);
+            if (current != null) return current;
             var record = Data.Get<BattleResumeData>(Key);
             return record != null && record.stageNum == stageNum ? record : null;
         }
 
         public static void Write(BattleResumeData record)
         {
-            Data.Set(Key, record);
+            if (Data.Get<BattleResumeData>(Key)?.stageNum == record.stageNum) Data.Remove(Key);
+            Data.Set(Key + "_" + record.stageNum, record);
             SaveManager.Instance.Save();
         }
 
-        public static void Clear()
+        public static void Clear(int stageNum)
         {
-            if (!Data.Has(Key)) return;
-            Data.Remove(Key);
+            if (Data.Get<BattleResumeData>(Key)?.stageNum == stageNum) Data.Remove(Key);
+            Data.Remove(Key + "_" + stageNum);
             SaveManager.Instance.Save();
         }
 
         // 새로하기: 기록에 남은 "쓴 개수"만 보유 아이템에서 빼고 기록 삭제
-        public static void Discard(ShopItemListSO owned)
+        public static void Discard(ShopItemListSO owned, int stageNum)
         {
-            var record = Data.Get<BattleResumeData>(Key);
+            var record = Get(stageNum);
             if (record == null) return;
 
             if (owned != null && record.usedItems != null)
@@ -48,7 +51,7 @@ namespace _00_Members._JCY.Save
                 }
             }
 
-            Clear();
+            Clear(stageNum);
         }
 
         // 전투용 복사본: 보유 개수 - 이미 쓴 개수
@@ -67,23 +70,6 @@ namespace _00_Members._JCY.Save
             return battle;
         }
 
-        public static Dictionary<string, int> GetUsed(ShopItemListSO owned, ShopItemListSO battle)
-        {
-            var used = new Dictionary<string, int>();
-            if (owned == null || battle == null) return used;
-
-            foreach (var item in owned.itemList.Distinct())
-            {
-                if (item == null) continue;
-                int diff = owned.GetCount(item) - battle.GetCount(item);
-                if (diff > 0)
-                    used[item.name] = diff;
-            }
-
-            return used;
-        }
-
-        // 승리·패배: 전투에서 남은 개수를 실제 보유 개수로 확정
         public static void ApplyResult(ShopItemListSO owned, ShopItemListSO battle)
         {
             if (owned == null || battle == null) return;

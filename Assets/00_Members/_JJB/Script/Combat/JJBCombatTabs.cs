@@ -1,7 +1,4 @@
-using System;
 using _00_Members._JJB.Script;
-using _KTH._02_Scripts.Loading;
-using _KTH._02_Scripts.ShopItems;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,19 +8,27 @@ namespace _JJB.Script
     {
         [SerializeField] private GameObject[] contents;
         [SerializeField] private Image[] tabImages;
-        [SerializeField] private StageData standaloneStage;
+        private JJBWaveManager waves;
 
         private static readonly Color32 Active = new(18, 177, 213, 255);
-        private static readonly Color32 Inactive = new(0, 0, 0, 255);
+        private static readonly Color32 Inactive = new(42, 74, 116, 255);
 
         private void Start()
         {
-            JJBWaveManager.Instance.OnWaveStarted += (JJBWaveData data, Action act) => gameObject.SetActive(false);
-            JJBWaveManager.Instance.OnWaveCleared += (int a, int b) => gameObject.SetActive(true);
+            waves = JJBWaveManager.Instance;
+            waves.WaveBeginning += HideTabs;
+            waves.OnWaveCleared += ShowTabs;
             Select(1);
-            var loader = FindAnyObjectByType<LoadManager>();
-            if (loader != null && loader.CurrentStageData != null)
-                return;
+        }
+
+        private void HideTabs() => gameObject.SetActive(false);
+        private void ShowTabs(int stage, int wave) => gameObject.SetActive(true);
+
+        private void OnDestroy()
+        {
+            if (waves == null) return;
+            waves.WaveBeginning -= HideTabs;
+            waves.OnWaveCleared -= ShowTabs;
         }
 
         public void Select(int index)

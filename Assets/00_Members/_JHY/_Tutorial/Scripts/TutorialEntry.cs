@@ -16,7 +16,14 @@ namespace _00_Members._Tutorial
 #endif
             if (!needTutorial)
             {
-                Debug.Log($"[Tutorial] 튜토리얼 전투를 건너뜀 (현재 진행도: {TutorialProgress.Current})");
+#if UNITY_EDITOR
+                if (TutorialProgress.EditorSkip)
+                {
+                    Debug.Log("[Tutorial] 에디터의 튜토리얼 건너뛰기 옵션이 켜져 있습니다.");
+                    return;
+                }
+#endif
+                Debug.Log($"[Tutorial] 저장된 진행도에 따라 전투를 건너뜀 ({TutorialProgress.Current})");
                 return;
             }
 

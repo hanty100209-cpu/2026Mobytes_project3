@@ -45,7 +45,7 @@ namespace _00_Members._JJB.Script
             if (_stage == null || _stage.waveList == null || _stage.waveList.Count == 0)
                 return;
 
-            waveIndex = Mathf.Clamp(index, 0, _stage.waveList.Count - 1);
+            waveIndex = _stage.waveList[0] is JJBInfiniteWave ? Mathf.Max(0, index) : Mathf.Clamp(index, 0, _stage.waveList.Count - 1);
         }
 
         public void StartWave()
@@ -74,10 +74,11 @@ namespace _00_Members._JJB.Script
                 yield break;
             }
 
-            JJBWaveData wave = waves[waveIndex];
+            JJBWaveData wave = waves[0] is JJBInfiniteWave ? waves[0] : waves[waveIndex];
 
             if (wave == null)
             {
+                Debug.LogError($"Missing wave asset: stage {_stage.stageNum}, wave {CurrentWaveNumber}", _stage);
                 yield break;
             }
             
@@ -144,7 +145,7 @@ namespace _00_Members._JJB.Script
                 {
                     aliveEnemyCount++;
                     SpawnRequested?.Invoke(entry.group);
-                    yield return new WaitForSeconds(Mathf.Max(0.8f, entry.group.SpawnInterval));
+                    yield return new WaitForSeconds(Mathf.Max(1.3f, entry.group.SpawnInterval));
                 }
             }
 

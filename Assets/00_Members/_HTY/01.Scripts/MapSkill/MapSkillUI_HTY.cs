@@ -15,9 +15,27 @@ public class MapSkillUI_HTY : MonoBehaviour
     [SerializeField] private Button _btn;
     
 
-    private void Start()
+    private bool locked;
+    private ResourceManager resources;
+    public bool Locked => locked;
+
+    private void OnEnable()
     {
-        Init();
+        resources = FindAnyObjectByType<ResourceManager>();
+        if (resources != null) resources.OnResourceAmountChanged += Refresh;
+        if (_myMapSkill != null) Init();
+        UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+    }
+
+    private void OnLocaleChanged(UnityEngine.Localization.Locale locale)
+    {
+        if (_myMapSkill != null) Init();
+    }
+
+    private void OnDisable()
+    {
+        UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        if (resources != null) resources.OnResourceAmountChanged -= Refresh;
     }
 
     public void Init()
@@ -26,17 +44,28 @@ public class MapSkillUI_HTY : MonoBehaviour
         _des.text = _myMapSkill.LocalizedDescription;
         if (_haveCountText != null) _haveCountText.text = _myMapSkill._cost.ToString();
         _icon.sprite = _myMapSkill._icon;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        bool available = !locked && _myMapSkill != null && resources != null && resources.BattleCoins >= _myMapSkill._cost;
+        _btn.interactable = available;
+        _btnImage.color = available ? new Color32(35, 155, 231, 255) : new Color32(72, 91, 116, 255);
+        if (_haveCountText != null)
+            _haveCountText.color = locked ? new Color32(170, 190, 209, 255)
+                : available ? new Color32(255, 220, 117, 255) : new Color32(255, 141, 127, 255);
     }
 
     public void ResetLimit()
     {
-        _btn.enabled = true;
-        _btnImage.color = Color.green;
+        locked = false;
+        Refresh();
     }
 
     public void LockBuy()
     {
-        _btn.enabled = false;
-        _btnImage.color = Color.gray;
+        locked = true;
+        Refresh();
     }
 }

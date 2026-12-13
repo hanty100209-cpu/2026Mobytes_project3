@@ -61,7 +61,7 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
 
         private float AttackSpeedMultiplier
             => (Time.time < _attackSpeedEndTime ? _attackSpeedMultiplier : 1f) * _mapSkillSpeedMultiplier
-               * ByproductMultiplier(ByproductBuff.AttackSpeed);
+               * _treeSpeedMultiplier * ByproductMultiplier(ByproductBuff.AttackSpeed);
 
         private void OnEnable() => ActiveUnits.Add(this);
         private void OnDisable()
@@ -223,6 +223,9 @@ namespace _00_Members._KTH._02_Scripts.Units.UnitComponent
         //맵 스킬 관련 영역
         private float _mapSkillDamageMultiplier = 1f;
         private float _mapSkillSpeedMultiplier = 1f;
+        // 신목의 범위에서 벗어나도 직접 사용한 꽃 정령의 가호는 유지한다.
+        private float _treeSpeedMultiplier = 1f;
+        public void SetTreeSpeedMultiplier(float multiplier) => _treeSpeedMultiplier = multiplier;
 
         public void ApplyMapSkillBuff(float damageMultiplier, float speedMultiplier)
         {

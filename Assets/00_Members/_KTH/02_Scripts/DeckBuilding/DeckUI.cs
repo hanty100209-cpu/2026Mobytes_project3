@@ -45,6 +45,12 @@ namespace _KTH._02_Scripts.Deck
                 saveManager.Unregister(this);
         }
 
+        private void OnDisable()
+        {
+            if (pendingUnit != null)
+                CancelPlacement();
+        }
+
         public void Save(SaveData data)
         {
             data.Set(SaveKey, deckList.Select(deck => deck.CurrentUnit?.ID ?? 0).ToArray());
@@ -120,6 +126,9 @@ namespace _KTH._02_Scripts.Deck
                 return;
 
             Deck slot = deckList[index];
+            if (pendingUnit == null && !slot.IsBuildDeck)
+                return;
+
             if (pendingUnit != null && slot.IsBuildDeck)
             {
                 replacementSlot = slot;
@@ -142,7 +151,7 @@ namespace _KTH._02_Scripts.Deck
 
         private void ApplySlot(Deck slot)
         {
-            slot.SetDeck(pendingUnit);
+            slot.SetDeck(pendingUnit, animate: true);
             SyncFormation();
             RefreshDeckMarkers();
 

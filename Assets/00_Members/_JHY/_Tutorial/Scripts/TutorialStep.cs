@@ -13,7 +13,8 @@ namespace _00_Members._Tutorial
         WaveStarted, 
         Delay,
         MapSkillUsed,    
-        ButtonClicked  
+        ButtonClicked,
+        TapOrTimeout
     }
 
     [Serializable]

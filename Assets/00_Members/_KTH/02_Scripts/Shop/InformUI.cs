@@ -20,9 +20,18 @@ namespace _KTH._02_Scripts.Shop
         [Header("버튼")]
         [SerializeField] private Button buyBtn;
         [SerializeField] private Button closeBtn;
+        [SerializeField] private TextMeshProUGUI cancelText;
 
         private ShopItemData currentData;
         private ShopUI shopUI;
+        private ResourceManager wallet;
+
+        private void OnEnable()
+        {
+            wallet = ResourceManager.Instance;
+            if (wallet != null)
+                wallet.OnResourceAmountChanged += RefreshAffordability;
+        }
 
         private void Awake()
         {
@@ -38,16 +47,31 @@ namespace _KTH._02_Scripts.Shop
             nameText.SetText(data.LocalizedName);
             descText.SetText(data.LocalizedDescription);
             priceText.SetText(L10n.Get("shop_buy_price", "구매 ({0:N0}G)", data.buyPrice));
-            if (buyBtn != null)
-                buyBtn.interactable = remaining > 0;
+            if (cancelText != null)
+                cancelText.SetText(L10n.Get("CharacterInfoPopup_Label_2", "취소"));
             iconImage.sprite = data.iconImage;
-            countText.SetText($"x{remaining}");
+            if (countText != null)
+                countText.SetText($"x{remaining}");
 
             Panels panels = panelRoot.GetComponentInParent<Panels>(true);
             if (panels != null)
                 panels.Open((int)PopupType.Shop);
             else
                 panelRoot.SetActive(true);
+
+            RefreshAffordability();
+        }
+
+        private void RefreshAffordability()
+        {
+            if (currentData == null || shopUI == null)
+                return;
+
+            bool canBuy = wallet != null && currentData.type != null && shopUI.HasStock(currentData) &&
+                          wallet.ResourceTypeList.list.Contains(currentData.type) &&
+                          wallet.GetResourceAmount(currentData.type) >= currentData.buyPrice;
+            buyBtn.interactable = canBuy;
+            priceText.color = canBuy ? new Color32(12, 26, 48, 255) : new Color32(255, 224, 211, 255);
         }
 
         private void OnBuyClicked()
@@ -57,7 +81,7 @@ namespace _KTH._02_Scripts.Shop
             if (shopUI.TryBuy(currentData))
                 CloseInfo();
             else
-                csiimnida.CSILib.SoundManager.RunTime.SoundManager.Instance?.PlaySound("실패불가음");
+                SceneAudio.PlayButtonFeedback("실패불가음");
         }
 
         public void CloseInfo()
@@ -75,6 +99,8 @@ namespace _KTH._02_Scripts.Shop
 
         private void OnDisable()
         {
+            if (wallet != null)
+                wallet.OnResourceAmountChanged -= RefreshAffordability;
             currentData = null;
         }
     }

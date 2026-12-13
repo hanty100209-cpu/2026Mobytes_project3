@@ -19,7 +19,12 @@ namespace _KTH._02_Scripts.Shop
         private ShopItemData itemData;
         private Action<ShopItemData> onSelectCallback;
 
-        private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        private void OnEnable()
+        {
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            if (itemData != null)
+                nameText.SetText(itemData.LocalizedName);
+        }
         private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
 
         // 언어가 바뀌면 이미 그려진 이름도 새 언어로 다시 쓴다
@@ -54,16 +59,14 @@ namespace _KTH._02_Scripts.Shop
         
         public void RefreshStock(int remaining)
         {
-            countText.SetText($"x{remaining}");
-
-            if (remaining == 0)
-                Check();
+            bool inStock = remaining > 0;
+            clickBtn.interactable = inStock;
+            checkSell.SetActive(!inStock);
+            countText.enabled = inStock;
+            if (inStock)
+                countText.SetText($"x{remaining}");
         }
 
-        public void Check()
-        {
-            clickBtn.interactable = false;
-            checkSell.SetActive(true);
-        }
+        public void Check() => RefreshStock(0);
     }
 }

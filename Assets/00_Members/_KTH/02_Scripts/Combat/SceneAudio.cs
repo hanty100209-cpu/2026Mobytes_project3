@@ -18,15 +18,22 @@ public sealed class SceneAudio : MonoBehaviour
     private string stageMusic;
     private bool coreWarningPlayed;
     private float nextHitTime;
+    private float nextCoreHitTime;
+    private static int dedicatedButtonFrame = -1;
+    private int clickFrame = -1;
+    private bool BattleEnded => combat != null && combat.State is JJBCombatState.GameWin or JJBCombatState.GameLose;
 
     private void Start()
     {
+        if (soundManager == null) return;
+        AudioControler_JCY.ApplySavedVolumes(soundManager.Mixer);
         stageMusic = backgroundMusic;
         if (battle)
         {
             var loader = FindAnyObjectByType<LoadManager>();
             stageMusic = loader?.CurrentStageNum switch
             {
+                0 when loader.IsTutorial => "TutorialBGM",
                 1 => "Stage1BGM",
                 2 => "Stage2BGM",
                 3 => "Stage3BGM",
@@ -40,7 +47,7 @@ public sealed class SceneAudio : MonoBehaviour
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
             {
                 foreach (Button button in root.GetComponentsInChildren<Button>(true))
-                    button.onClick.AddListener(PlayButton);
+                    button.onClick.AddListener(RequestClick);
             }
         }
 
@@ -54,13 +61,14 @@ public sealed class SceneAudio : MonoBehaviour
             if (combat != null)
                 combat.OnStateChanged += OnCombatStateChanged;
         }
+        _00_Members._Tutorial.TutorialEvents.MapSkillUsed += PlayMapSkill;
         EnemyFSM.OnBossSpawned += PlayBossAppear;
         JHY_HealthModule.DamageApplied += PlayHit;
         var tower = FindAnyObjectByType<Tower>();
         if (tower == null) return;
         core = tower.HealthCompo;
         if (core != null)
-            core.OnDamaged += PlayCoreWarning;
+            core.OnDamaged += PlayCoreHit;
     }
 
     private void OnDestroy()
@@ -72,44 +80,75 @@ public sealed class SceneAudio : MonoBehaviour
         }
         if (combat != null)
             combat.OnStateChanged -= OnCombatStateChanged;
+        _00_Members._Tutorial.TutorialEvents.MapSkillUsed -= PlayMapSkill;
         EnemyFSM.OnBossSpawned -= PlayBossAppear;
         JHY_HealthModule.DamageApplied -= PlayHit;
         if (core != null)
-            core.OnDamaged -= PlayCoreWarning;
+            core.OnDamaged -= PlayCoreHit;
     }
 
-    private void PlayButton() => soundManager.PlaySound("BtnClick");
-    private void PlayWaveStart() => soundManager.PlaySound("WaveStart");
+    // 버튼 리스너 호출 순서와 관계없이 전용 효과음이 기본 클릭음보다 우선한다.
+    private void RequestClick() => clickFrame = Time.frameCount;
+
+    private void LateUpdate()
+    {
+        if (clickFrame == Time.frameCount && dedicatedButtonFrame != clickFrame)
+            soundManager.PlaySound("BtnClick");
+    }
+
+    public static void ReserveButtonFeedback() => dedicatedButtonFrame = Time.frameCount;
+
+    public static void PlayButtonFeedback(string sound)
+    {
+        ReserveButtonFeedback();
+        SoundManager.Instance?.PlaySound(sound);
+    }
+
+    private void PlayMapSkill() => PlayButtonFeedback("MapSkill");
+    private void PlayWaveStart() => PlayButtonFeedback("WaveStart");
 
     private void PlayWaveClear(int stage, int wave)
     {
+        if (BattleEnded) return;
         soundManager.PlaySound(stageMusic);
         soundManager.PlaySound("WaveClear");
     }
 
     private void PlayBossAppear(EnemyFSM boss)
     {
+        if (BattleEnded) return;
         soundManager.PlaySound("StageBossBGM");
-        soundManager.PlaySound("BossAppear");
     }
 
     private void OnCombatStateChanged(JJBCombatState state)
     {
         if (state is JJBCombatState.GameWin or JJBCombatState.GameLose)
+            soundManager.StopBackgroundMusic();
+        else if (state == JJBCombatState.GameStart)
             soundManager.PlaySound(stageMusic);
     }
 
     private void PlayHit(GameObject dealer, int damage, bool killed)
     {
-        if (Time.unscaledTime < nextHitTime) return;
-        nextHitTime = Time.unscaledTime + 0.08f;
+        if (BattleEnded || Time.unscaledTime < nextHitTime) return;
+        if (dealer != null && dealer.TryGetComponent<EnemyFSM>(out _)) return;
+        nextHitTime = Time.unscaledTime + 0.13f;
         soundManager.PlaySound("Hit");
     }
 
-    private void PlayCoreWarning()
+    private void PlayCoreHit()
     {
-        if (coreWarningPlayed || core.IsDead || core.Health > core.MaxHealth * 0.25f) return;
-        coreWarningPlayed = true;
-        soundManager.PlaySound("TowerWarning");
+        if (core.IsDead) return;
+        if (!coreWarningPlayed && core.Health <= core.MaxHealth * 0.25f)
+        {
+            coreWarningPlayed = true;
+            nextCoreHitTime = Time.unscaledTime + 0.65f;
+            soundManager.PlaySound("TowerWarning");
+        }
+        else if (Time.unscaledTime >= nextCoreHitTime)
+        {
+            nextCoreHitTime = Time.unscaledTime + 0.25f;
+            soundManager.PlaySound("CoreHit");
+        }
     }
 }

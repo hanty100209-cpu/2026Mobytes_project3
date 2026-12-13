@@ -14,52 +14,49 @@ public class SnowSkill1_HTY : MonoBehaviour
     private TileMap_HTY _tileMap;
     private JJBWaveManager _waveManager;
     private Vector2Int _originCell;
-    private List<Vector2Int> _occupyCells = new List<Vector2Int>();
 
     private HashSet<GameObject> _currentIn = new();
-    private bool _isDestroyed;
 
     private void OnEnable()
     {
-        if (Utility_HTY.Instance != null && Utility_HTY.Instance._jBaveManager != null)
-        {
-            _waveManager = Utility_HTY.Instance._jBaveManager;
-            _waveManager.OnWaveCleared += HandleWaveCleared;
-        }
+        _tileMap = TileMap_HTY.Instance;
+        _originCell = _tileMap.WorldToCell(transform.position);
+        _waveManager = Utility_HTY.Instance._jBaveManager;
+        if (_waveManager != null)
+            _waveManager.WaveCompleted += HandleWaveCompleted;
+
+        StartCoroutine(CoCheckArea());
     }
+
+    private void HandleWaveCompleted(bool isFinalWave) => DestroyIce();
 
     private void OnDisable()
     {
         if (_waveManager != null)
+            _waveManager.WaveCompleted -= HandleWaveCompleted;
+
+        StopAllCoroutines();
+
+        // 설치 시 예약한 영역만 반환한다. 타일 이미지와 다른 배치물은 건드리지 않는다.
+        if (_tileMap != null)
         {
-            _waveManager.OnWaveCleared -= HandleWaveCleared;
-        }
-    }
-
-    private void Start()
-    {
-        _tileMap = TileMap_HTY.Instance;
-        _originCell = _tileMap.WorldToCell(transform.position);
-
-        RegisCells();
-        StartCoroutine(CoCheckArea());
-    }
-
-    private void HandleWaveCleared(int stageNum, int waveNum)
-    {
-        DestroyIce();
-    }
-
-    private void RegisCells()
-    {
-        _occupyCells.Clear();
-        for (int x = 0; x < _size.x; x++)
-        {
-            for (int y = 0; y < _size.y; y++)
+            foreach (var cell in new RectInt(_originCell, _size).allPositionsWithin)
             {
-                _occupyCells.Add(new Vector2Int(_originCell.x + x, _originCell.y + y));
+                var data = _tileMap.GetCellData(cell);
+                if (data != null && data.currentState == CellState.SkillTower)
+                    data.currentState = CellState.Empty;
             }
         }
+
+        foreach (var enemyObj in _currentIn)
+        {
+            if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
+            {
+                enemy.RemoveSlow();
+            }
+        }
+
+        _currentIn.Clear();
     }
 
     private IEnumerator CoCheckArea()
@@ -73,7 +70,7 @@ public class SnowSkill1_HTY : MonoBehaviour
         HashSet<GameObject> detectFrame = new();
         List<GameObject> removeEnemy = new();
 
-        while (!_isDestroyed)
+        while (true)
         {
             yield return wait;
 
@@ -124,24 +121,7 @@ public class SnowSkill1_HTY : MonoBehaviour
 
     public void DestroyIce()
     {
-        if (_isDestroyed) return;
-        _isDestroyed = true;
-
-        foreach (var enemyObj in _currentIn)
-        {
-            if (enemyObj != null && enemyObj.TryGetComponent(out EnemyFSM enemy))
-            {
-                enemy.RemoveSlow();
-            }
-        }
-
-        _currentIn.Clear();
-
-        foreach (var cellPos in _occupyCells)
-        {
-            _tileMap.ResetTile(cellPos);
-        }
-        _occupyCells.Clear();
+        gameObject.SetActive(false);
         Destroy(gameObject);
     }
 }

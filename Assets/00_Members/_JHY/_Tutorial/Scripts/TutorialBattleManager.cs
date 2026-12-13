@@ -34,6 +34,8 @@ namespace _00_Members._Tutorial
         private bool isMapSkillPart;
         private bool firstWaveCleared;
         private Button listenedButton;
+        private SkillSelectMode_HTY skillSelect;
+        private bool fingerHiddenForSkill;
 
         private IEnumerator Start()
         {
@@ -51,6 +53,7 @@ namespace _00_Members._Tutorial
             yield return new WaitUntil(() => FindAnyObjectByType<LoadingUI>() == null);
 
             if (tower != null) towerHealth = tower.HealthCompo;
+            skillSelect = FindAnyObjectByType<SkillSelectMode_HTY>();
             Subscribe();
 
             yield return RunSteps(steps);
@@ -99,6 +102,7 @@ namespace _00_Members._Tutorial
             CheckTap();
             CheckHideMessage();
             UpdateFingerDrag();
+            UpdateSkillFinger();
         }
 
         private void Subscribe()
@@ -189,6 +193,15 @@ namespace _00_Members._Tutorial
 
         private IEnumerator WaitStep(TutorialStep step)
         {
+            if (step.condition == TutorialCondition.TapOrTimeout)
+            {
+                int shownFrame = Time.frameCount;
+                yield return new WaitUntil(() => finished ||
+                    Time.unscaledTime - stepStartTime >= step.conditionValue ||
+                    (Time.frameCount > shownFrame && PressedThisFrame()));
+                yield break;
+            }
+
             if (step.condition == TutorialCondition.Delay)
             {
                 yield return new WaitForSeconds(step.conditionValue);
@@ -210,6 +223,7 @@ namespace _00_Members._Tutorial
             ui.StopFinger();
             ui.Unhighlight();
             currentStep = null;
+            fingerHiddenForSkill = false;
         }
 
         private void SetButtons(TutorialStep step, bool interactable)
@@ -219,11 +233,13 @@ namespace _00_Members._Tutorial
         }
 
 
-        private bool IsNewTap(float since)
-        {
-            return Time.unscaledTime - since >= tapIgnoreTime &&
-                   Pointer.current != null && Pointer.current.press.wasPressedThisFrame;
-        }
+        private static bool PressedThisFrame() =>
+            Mouse.current?.leftButton.wasPressedThisFrame == true ||
+            Touchscreen.current?.primaryTouch.press.wasPressedThisFrame == true ||
+            Pointer.current?.press.wasPressedThisFrame == true;
+
+        private bool IsNewTap(float since) =>
+            Time.unscaledTime - since >= tapIgnoreTime && PressedThisFrame();
 
         private void CheckTap()
         {
@@ -233,8 +249,27 @@ namespace _00_Members._Tutorial
 
         private void CheckHideMessage()
         {
-            if (currentStep.condition != TutorialCondition.Tap && ui.IsMessageShown && IsNewTap(stepStartTime))
+            if (currentStep.condition != TutorialCondition.Tap && currentStep.condition != TutorialCondition.TapOrTimeout && ui.IsMessageShown && IsNewTap(stepStartTime))
                 ui.HideMessage();
+        }
+
+        private void UpdateSkillFinger()
+        {
+            if (!currentStep.pointMapSkillButton || skillSelect == null || currentTarget == null) return;
+
+            bool selecting = skillSelect.IsSelecting;
+            if (selecting && !fingerHiddenForSkill)
+            {
+                ui.StopFinger();
+                ui.Unhighlight();
+                fingerHiddenForSkill = true;
+            }
+            else if (!selecting && fingerHiddenForSkill)
+            {
+                ui.Highlight(currentTarget);
+                ui.PointAt(currentTarget, currentStep.flipFinger);
+                fingerHiddenForSkill = false;
+            }
         }
 
         private void UpdateFingerDrag()

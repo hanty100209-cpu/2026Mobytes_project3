@@ -70,7 +70,11 @@ namespace _00_Members._KTH._02_Scripts.Units
         private static readonly int[] StageCosts = { 5, 15, 33, 50 };
         private static readonly int MaxByproduct = StageCosts.Sum();
 
-        public int AbsorbByproduct(int amount)
+        public int[] GetBuffIds() => acquiredBuffs.Select(buff => (int)buff).ToArray();
+
+        public int AbsorbByproduct(int amount) => AbsorbByproduct(amount, null);
+
+        public int AbsorbByproduct(int amount, int[] savedBuffs)
         {
             if (!CanAbsorbByproduct || amount <= 0) return 0;
 
@@ -85,7 +89,9 @@ namespace _00_Members._KTH._02_Scripts.Units
                 progress -= StageCosts[stage];
                 stage++;
 
-                int index = Random.Range(0, remainingBuffs.Count);
+                int index = savedBuffs != null && stage <= savedBuffs.Length
+                    ? remainingBuffs.IndexOf((ByproductBuff)savedBuffs[stage - 1]) : -1;
+                if (index < 0) index = Random.Range(0, remainingBuffs.Count);
                 acquiredBuffs.Add(remainingBuffs[index]);
                 remainingBuffs.RemoveAt(index);
             }

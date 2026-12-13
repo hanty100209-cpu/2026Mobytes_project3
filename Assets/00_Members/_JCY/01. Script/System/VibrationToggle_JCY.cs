@@ -27,10 +27,11 @@ public class VibrationToggle_JCY : MonoBehaviour
         if (handle != null) handleImage = handle.GetComponent<Image>();
 
         // 스위치 전체를 누를 수 있게 Button을 붙인다 (이미 있으면 그걸 쓴다)
-        Button button = GetComponent<Button>();
+        var target = background != null ? background.gameObject : gameObject;
+        Button button = target.GetComponent<Button>();
         if (button == null)
         {
-            button = gameObject.AddComponent<Button>();
+            button = target.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
         }
         button.onClick.AddListener(Toggle);
