@@ -13,67 +13,109 @@ MonoBehaviour:
   m_Name: InfiniteWave
   m_EditorClassIdentifier: Assembly-CSharp::_00_Members._JJB.Script.Wave.JJBInfiniteWave
   nextWaveDelay: 2
-  spawnGroups:
+  spawnGroups: []
+  enemyCandidates:
   - enemyPrefab: {fileID: 3967610641534640925, guid: 56270a347e518b14ab144d1347ab4696, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1001
+    isBoss: 0
   - enemyPrefab: {fileID: 1503109246528533137, guid: ffb2caf1483ec9745bce751316121b89, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1002
+    isBoss: 0
   - enemyPrefab: {fileID: 2915754510637373743, guid: 0aef32eef0195034691c12f23b898e3c, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1003
+    isBoss: 0
   - enemyPrefab: {fileID: 2517805242081704862, guid: 99a6780c0ebd80943b8ab2c003afde92, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1004
+    isBoss: 0
   - enemyPrefab: {fileID: 8627467742592224372, guid: aec3376690ad9354f8cbae96a84ef12e, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1005
+    isBoss: 0
   - enemyPrefab: {fileID: 3843047828380720732, guid: 6d38d63869b064f419c78982b47257fc, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1006
+    isBoss: 0
   - enemyPrefab: {fileID: 2766778875732377229, guid: 9d837877ec10e89449375c86fbaffa06, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1007
+    isBoss: 0
   - enemyPrefab: {fileID: 6011928108944306979, guid: 4e2bae3a26bbb18449034405f9845151, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1008
+    isBoss: 0
   - enemyPrefab: {fileID: 4327659875036615599, guid: 8b38c41a455881d4497474bd4d518d44, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1009
+    isBoss: 0
   - enemyPrefab: {fileID: 6232712567664538661, guid: 480b9013469bf8e448943070bc607904, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1010
+    isBoss: 0
   - enemyPrefab: {fileID: 7783747286928400736, guid: 996a179eae7c1d448a03483f155a3826, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1011
+    isBoss: 0
   - enemyPrefab: {fileID: 1016490381578299375, guid: 6ce780462521b1746873f817bcbd24c1, type: 3}
-    spawnCount: 10
+    spawnCount: 0
     spawnInterval: 1
     groupDelay: 0
     poolItemName: Enemy1012
-  groupsPerWave: 1
+    isBoss: 0
   startCount: 1
   commonDifference: 2
+  baseMultiplier: 1.5
+  tenWaveMultiplier: 1.2
+  boostWaveInterval: 10
+  bossCandidates:
+  - enemyPrefab: {fileID: 5653111778923627141, guid: a5e9f4181630f8b478a7f00a3beb60a1, type: 3}
+    spawnCount: 0
+    spawnInterval: 1
+    groupDelay: 0
+    poolItemName: Enemy1013
+    isBoss: 1
+  - enemyPrefab: {fileID: 1447571189553173551, guid: aef8dbb76dad5eb47bd1ec358a1588f1, type: 3}
+    spawnCount: 0
+    spawnInterval: 1
+    groupDelay: 0
+    poolItemName: Enemy1014
+    isBoss: 1
+  - enemyPrefab: {fileID: 7520520904376650236, guid: d251e2b9943500b4fb4bc4aab9eb408b, type: 3}
+    spawnCount: 0
+    spawnInterval: 1
+    groupDelay: 0
+    poolItemName: Enemy1015
+    isBoss: 1
+  - enemyPrefab: {fileID: 1865862308076837002, guid: 9a54bfc1d9ff52e43b0e79bc7da88b1e, type: 3}
+    spawnCount: 0
+    spawnInterval: 1
+    groupDelay: 0
+    poolItemName: Enemy1016
+    isBoss: 1
+  bossWaveInterval: 10
+  bossAddWaveInterval: 20
