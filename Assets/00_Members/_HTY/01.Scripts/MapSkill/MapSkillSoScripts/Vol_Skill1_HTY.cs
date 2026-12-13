@@ -10,37 +10,62 @@ public class Vol_Skill1_HTY : MonoBehaviour, IUseSkill_HTY
 
     private JJBCombatStateMachine _combat;
     private Coroutine _activeSkill;
+
     public bool IsActive => _activeSkill != null;
+    public bool CanActivate => isActiveAndEnabled && !IsActive;
 
     public void UseSkill()
     {
-        if (IsActive || !isActiveAndEnabled) return;
+        if (!CanActivate) return;
+        DeactivateSkill();
 
         _combat = FindAnyObjectByType<JJBCombatStateMachine>();
         if (_combat == null) return;
+
         _combat.OnStateChanged += HandleStateChanged;
+        if (JJBWaveManager.Instance != null)
+        {
+            JJBWaveManager.Instance.WaveCompleted += HandleWaveCompleted;
+        }
+
         _activeSkill = StartCoroutine(CoDamageRoutine());
     }
 
     private void HandleStateChanged(JJBCombatState state)
     {
         if (state is JJBCombatState.WaveEnd or JJBCombatState.GameWin or JJBCombatState.GameLose)
+        {
             DeactivateSkill();
+        }
+    }
+
+    private void HandleWaveCompleted(bool isStageCleared)
+    {
+        DeactivateSkill();
     }
 
     private IEnumerator CoDamageRoutine()
     {
-        // 배치 중 구매해도 첫 피해까지의 시간은 웨이브 시작부터 센다.
         if (_combat.State != JJBCombatState.Waving)
+        {
             yield return new WaitUntil(() => _combat.State == JJBCombatState.Waving);
+        }
 
         WaitForSeconds wait = new WaitForSeconds(_damageTime);
-        while (true)
+
+        while (_combat != null && _combat.State == JJBCombatState.Waving)
         {
             yield return wait;
+
+            if (_combat == null || _combat.State != JJBCombatState.Waving)
+            {
+                break;
+            }
+
             foreach (var enemy in FindObjectsByType<EnemyFSM>(FindObjectsSortMode.None))
             {
                 if (!enemy || !enemy.isActiveAndEnabled) continue;
+
                 var health = enemy.HealthCompo;
                 if (!health || !health.isActiveAndEnabled || health.IsDead) continue;
 
@@ -48,14 +73,31 @@ public class Vol_Skill1_HTY : MonoBehaviour, IUseSkill_HTY
                 health.GetDamage(gameObject, Mathf.RoundToInt(_damageAmount));
             }
         }
+        DeactivateSkill();
     }
 
-    private void OnDisable() => DeactivateSkill();
-
-    private void DeactivateSkill()
+    private void OnDisable()
     {
-        if (_combat != null) _combat.OnStateChanged -= HandleStateChanged;
-        if (_activeSkill != null) StopCoroutine(_activeSkill);
-        _activeSkill = null;
+        DeactivateSkill();
+    }
+
+    public void DeactivateSkill()
+    {
+        if (_combat != null)
+        {
+            _combat.OnStateChanged -= HandleStateChanged;
+            _combat = null;
+        }
+
+        if (JJBWaveManager.Instance != null)
+        {
+            JJBWaveManager.Instance.WaveCompleted -= HandleWaveCompleted;
+        }
+
+        if (_activeSkill != null)
+        {
+            StopCoroutine(_activeSkill);
+            _activeSkill = null;
+        }
     }
 }

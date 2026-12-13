@@ -18,6 +18,7 @@ namespace _00_Members._KTH._02_Scripts.UI
         [Header("Btn Settings")]
         [SerializeField] private Button closeButton;
         [SerializeField] private Button upgradeButton;
+        [SerializeField] private Button bulkUpgradeButton;
         [SerializeField] private Image formationButtonImage;
         [SerializeField] private TMP_Text formationButtonLabel;
         [SerializeField] private Sprite removeFromDeckSprite;
@@ -65,12 +66,14 @@ namespace _00_Members._KTH._02_Scripts.UI
         {
             closeButton.onClick.AddListener(CloseInfo);
             upgradeButton.onClick.AddListener(OpenEnhancementConfirm);
+            if (bulkUpgradeButton != null) bulkUpgradeButton.onClick.AddListener(OpenBulkEnhancementConfirm);
         }
 
         private void OnDestroy()
         {
             closeButton.onClick.RemoveListener(CloseInfo);
             upgradeButton.onClick.RemoveListener(OpenEnhancementConfirm);
+            if (bulkUpgradeButton != null) bulkUpgradeButton.onClick.RemoveListener(OpenBulkEnhancementConfirm);
         }
 
         public void ShowInfo(UnitDataListSO unitList, UnitData unit, int enhancementStage)
@@ -163,20 +166,33 @@ namespace _00_Members._KTH._02_Scripts.UI
                 : available ? new Color32(105, 245, 176, 255) : new Color32(255, 173, 150, 255);
             conditionCheck.SetActive(available);
             upgradeButton.interactable = available;
+            if (bulkUpgradeButton != null) bulkUpgradeButton.interactable = available;
         }
         
-        private void OpenEnhancementConfirm()
+        private void OpenEnhancementConfirm() => ConfirmEnhancement(false);
+        private void OpenBulkEnhancementConfirm() => ConfirmEnhancement(true);
+
+        private void ConfirmEnhancement(bool bulk)
         {
-            if (enhancementConfirmUI != null && characterCollector != null &&
-                characterCollector.CanEnhance(selectedUnit))
-                enhancementConfirmUI.Open(ApplyEnhancement);
+            if (enhancementConfirmUI == null || characterCollector == null) return;
+            var unit = selectedUnit;
+            int available = characterCollector.GetAvailableEnhancementCount(unit);
+            if (available == 0) return;
+
+            int count = bulk ? available : 1;
+            int stage = characterCollector.GetEnhancementStage(unit.ID);
+            enhancementConfirmUI.Open(() =>
+            {
+                if (selectedUnit == unit && characterCollector.GetEnhancementStage(unit.ID) == stage)
+                    ApplyEnhancement(count);
+            }, bulk, stage + count, count * CharactorCollector.RequiredDuplicates);
         }
 
-        private void ApplyEnhancement()
+        private void ApplyEnhancement(int count)
         {
             var unit = selectedUnit;
             var collector = characterCollector;
-            if (unit == null || collector == null || !collector.TryEnhance(unit)) return;
+            if (unit == null || collector == null || !collector.TryEnhance(unit, count)) return;
             SceneAudio.PlayButtonFeedback("EnhanceSuccess");
             
             int ownedCount = collector.GetDuplicateCount(unit.ID);
@@ -192,7 +208,8 @@ namespace _00_Members._KTH._02_Scripts.UI
                 .SetUpdate(true).OnComplete(() => portraitPulse = null);
             Vibration_JCY.Vibrate(150); // 강화 성공 진동
             if (TryGetComponent(out CharacterDetailExtras extras))
-                extras.PlayEnhancementUnlock(currentStage, GetEnhancementTint(unit.Rank));
+                for (int stage = currentStage - count + 1; stage <= currentStage; stage++)
+                    extras.PlayEnhancementUnlock(stage, GetEnhancementTint(unit.Rank));
         }
 
         private static Color GetEnhancementTint(UnitRank rank) => rank switch
