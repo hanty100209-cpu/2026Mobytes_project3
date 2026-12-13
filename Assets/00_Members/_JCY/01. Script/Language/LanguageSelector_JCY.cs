@@ -10,6 +10,8 @@ using UnityEngine.UI;
 public class LanguageSelector_JCY : MonoBehaviour
 {
     private TMP_Dropdown _dropdown;
+    // 드롭다운에 보여줄 언어 코드. 순서 = 드롭다운 항목 순서 = flags 순서. 여기 없는 언어(예: ar)는 표시되지 않음
+    [SerializeField] private string[] localeCodes = { "ko", "en", "ja", "zh", "fr", "es", "ru" };
     [SerializeField] private Sprite[] flags;
     [SerializeField] private Image flagImage;
 
@@ -29,24 +31,32 @@ public class LanguageSelector_JCY : MonoBehaviour
         _dropdown.interactable = false;
         yield return LocalizationSettings.InitializationOperation;
 
-        var locales = LocalizationSettings.AvailableLocales.Locales;
-        int current = locales.IndexOf(LocalizationSettings.SelectedLocale);
-
-        if (_dropdown.options.Count < locales.Count)
+        // 드롭다운 항목 수를 localeCodes 수에 맞춤 (기존에 적어둔 표시 이름은 유지)
+        if (_dropdown.options.Count > localeCodes.Length)
+            _dropdown.options.RemoveRange(localeCodes.Length, _dropdown.options.Count - localeCodes.Length);
+        for (int i = _dropdown.options.Count; i < localeCodes.Length; i++)
         {
-            for (int i = _dropdown.options.Count; i < locales.Count; i++)
-                _dropdown.options.Add(new TMP_Dropdown.OptionData(locales[i].LocaleName));
+            var locale = LocalizationSettings.AvailableLocales.GetLocale(localeCodes[i]);
+            _dropdown.options.Add(new TMP_Dropdown.OptionData(locale != null ? locale.LocaleName : localeCodes[i]));
         }
-        if (current < 0) { _dropdown.interactable = true; yield break; }
-        _dropdown.SetValueWithoutNotify(current);
-        ChangeFlag(current);
+        _dropdown.RefreshShownValue();
+
+        var selected = LocalizationSettings.SelectedLocale;
+        int current = selected != null ? Array.IndexOf(localeCodes, selected.Identifier.Code) : -1;
+        if (current >= 0)
+        {
+            _dropdown.SetValueWithoutNotify(current);
+            ChangeFlag(current);
+        }
         _dropdown.interactable = true;
     }
-    
+
     private void OnLanguageChanged(int index)
     {
-        if (index < 0 || index >= LocalizationSettings.AvailableLocales.Locales.Count) return;
-        LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.Locales[index];
+        if (index < 0 || index >= localeCodes.Length) return;
+        var locale = LocalizationSettings.AvailableLocales.GetLocale(localeCodes[index]);
+        if (locale == null) return;
+        LocalizationSettings.SelectedLocale = locale;
         ChangeFlag(index);
     }
 

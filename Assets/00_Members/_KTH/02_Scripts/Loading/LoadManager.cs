@@ -74,7 +74,8 @@ namespace _KTH._02_Scripts.Loading
 
             if (!IsStageUnlocked(stageNumber)) return;
 
-            pendingResume = resume ? BattleResume.Get(stageNumber) : null;
+            bool supportsResume = BattleResume.Supports(dataList.stageList[index]);   // 무한 웨이브 스테이지는 이어하기 없음
+            pendingResume = resume && supportsResume ? BattleResume.Get(stageNumber) : null;
             if (pendingResume == null)
                 BattleResume.Discard(ownedItemList, stageNumber);   // 새로하기(재시작 포함): 이전 기록 정리
 
@@ -154,8 +155,12 @@ namespace _KTH._02_Scripts.Loading
             OnProgressChanged?.Invoke(0.9f);
             SkillUseManager_HTY.Instance?.Init(CurrentStageData);
             SpawnManager_HTY.Instance?.Init(CurrentStageData);
-            // 전투에서는 보유 아이템 대신 복사본을 쓴다 (이어하기면 이미 쓴 개수만큼 빼고 시작)
-            var battleItems = BattleResume.CreateBattleInventory(ownedItemList, pendingResume?.usedItems);
+            // 이어하기를 저장하는 전투는 보유 아이템 대신 복사본을 쓴다 (이어하기면 이미 쓴 개수만큼 빼고 시작)
+            // 튜토리얼·무한 웨이브는 저장하지 않으므로 보유 아이템을 바로 쓴다
+            bool recordable = !IsTutorial && BattleResume.Supports(CurrentStageData);
+            var battleItems = recordable
+                ? BattleResume.CreateBattleInventory(ownedItemList, pendingResume?.usedItems)
+                : ownedItemList;
             BattleItemManager.Instance?.Init(battleItems);
             var waveManager = JJBWaveManager.Instance;
             if (waveManager != null)
@@ -163,7 +168,7 @@ namespace _KTH._02_Scripts.Loading
                 waveManager.Init(CurrentStageData, pendingResume?.battleCoins);
                 waveManager.WaveCompleted += UnlockNextStage;
 
-                if (!IsTutorial)
+                if (recordable)
                 {
                     var recorder = new GameObject(nameof(BattleResumeRecorder)).AddComponent<BattleResumeRecorder>();
                     recorder.Begin(CurrentStageNum, ownedItemList, battleItems, pendingResume);

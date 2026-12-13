@@ -20,26 +20,78 @@ public class GoogleLogeIn : MonoBehaviour
 
     private FirebaseAuth auth;
     private GoogleSignInConfiguration configuration;
-    private bool isBusy;      // 중복 로그인 방지
-    private bool isLinking;   // true면 로그인 대신 게스트 계정에 구글 연동
+    private Task<bool> firebaseInitTask;  
+    private const int FirebaseInitTimeoutMs = 15000;   
+    private bool isBusy;    
+    private bool isLinking;   
     
-    public TextMeshProUGUI noticeText;     // 유저에게 보여줄 안내 문구
+    public TextMeshProUGUI noticeText;    
     [SerializeField] private GameObject noticePanel;
-    public GameObject linkGoogleButton;    // "구글 연동" 버튼 (게스트일 때만 표시)
+    public GameObject linkGoogleButton;    
 
     [Header("팝업 (PopUpManager로 띄움)")]
-    public PopUp previousLoginPopUp;   // "이전 계정으로 로그인 하시겠어요?" (예/아니오)
-    public PopUp noticePopUp;          // 안내 문구 팝업 (확인 버튼만). 비어 있으면 noticeText에 표시
+    public PopUp previousLoginPopUp;   
+    public PopUp noticePopUp;
+
+    [Header("게스트 → 구글 연동 팝업")]
+    [Tooltip("게스트 상태에서 구글 로그인 시: 예 = 연동(데이터 유지), 아니오 = 전환 경고 팝업으로")]
+    public PopUp linkAskPopUp;
+    [Tooltip("연동 없이 구글 계정으로 전환할 때 경고: 예 = 전환(게스트 데이터 사라짐), 아니오 = 취소")]
+    public PopUp switchWarnPopUp;
 
     private void Awake()
     {
         if (previousLoginPopUp != null) previousLoginPopUp.gameObject.SetActive(false);
         if (noticePopUp != null) noticePopUp.gameObject.SetActive(false);
+        if (linkAskPopUp != null) linkAskPopUp.gameObject.SetActive(false);
+        if (switchWarnPopUp != null) switchWarnPopUp.gameObject.SetActive(false);
 
-        configuration = new GoogleSignInConfiguration { WebClientId = webClientId, RequestEmail = true, RequestIdToken = true };
-        CheckFirebaseDependencies();
+        configuration = new GoogleSignInConfiguration
+        {
+            WebClientId = webClientId,
+            RequestEmail = true,
+            RequestIdToken = true,
+            UseGameSignIn = false
+        };
+        firebaseInitTask = InitFirebaseAsync();
     }
-    
+
+    // auth가 준비될 때까지 기다림. 앱을 켜자마자 버튼을 눌러도 오류 대신 준비가 끝난 뒤 진행됨
+    private async Task<bool> WaitForAuthReady()
+    {
+        if (auth != null) return true;
+
+        // 이전 준비가 실패했으면 다시 시도
+        if (firebaseInitTask == null || (firebaseInitTask.IsCompleted && !firebaseInitTask.Result))
+            firebaseInitTask = InitFirebaseAsync();
+
+        Task finished = await Task.WhenAny(firebaseInitTask, Task.Delay(FirebaseInitTimeoutMs));
+        if (finished != firebaseInitTask)
+        {
+            AddToInformation("Firebase init timeout.");
+            return false;
+        }
+
+        return firebaseInitTask.Result && auth != null;
+    }
+
+    // 구글 플러그인이 기억하고 있는 마지막 계정을 지워서, SignIn() 때 계정 선택 창이 항상 뜨게 함
+    // (Firebase 로그인 상태는 건드리지 않음)
+    private void ForgetCachedGoogleAccount()
+    {
+        try
+        {
+            GoogleSignIn.Configuration = configuration;
+            GoogleSignIn.DefaultInstance.SignOut();   // 플러그인 내부에서 Configuration을 null로 비움
+        }
+        catch (Exception e)
+        {
+            AddToInformation("Google SignOut Skipped = " + e.Message);
+        }
+        GoogleSignIn.Configuration = configuration;   // 비워진 설정을 다시 넣음
+    }
+    // 게스트 계정에 구글 계정을 붙임. UserId가 그대로라 Firestore 세이브도 그대로 유지됨
+    // (다른 씬의 "구글 계정 연동" 버튼에서도 이 함수를 연결해서 쓸 수 있음)
     public void LinkGoogleAccount()
     {
         if (auth == null || isBusy) return;
@@ -52,8 +104,16 @@ public class GoogleLogeIn : MonoBehaviour
     public async void SignInAsGuest()
     {
         if (isBusy) return;
-        if (auth == null) { ShowLoginError(); return; }
         isBusy = true;
+
+        // Firebase 준비 전에 눌렀으면 준비가 끝날 때까지 기다림
+        if (!await WaitForAuthReady())
+        {
+            isBusy = false;
+            ShowLoginError();
+            return;
+        }
+
         if (previousLoginPopUp != null) PopUpManager.Instance.Close(previousLoginPopUp);
 
         try
@@ -71,15 +131,7 @@ public class GoogleLogeIn : MonoBehaviour
                 {
                     // 구글 계정이 남아 있는 상태에서 게스트를 선택한 경우: 구글 세션만 정리
                     // (이번 실행에서 세이브를 불러오지 않았으므로 SaveAsync 하지 않음 - 서버 데이터 덮어쓰기 방지)
-                    try
-                    {
-                        GoogleSignIn.Configuration = configuration;   // 이번 실행에서 구글 로그인을 안 했을 수 있으므로 설정
-                        GoogleSignIn.DefaultInstance.SignOut();
-                    }
-                    catch (Exception e)
-                    {
-                        AddToInformation("Google SignOut Skipped = " + e.Message);
-                    }
+                    ForgetCachedGoogleAccount();
                     auth.SignOut();
                 }
 
@@ -102,7 +154,8 @@ public class GoogleLogeIn : MonoBehaviour
     
    
     
-    private async void CheckFirebaseDependencies()
+    // Firebase 준비. 성공하면 auth를 채우고 true를 돌려줌
+    private async Task<bool> InitFirebaseAsync()
     {
         try
         {
@@ -110,17 +163,20 @@ public class GoogleLogeIn : MonoBehaviour
             if (status != DependencyStatus.Available)
             {
                 AddToInformation("Could not resolve all Firebase dependencies: " + status);
-                return;
+                return false;
             }
 
             auth = FirebaseAuth.DefaultInstance;
+            AddToInformation("Firebase Ready.");
 
-            RefreshButtons();
+            if (this != null) RefreshButtons();
             // 이전 계정 팝업은 시작할 때 띄우지 않고, 구글 로그인 버튼을 눌렀을 때 띄움 (SignInWithGoogle)
+            return true;
         }
         catch (Exception e)
         {
             AddToInformation("Dependency check was not completed. Error : " + e.Message);
+            return false;
         }
     }
  
@@ -149,15 +205,7 @@ public class GoogleLogeIn : MonoBehaviour
     {
         if (auth == null || isBusy) return;
 
-        try
-        {
-            GoogleSignIn.Configuration = configuration;
-            GoogleSignIn.DefaultInstance.SignOut();
-        }
-        catch (Exception e)
-        {
-            AddToInformation("Google SignOut Skipped = " + e.Message);
-        }
+        ForgetCachedGoogleAccount();
         auth.SignOut();
 
         isLinking = false;
@@ -184,6 +232,89 @@ public class GoogleLogeIn : MonoBehaviour
         }
     }
 
+    // ───────── 게스트 → 구글 연동 팝업 ─────────
+
+    // 게스트 상태에서 구글 로그인 버튼을 눌렀을 때: 연동할지 먼저 물어봄
+    private void ShowLinkAskPopup()
+    {
+        if (linkAskPopUp == null)
+        {
+            // 팝업이 연결 안 돼 있으면 데이터를 지키는 쪽(연동)으로 진행
+            Debug.LogWarning("linkAskPopUp이 연결되지 않았습니다. 바로 연동을 진행합니다.");
+            LinkGoogleAccount();
+            return;
+        }
+
+        PopUpManager.Instance.Show(linkAskPopUp,
+            L10n.Get("login_link_ask", "지금 게스트 데이터를 구글 계정에 연동할까요?\n연동하면 데이터가 그대로 유지됩니다."),
+            onYes: LinkGoogleAccount,            // 예: 연동 (데이터 유지)
+            onNo: ShowSwitchWarnPopup);          // 아니오: 연동 없이 전환할지 한 번 더 확인
+    }
+
+    // 연동하지 않고 다른 구글 계정으로 바꿀 때 경고
+    private void ShowSwitchWarnPopup()
+    {
+        if (switchWarnPopUp == null)
+        {
+            Debug.LogWarning("switchWarnPopUp이 연결되지 않았습니다. 전환을 취소합니다.");
+            return;
+        }
+
+        PopUpManager.Instance.Show(switchWarnPopUp,
+            L10n.Get("login_switch_warning", "연동하지 않고 구글 계정으로 로그인하면\n게스트 데이터는 사라집니다. 계속할까요?"),
+            onYes: SwitchToGoogleWithoutLink,    // 예: 게스트 버리고 구글 로그인
+            onNo: null);                         // 아니오: 취소 (게스트 그대로)
+    }
+
+    // 게스트를 버리고 구글 계정으로 로그인 (SignInWithCredential이 현재 사용자를 바꿈)
+    private void SwitchToGoogleWithoutLink()
+    {
+        if (auth == null || isBusy) return;
+
+        isLinking = false;
+        OnSignIn();
+    }
+
+    // 연동하려던 구글 계정이 이미 다른 데이터에 연결돼 있을 때: 그 계정으로 로그인할지 물어봄
+    private void ShowAlreadyInUsePopup(Credential credential)
+    {
+        if (switchWarnPopUp == null)
+        {
+            ShowNotice(L10n.Get("login_link_already_used", "이미 다른 계정에 연결된 구글 계정입니다."));
+            return;
+        }
+
+        PopUpManager.Instance.Show(switchWarnPopUp,
+            L10n.Get("login_link_already_used_switch", "이미 데이터가 있는 구글 계정입니다.\n그 계정으로 로그인하면 게스트 데이터는 사라집니다. 로그인할까요?"),
+            onYes: () => SignInWithExistingCredential(credential),
+            onNo: null);
+    }
+
+    // 계정 선택 창을 다시 띄우지 않고, 방금 고른 구글 계정으로 바로 로그인
+    private async void SignInWithExistingCredential(Credential credential)
+    {
+        if (auth == null || isBusy) return;
+        isBusy = true;
+
+        try
+        {
+            await auth.SignInWithCredentialAsync(credential);
+            AddToInformation("Sign In Successful (existing Google account).");
+            await OnLoginSuccess();
+        }
+        catch (Exception e)
+        {
+            AddToInformation("Existing Account Sign In Error = " + e.Message);
+            ShowLoginError();
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    // ─────────────────────────────────────────
+
     public void SignOutFromGoogle()
     {
         if (auth != null && auth.CurrentUser != null && auth.CurrentUser.IsAnonymous)
@@ -194,13 +325,27 @@ public class GoogleLogeIn : MonoBehaviour
         OnSignOut();
     }
  
-    public void SignInWithGoogle()
+    public async void SignInWithGoogle()
     {
         if (isBusy) return;
-        if (auth == null) { ShowLoginError(); return; }
+
+        // Firebase 준비 전에 눌렀으면 준비가 끝날 때까지 기다림 (기다리는 동안 중복 클릭 막기)
+        isBusy = true;
+        bool ready = await WaitForAuthReady();
+        isBusy = false;
+        if (this == null) return;   // 기다리는 사이 씬이 바뀐 경우
+        if (!ready) { ShowLoginError(); return; }
+
+        FirebaseUser user = auth.CurrentUser;
+
+        // 게스트 상태: 연동할지 먼저 물어봄 (데이터 유지 / 전환)
+        if (user != null && user.IsAnonymous)
+        {
+            ShowLinkAskPopup();
+            return;
+        }
 
         // 이전에 로그인한 구글 계정이 남아 있으면 먼저 물어봄 (팝업이 연결돼 있을 때만)
-        FirebaseUser user = auth.CurrentUser;
         if (user != null && !user.IsAnonymous && previousLoginPopUp != null)
         {
             ShowPreviousLoginPopup();
@@ -218,9 +363,9 @@ public class GoogleLogeIn : MonoBehaviour
 
         try
         {
-            GoogleSignIn.Configuration = configuration;
-            GoogleSignIn.Configuration.UseGameSignIn = false;
-            GoogleSignIn.Configuration.RequestIdToken = true;
+            // 플러그인이 기억한 마지막 계정을 지워야 계정 선택 창이 뜸
+            // (안 지우면 이전 계정으로 바로 로그인돼서 선택 없이 씬이 넘어감)
+            ForgetCachedGoogleAccount();
             AddToInformation("Calling SignIn");
             Task<GoogleSignInUser> task = GoogleSignIn.DefaultInstance.SignIn();
             await Task.WhenAny(task);              
@@ -246,7 +391,7 @@ public class GoogleLogeIn : MonoBehaviour
         await SaveManager.Instance.SaveAsync();  
         SaveManager.Instance.ResetData();         
 
-        GoogleSignIn.DefaultInstance.SignOut();
+        ForgetCachedGoogleAccount();
         auth.SignOut();
         RefreshButtons();
     }
@@ -283,10 +428,18 @@ public class GoogleLogeIn : MonoBehaviour
         {
             if (isLinking)
             {
+                // UserId가 그대로 유지되므로 게스트 세이브(Firestore 문서)가 구글 계정 데이터가 됨
                 await auth.CurrentUser.LinkWithCredentialAsync(credential);
                 AddToInformation("Link Successful.");
                 ShowNotice(L10n.Get("login_link_success", "구글 계정 연동이 완료되었습니다."));
                 RefreshButtons();
+
+                // 타이틀에서 연동했으면 그 데이터를 불러오고 Main으로 이동
+                // (이미 Main 등 게임 안에서 연동했으면 메모리 데이터가 최신이므로 저장만 함)
+                if (SceneManager.GetActiveScene().buildIndex == mainSceneIndex)
+                    await SaveManager.Instance.SaveAsync();
+                else
+                    await OnLoginSuccess();
             }
             else
             {
@@ -302,7 +455,7 @@ public class GoogleLogeIn : MonoBehaviour
             if (isLinking)
             {
                 if (IsAlreadyInUse(e))
-                    ShowNotice(L10n.Get("login_link_already_used", "이미 다른 계정에 연결된 구글 계정입니다."));
+                    ShowAlreadyInUsePopup(GetUpdatedCredential(e) ?? credential);   // 그 계정으로 로그인할지 물어봄
                 else
                     ShowNotice(L10n.Get("login_link_failed", "연동에 실패했습니다. 잠시 후 다시 시도해주세요."));
             }
@@ -339,15 +492,34 @@ public class GoogleLogeIn : MonoBehaviour
     //실패 원인 판별
     private static bool IsAlreadyInUse(Exception e)
     {
-        FirebaseException fe = e as FirebaseException
-                               ?? (e as AggregateException)?.Flatten().InnerExceptions.OfType<FirebaseException>().FirstOrDefault();
+        // 연동 충돌 전용 예외 (이미 다른 계정에 연결된 자격 증명)
+        if (e is FirebaseAccountLinkException
+            || (e as AggregateException)?.Flatten().InnerExceptions.OfType<FirebaseAccountLinkException>().Any() == true)
+            return true;
 
+        FirebaseException fe = FindFirebaseException(e);
         if (fe == null) return false;
 
         AuthError code = (AuthError)fe.ErrorCode;
         return code == AuthError.CredentialAlreadyInUse
                || code == AuthError.AccountExistsWithDifferentCredentials
                || code == AuthError.EmailAlreadyInUse;
+    }
+
+    private static FirebaseException FindFirebaseException(Exception e)
+    {
+        return e as FirebaseException
+               ?? (e as AggregateException)?.Flatten().InnerExceptions.OfType<FirebaseException>().FirstOrDefault();
+    }
+
+    // 연동 실패 예외에 Firebase가 넣어주는 새 자격 증명 (있으면 이걸로 로그인해야 안전함)
+    private static Credential GetUpdatedCredential(Exception e)
+    {
+        // FirebaseAccountLinkException은 FirebaseException을 상속하지 않으므로 Exception에서 직접 찾음
+        FirebaseAccountLinkException le = e as FirebaseAccountLinkException
+            ?? (e as AggregateException)?.Flatten().InnerExceptions.OfType<FirebaseAccountLinkException>().FirstOrDefault();
+        Credential updated = le?.UserInfo?.UpdatedCredential;
+        return updated != null && updated.IsValid() ? updated : null;
     }
     
     private void ShowLoginError()

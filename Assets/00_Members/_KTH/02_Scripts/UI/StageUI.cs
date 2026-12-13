@@ -138,7 +138,7 @@ namespace _00_Members._KTH._02_Scripts.UI
             }
 
             int stage = selectedStage;
-            var record = BattleResume.Get(stage);
+            var record = BattleResume.Supports(stages[stage - 1]) ? BattleResume.Get(stage) : null;
             if (resumePopup == null && panels != null)
                 resumePopup = panels.GetComponentInChildren<BattleResumePopup>(true);   // 비워두면 Panels 아래에서 찾기
             if (record != null)
