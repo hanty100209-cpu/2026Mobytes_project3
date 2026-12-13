@@ -32,6 +32,7 @@ namespace _00_Members._Tutorial
 
         private void Awake()
         {
+            fingerImage.raycastTarget = false;   
             Hide();
         }
 
@@ -89,6 +90,23 @@ namespace _00_Members._Tutorial
 
         public void DragFinger(RectTransform card, Vector3 worldPos)
         {
+            DragFingerScreen(GetScreenCenter(card), Camera.main.WorldToScreenPoint(worldPos), LoopType.Restart);
+        }
+
+        public void DragFingerWorld(Vector3 fromWorld, Vector3 toWorld)
+        {
+            DragFingerScreen(Camera.main.WorldToScreenPoint(fromWorld), Camera.main.WorldToScreenPoint(toWorld), LoopType.Restart);
+        }
+
+        public void SwipeFingerVertical()
+        {
+            Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            Vector2 offset = new Vector2(0f, Screen.height * 0.15f);
+            DragFingerScreen(center - offset, center + offset, LoopType.Yoyo);
+        }
+
+        private void DragFingerScreen(Vector2 fromScreen, Vector2 toScreen, LoopType loop)
+        {
             if (isDragging) return;
 
             StopFingerTween();
@@ -97,12 +115,9 @@ namespace _00_Members._Tutorial
             finger.localScale = Vector3.one;
             SetFingerAlpha(1f);
 
-            Vector2 from = ScreenToFingerPos(GetScreenCenter(card));
-            Vector2 to = ScreenToFingerPos(Camera.main.WorldToScreenPoint(worldPos));
-
-            finger.anchoredPosition = from;
-            finger.DOAnchorPos(to, dragTime).SetEase(Ease.InOutSine)
-                .SetLoops(-1, LoopType.Restart).SetUpdate(true);
+            finger.anchoredPosition = ScreenToFingerPos(fromScreen);
+            finger.DOAnchorPos(ScreenToFingerPos(toScreen), dragTime).SetEase(Ease.InOutSine)
+                .SetLoops(-1, loop).SetUpdate(true);
         }
 
         public void BlinkAtDropPoint(Vector3 worldPos)
