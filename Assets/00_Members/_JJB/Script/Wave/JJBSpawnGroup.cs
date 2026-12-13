@@ -12,23 +12,29 @@ namespace _00_Members._JJB.Script.Wave
         [SerializeField, Min(0f)] private float spawnInterval = 1f;
         [SerializeField, Min(0f)] private float groupDelay;
         [SerializeField] private string poolItemName;
+        [SerializeField] private bool isBoss;
+        
+        [NonSerialized] private float statMultiplier = 1f;
 
         public GameObject EnemyPrefab => enemyPrefab;
         public int SpawnCount => spawnCount;
         public float SpawnInterval => spawnInterval;
         public float GroupDelay => groupDelay;
         public string PoolItemName => poolItemName;
-        public bool IsBoss => enemyPrefab != null && enemyPrefab.TryGetComponent(out EnemyFSM fsm) && fsm.Data != null && fsm.Data.Type == EnemyType.Boss;
+        public bool IsBoss => isBoss;
+        public float StatMultiplier => statMultiplier <= 0f ? 1f : statMultiplier;
         
         public JJBSpawnGroup() { }
 
-        public JJBSpawnGroup(GameObject enemyPrefab, string poolItemName, int spawnCount, float spawnInterval, float groupDelay)
+        public JJBSpawnGroup(GameObject enemyPrefab, int spawnCount, float spawnInterval, float groupDelay, string poolItemName, bool isBoss = false, float statMultiplier = 1f)
         {
             this.enemyPrefab = enemyPrefab;
-            this.poolItemName = poolItemName;
             this.spawnCount = spawnCount;
             this.spawnInterval = spawnInterval;
             this.groupDelay = groupDelay;
+            this.poolItemName = poolItemName;
+            this.isBoss = isBoss;
+            this.statMultiplier = statMultiplier;
         }
     }
 }

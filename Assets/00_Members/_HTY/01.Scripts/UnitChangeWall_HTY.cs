@@ -281,8 +281,8 @@ internal static class BattleDragLock
 
     public static bool TryAcquire(MonoBehaviour requester)
     {
+        // 튜토리얼이 카메라만 고정해 둔 경우에도 드래그는 시작할 수 있다.
         if (owner != null) return false;
-        if (TouchCameraScroll_HTY.isExternallyLocked && !TutorialEvents.UseFixedCell) return false;
 
         owner = requester;
         lockedCamera = !TouchCameraScroll_HTY.isExternallyLocked;

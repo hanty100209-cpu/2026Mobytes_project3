@@ -1,4 +1,5 @@
 using _00_Members._JCY.Save;
+using _00_Members._JJB.Script.Wave;
 using _KTH._02_Scripts;
 using _KTH._02_Scripts.Deck;
 using _KTH._02_Scripts.Loading;
@@ -94,7 +95,9 @@ namespace _00_Members._KTH._02_Scripts.UI
             selectedStage = stageNumber;
             if (previousArrow != null) previousArrow.gameObject.SetActive(stageNumber > 1);
             if (nextArrow != null) nextArrow.gameObject.SetActive(stageNumber < stages.Count);
-            stageNameText.SetText(L10n.Get("stage_name", "스테이지 {0}", stage.stageNum));
+            bool isInfinite = stage.waveList is { Count: > 0 } && stage.waveList[0] is JJBInfiniteWave;
+            string stageLabel = isInfinite ? "∞" : stage.stageNum.ToString();
+            stageNameText.SetText(L10n.Get("stage_name", "스테이지 {0}", stageLabel));
             stagePreview.sprite = stage.previewSprite;
             RefreshLock();
 
