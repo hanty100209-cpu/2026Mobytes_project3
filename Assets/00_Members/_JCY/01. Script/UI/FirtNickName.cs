@@ -15,6 +15,9 @@ public class FirtNickName : MonoBehaviour
         }
         else
         {
+            // 확인 버튼 OnClick에 입력창 SetActive(false)가 먼저 걸려 있어도 다시 켜서 남겨둔다.
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
+
             // 입력창은 열어둔 채로 경고창만 위에 띄운다.
             panels.OpenOverlay((int)PopupType.NickName);
         }

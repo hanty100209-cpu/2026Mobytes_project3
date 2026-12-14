@@ -11,6 +11,8 @@ namespace _00_Members._JJB.Script
     public class JJBGameManager : MonoSingleton<JJBGameManager>
     {
         public JJBWaveManager WaveManager { get; private set; }
+        public Panels Panels => panels;
+        public bool IsPaused => isPaused;
 
         [SerializeField] private Panels panels;
         [SerializeField] private GameObject pausePopup;

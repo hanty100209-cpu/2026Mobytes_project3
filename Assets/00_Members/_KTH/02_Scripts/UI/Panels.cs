@@ -97,6 +97,7 @@ namespace _00_Members._KTH._02_Scripts.UI
 
             HideOverlay();
             overlayPopup = popups[index];
+            overlayPopup.transform.SetAsLastSibling();   // 입력창보다 뒤에 그려지지 않도록 맨 위로
             overlayPopup.SetActive(true);
         }
 

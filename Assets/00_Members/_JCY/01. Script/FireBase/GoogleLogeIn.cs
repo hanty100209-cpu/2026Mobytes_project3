@@ -39,8 +39,16 @@ public class GoogleLogeIn : MonoBehaviour
     [Tooltip("연동 없이 구글 계정으로 전환할 때 경고: 예 = 전환(게스트 데이터 사라짐), 아니오 = 취소")]
     public PopUp switchWarnPopUp;
 
+    [Header("계정 삭제 팝업")]
+    [Tooltip("계정 삭제 경고: 예 = 삭제, 아니오 = 취소. 비워두면 switchWarnPopUp을 대신 사용")]
+    public PopUp deleteWarnPopUp;
+    [Tooltip("계정 삭제 버튼. 게스트든 구글이든 로그인된 계정이 있을 때만 보임")]
+    public GameObject deleteAccountButton;
+
     private void Awake()
     {
+        if (deleteAccountButton != null) deleteAccountButton.SetActive(false);   // Firebase 준비 후 RefreshButtons에서 결정
+        if (deleteWarnPopUp != null) deleteWarnPopUp.gameObject.SetActive(false);
         if (previousLoginPopUp != null) previousLoginPopUp.gameObject.SetActive(false);
         if (noticePopUp != null) noticePopUp.gameObject.SetActive(false);
         if (linkAskPopUp != null) linkAskPopUp.gameObject.SetActive(false);
@@ -313,6 +321,105 @@ public class GoogleLogeIn : MonoBehaviour
         }
     }
 
+    // ───────── 계정 삭제 ─────────
+
+    // "계정 삭제" 버튼에 연결. 경고 팝업을 띄우고 "예"를 누르면 삭제
+    public async void DeleteAccount()
+    {
+        if (isBusy) return;
+
+        isBusy = true;
+        bool ready = await WaitForAuthReady();
+        isBusy = false;
+        if (this == null) return;
+        if (!ready) { ShowLoginError(); return; }
+
+        if (auth.CurrentUser == null)
+        {
+            ShowNotice(L10n.Get("account_delete_no_user", "삭제할 계정이 없습니다."));
+            return;
+        }
+
+        PopUp popUp = deleteWarnPopUp != null ? deleteWarnPopUp : switchWarnPopUp;
+        if (popUp == null)
+        {
+            Debug.LogWarning("deleteWarnPopUp이 연결되지 않았습니다. 계정 삭제를 취소합니다.");
+            return;
+        }
+
+        PopUpManager.Instance.Show(popUp,
+            L10n.Get("account_delete_warning", "계정을 삭제하면 모든 게임 데이터가 사라지며\n되돌릴 수 없습니다. 정말 삭제할까요?"),
+            onYes: ConfirmDeleteAccount,
+            onNo: null);
+    }
+
+    private async void ConfirmDeleteAccount()
+    {
+        if (auth == null || auth.CurrentUser == null || isBusy) return;
+        isBusy = true;
+
+        try
+        {
+            FirebaseUser user = auth.CurrentUser;
+
+            // 1) 서버 세이브 삭제 (Auth 계정을 먼저 지우면 권한이 없어 문서를 못 지움)
+            await FirestoreSaveService.Instance.DeleteAsync();
+
+            // 2) Auth 계정 삭제. 구글 계정은 로그인한 지 오래되면 재인증이 필요함
+            try
+            {
+                await user.DeleteAsync();
+            }
+            catch (Exception e) when (!user.IsAnonymous && IsRequiresRecentLogin(e))
+            {
+                AddToInformation("Delete needs recent login. Reauthenticating...");
+                Credential credential = await GetFreshGoogleCredential();
+                if (credential == null)
+                {
+                    ShowNotice(L10n.Get("account_delete_reauth_failed", "본인 확인이 필요합니다. 다시 시도해주세요."));
+                    return;
+                }
+                await user.ReauthenticateAsync(credential);
+                await user.DeleteAsync();
+            }
+
+            // 3) 로컬 상태 정리 (저장이 다시 일어나지 않도록 ResetData로 막음)
+            SaveManager.Instance.ResetData();
+            ForgetCachedGoogleAccount();
+            auth.SignOut();
+            RefreshButtons();
+
+            AddToInformation("Account Deleted.");
+            ShowNotice(L10n.Get("account_delete_success", "계정이 삭제되었습니다."));
+        }
+        catch (Exception e)
+        {
+            AddToInformation("Delete Account Error = " + e.Message);
+            ShowNotice(L10n.Get("account_delete_failed", "계정 삭제에 실패했습니다. 잠시 후 다시 시도해주세요."));
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    // 재인증용: 구글 계정 선택 창을 띄워 새 자격 증명을 받아옴 (취소/실패 시 null)
+    private async Task<Credential> GetFreshGoogleCredential()
+    {
+        ForgetCachedGoogleAccount();
+        Task<GoogleSignInUser> task = GoogleSignIn.DefaultInstance.SignIn();
+        try { await task; } catch { /* 아래에서 상태로 판단 */ }
+
+        if (task.IsFaulted || task.IsCanceled || task.Result == null) return null;
+        return GoogleAuthProvider.GetCredential(task.Result.IdToken, null);
+    }
+
+    private static bool IsRequiresRecentLogin(Exception e)
+    {
+        FirebaseException fe = FindFirebaseException(e);
+        return fe != null && (AuthError)fe.ErrorCode == AuthError.RequiresRecentLogin;
+    }
+
     // ─────────────────────────────────────────
 
     public void SignOutFromGoogle()
@@ -556,5 +663,9 @@ public class GoogleLogeIn : MonoBehaviour
         // 구글 로그인 버튼은 항상 보여줌
         // (처음 실행, 게스트, 이전 구글 계정 모두 이 버튼으로 로그인 / 이전 계정이면 버튼을 누를 때 팝업으로 물어봄)
         if (linkGoogleButton != null) linkGoogleButton.SetActive(true);
+
+        // 계정 삭제 버튼은 로그인된 계정(게스트/구글)이 있을 때만 보여줌
+        if (deleteAccountButton != null)
+            deleteAccountButton.SetActive(auth != null && auth.CurrentUser != null);
     }
 }

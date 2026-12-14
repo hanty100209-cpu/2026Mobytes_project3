@@ -31,6 +31,13 @@ public class FirestoreSaveService
         await Doc.SetAsync(map, SetOptions.MergeAll);
     }
 
+    // 계정 삭제 시 서버 세이브 문서를 지움 (로그인 상태에서만 가능하므로 Auth 계정 삭제보다 먼저 호출)
+    public async Task DeleteAsync()
+    {
+        if (!IsLoggedIn) return;
+        await Doc.DeleteAsync();
+    }
+
     public async Task<SaveData> LoadAsync()
     {
         DocumentSnapshot snap = await Doc.GetSnapshotAsync();

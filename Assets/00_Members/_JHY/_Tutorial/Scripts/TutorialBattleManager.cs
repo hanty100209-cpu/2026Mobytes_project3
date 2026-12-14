@@ -25,7 +25,15 @@ namespace _00_Members._Tutorial
         [SerializeField] private SpawnManager_HTY spawnManager;
         [SerializeField] private Tower tower;
 
+        [Header("튜토리얼 중에도 누를 수 있는 설정 버튼")]
+        [SerializeField] private RectTransform settingsButton;   // 비워두면 "Open Settings" 이름으로 찾는다
+        [SerializeField] private int settingsButtonOrder = 106;    // 튜토리얼 막이(100)보다 위
+        [SerializeField] private int popupOrder = 120;             // 튜토리얼 대사·손가락(110)보다 위
+
         private JHY_HealthModule towerHealth;
+        private readonly List<Component> raisedComponents = new();
+        private bool wasPaused;
+        private float pauseClosedTime = float.NegativeInfinity;
 
         private TutorialStep currentStep;
         private RectTransform currentTarget;
@@ -60,6 +68,7 @@ namespace _00_Members._Tutorial
             if (tower != null) towerHealth = tower.HealthCompo;
             skillSelect = FindAnyObjectByType<SkillSelectMode_HTY>();
             Subscribe();
+            RaiseSettingsButton();
 
             yield return RunSteps(steps);
             ui.Hide();  
@@ -113,6 +122,7 @@ namespace _00_Members._Tutorial
 
         private void Update()
         {
+            TrackPause();
             if (currentStep == null) return;
 
             CheckTap();
@@ -133,6 +143,7 @@ namespace _00_Members._Tutorial
             TutorialEvents.WallPlaced += HandleWallPlaced;
             TutorialEvents.UnitPlaced += HandleUnitPlaced;
             TutorialEvents.MapSkillUsed += HandleMapSkillUsed;
+            if (gameManager != null && gameManager.Panels != null) gameManager.Panels.PopupChanged += HandlePopupChanged;
             if (invincibleTower && towerHealth != null) towerHealth.OnDamaged += KeepTowerAlive;
         }
 
@@ -147,6 +158,7 @@ namespace _00_Members._Tutorial
             TutorialEvents.WallPlaced -= HandleWallPlaced;
             TutorialEvents.UnitPlaced -= HandleUnitPlaced;
             TutorialEvents.MapSkillUsed -= HandleMapSkillUsed;
+            if (gameManager != null && gameManager.Panels != null) gameManager.Panels.PopupChanged -= HandlePopupChanged;
             if (towerHealth != null) towerHealth.OnDamaged -= KeepTowerAlive;
         }
 
@@ -276,7 +288,7 @@ namespace _00_Members._Tutorial
                 int shownFrame = Time.frameCount;
                 yield return new WaitUntil(() => finished ||
                     Time.unscaledTime - stepStartTime >= step.conditionValue ||
-                    (Time.frameCount > shownFrame && PressedThisFrame()));
+                    (Time.frameCount > shownFrame && PressedThisFrame() && CanTakeTap()));
                 yield break;
             }
 
@@ -317,7 +329,76 @@ namespace _00_Members._Tutorial
             Pointer.current?.press.wasPressedThisFrame == true;
 
         private bool IsNewTap(float since) =>
-            Time.unscaledTime - since >= tapIgnoreTime && PressedThisFrame();
+            Time.unscaledTime - since >= tapIgnoreTime && PressedThisFrame() && CanTakeTap();
+
+        // 설정창이 열려 있거나 막 닫혔을 때, 설정 버튼을 누른 탭은 튜토리얼 진행으로 치지 않는다.
+        private bool CanTakeTap()
+        {
+            if (gameManager != null && gameManager.IsPaused) return false;
+            if (Time.unscaledTime - pauseClosedTime < tapIgnoreTime) return false;
+            return !IsPointerOnSettings();
+        }
+
+        private bool IsPointerOnSettings()
+        {
+            if (settingsButton == null || !settingsButton.gameObject.activeInHierarchy || Pointer.current == null) return false;
+            return RectTransformUtility.RectangleContainsScreenPoint(settingsButton, Pointer.current.position.ReadValue(), null);
+        }
+
+        private void TrackPause()
+        {
+            bool paused = gameManager != null && gameManager.IsPaused;
+            if (wasPaused && !paused) pauseClosedTime = Time.unscaledTime;
+            wasPaused = paused;
+        }
+
+        // 튜토리얼 막이(정렬 순서 100) 위로 설정 버튼을 올려서 언제든 누를 수 있게 한다.
+        private void RaiseSettingsButton()
+        {
+            if (settingsButton == null)
+            {
+                GameObject found = GameObject.Find("Open Settings");
+                if (found != null) settingsButton = found.transform as RectTransform;
+            }
+
+            if (settingsButton == null)
+            {
+                Debug.LogWarning("[Tutorial] 설정 버튼을 찾지 못해 튜토리얼 중 설정창을 열 수 없음");
+                return;
+            }
+
+            BringToFront(settingsButton.gameObject, settingsButtonOrder);
+        }
+
+        // 설정창 같은 팝업이 튜토리얼 화면 아래에 깔리지 않게 올린다. (활성 상태일 때 해야 정렬이 적용됨)
+        private void HandlePopupChanged(GameObject popup)
+        {
+            if (finished || gameManager == null || gameManager.Panels == null) return;
+            BringToFront(gameManager.Panels.gameObject, popupOrder);
+        }
+
+        private void BringToFront(GameObject obj, int order)
+        {
+            Canvas canvas = obj.GetComponent<Canvas>();
+            if (canvas == null)
+            {
+                canvas = obj.AddComponent<Canvas>();
+                raisedComponents.Add(canvas);
+            }
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = order;
+
+            if (obj.GetComponent<GraphicRaycaster>() == null)
+                raisedComponents.Insert(0, obj.AddComponent<GraphicRaycaster>());
+        }
+
+        private void LowerRaisedUI()
+        {
+            // GraphicRaycaster를 Canvas보다 먼저 지워야 한다. (Insert(0)으로 앞에 넣어둠)
+            foreach (Component comp in raisedComponents)
+                if (comp != null) DestroyImmediate(comp);
+            raisedComponents.Clear();
+        }
 
         private void CheckTap()
         {
@@ -398,6 +479,7 @@ namespace _00_Members._Tutorial
             TouchCameraScroll_HTY.isExternallyLocked = false;
             if (currentStep != null) TutorialBattleHelper.HideSilhouette(currentStep.silhouette);
             ui.Hide();
+            LowerRaisedUI();
         }
 
         private void StartListening(RectTransform target)
